@@ -1,0 +1,17 @@
+# krci-mcp-server
+
+`github.com/KubeRocketCI/krci-mcp-server`: the MCP server of KubeRocketCI. It exposes pipeline run operations to AI assistants as MCP tools.
+
+Terms: `GLOSSARY.md`. Decisions: `docs/adr/`.
+
+## Agent skills
+
+- Before filing, reading or closing an issue, or opening a PR: `docs/agents/issue-tracker.md` (Jira `EPMDEDP`, PRs on GitHub). A close always sets resolution Done.
+- Before triage or labeling: `docs/agents/triage-labels.md` (default five labels).
+- Before domain work: `GLOSSARY.md`, then the ADRs of the area in `docs/adr/` (`docs/agents/domain.md`, single-context).
+
+## Conventions
+
+- Commit title: `EPMDEDP-<id>: <type>: <description>`, 10 to 85 characters, type one of `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore` (`.github/workflows/pr-validation.yml`). Sign off (`git commit -s`).
+- Branch names start with the ticket key: `EPMDEDP-<id>-<slug>`.
+- Changelog: git-chglog, config in `.chglog/`.

@@ -1,0 +1,47 @@
+# KubeRocketCI MCP Server
+
+The MCP surface of KubeRocketCI: an AI assistant finds, starts, follows and diagnoses pipeline runs through the Portal API.
+
+## Language
+
+Terms match the Portal API contract and the krci CLI.
+
+### Source
+
+**Project**:
+A unit of source code that KubeRocketCI builds and deploys.
+_Avoid_: Codebase (the Kubernetes resource name only), repository, application, component
+
+**Branch**:
+A Git branch of a Project, named as in the Git server.
+_Avoid_: CodebaseBranch (the Kubernetes resource name only), ref
+
+**Change number**:
+The number that the Git server gives to a proposed change of a Project: a pull request number or a merge request number.
+_Avoid_: PR number, MR number, pull request ID, merge request IID
+
+### Runs
+
+**PipelineRun**:
+One execution of a pipeline for a Project. Its type is Review, Build or Deploy.
+_Avoid_: run (in names), pipeline (for one execution), job, workflow run
+
+**Review run**:
+A PipelineRun that checks one revision of a change before merge.
+_Avoid_: PR run, MR pipeline, check, code review pipeline
+
+**Build run**:
+A PipelineRun that builds a Branch and records a Git tag for the result.
+_Avoid_: build (alone, for the run), CI run, release
+
+**Task**:
+One unit of work in a PipelineRun, with its own status.
+_Avoid_: TaskRun (the Kubernetes resource name only), job, stage
+
+**Step**:
+One command sequence in a Task, with its own status and log.
+_Avoid_: container, command, action
+
+**Failure cause**:
+The failed Task, the failed Step and a log excerpt that explain why a PipelineRun failed.
+_Avoid_: reason (alone), error, diagnostics
