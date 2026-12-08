@@ -26,6 +26,14 @@ _Avoid_: PR number, MR number, pull request ID, merge request IID
 One execution of a pipeline for a Project. Its type is Review, Build or Deploy.
 _Avoid_: run (in names), pipeline (for one execution), job, workflow run
 
+**Live PipelineRun**:
+A PipelineRun that the cluster holds: in progress, or ended a short time ago.
+_Avoid_: active run, current run, Kubernetes run
+
+**Archived PipelineRun**:
+An ended PipelineRun that only the run history holds. It can be read, but not stopped or deleted.
+_Avoid_: historical run, history record, Tekton Results run
+
 **Review run**:
 A PipelineRun that checks one revision of a change before merge.
 _Avoid_: PR run, MR pipeline, check, code review pipeline
