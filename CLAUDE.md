@@ -9,6 +9,7 @@ Terms: `GLOSSARY.md`. Decisions: `docs/adr/`.
 - Before filing, reading or closing an issue, or opening a PR: `docs/agents/issue-tracker.md` (Jira `EPMDEDP`, PRs on GitHub). A close always sets resolution Done.
 - Before triage or labeling: `docs/agents/triage-labels.md` (default five labels).
 - Before domain work: `GLOSSARY.md`, then the ADRs of the area in `docs/adr/` (`docs/agents/domain.md`, single-context).
+- A statement about how MCP, a host, an SDK or a comparable MCP server works cites the MCP specification or the source code (file and line, or URL). Mark an item with no source "not confirmed"; name a proposal with no precedent as such.
 
 ## Conventions
 

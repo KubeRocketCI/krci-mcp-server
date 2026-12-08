@@ -1,10 +1,16 @@
 # KubeRocketCI MCP Server
 
-The MCP surface of KubeRocketCI: an AI assistant finds, starts, follows and diagnoses pipeline runs through the Portal API.
+The MCP surface of KubeRocketCI: an AI assistant finds, starts, follows and diagnoses pipeline runs through the KubeRocketCI API.
 
 ## Language
 
-Terms match the Portal API contract and the krci CLI.
+Terms match the KubeRocketCI API contract and the krci CLI.
+
+### Interface
+
+**KubeRocketCI API**:
+The REST API that the tools call. The Portal hosts it today.
+_Avoid_: Portal API, Portal (for the API), backend
 
 ### Source
 
@@ -20,11 +26,25 @@ _Avoid_: CodebaseBranch (the Kubernetes resource name only), ref
 The number that the Git server gives to a proposed change of a Project: a pull request number or a merge request number.
 _Avoid_: PR number, MR number, pull request ID, merge request IID
 
+**Revision**:
+One state of a change, identified by a commit SHA. A new push to the change makes a new revision.
+_Avoid_: patchset, head SHA, commit (alone)
+
+### Access
+
+**Caller**:
+The user or the ServiceAccount whose token a tool call carries.
+_Avoid_: client, user (alone), agent
+
 ### Runs
 
 **PipelineRun**:
 One execution of a pipeline for a Project. Its type is Review, Build or Deploy.
 _Avoid_: run (in names), pipeline (for one execution), job, workflow run
+
+**PipelineRun reference**:
+The namespace and the name that identify one PipelineRun.
+_Avoid_: run ID, run reference, result ID
 
 **Live PipelineRun**:
 A PipelineRun that the cluster holds: in progress, or ended a short time ago.
@@ -35,7 +55,7 @@ An ended PipelineRun that only the run history holds. It can be read, but not st
 _Avoid_: historical run, history record, Tekton Results run
 
 **Review run**:
-A PipelineRun that checks one revision of a change before merge.
+A PipelineRun that checks one Revision of a change before merge. Its Branch is the target Branch of the change.
 _Avoid_: PR run, MR pipeline, check, code review pipeline
 
 **Build run**:
