@@ -11,6 +11,13 @@ Terms: `GLOSSARY.md`. Decisions: `docs/adr/`.
 - Before domain work: `GLOSSARY.md`, then the ADRs of the area in `docs/adr/` (`docs/agents/domain.md`, single-context).
 - A statement about how MCP, a host, an SDK or a comparable MCP server works cites the MCP specification or the source code (file and line, or URL). Mark an item with no source "not confirmed"; name a proposal with no precedent as such.
 
+## Commands
+
+- `make ci`: lint, test, build. `make test`: tests with the race detector.
+- `make generate`: copy the contract document at `PORTAL_API_VERSION` and generate the client. `make verify-spec`: the CI check of the two.
+- `internal/krciapi/openapi/spec.json` and `internal/krciapi/restapi/api_gen.go`: no hand edit; change `PORTAL_API_VERSION` in the `Makefile` and run `make generate`.
+- A tool calls the KubeRocketCI API only through `krciapi.Client.Call`.
+
 ## Conventions
 
 - Commit title: `EPMDEDP-<id>: <type>: <description>`, 10 to 85 characters, type one of `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore` (`.github/workflows/pr-validation.yml`). Sign off (`git commit -s`).

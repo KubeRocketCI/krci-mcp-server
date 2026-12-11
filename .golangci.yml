@@ -1,0 +1,66 @@
+---
+version: "2"
+run:
+  allow-parallel-runners: true
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false
+linters:
+  default: none
+  enable:
+    - dupl
+    - errcheck
+    - forbidigo
+    - goconst
+    - gocyclo
+    - gocritic
+    - govet
+    - ineffassign
+    - lll
+    - misspell
+    - nakedret
+    - prealloc
+    - revive
+    - staticcheck
+    - unconvert
+    - unparam
+    - unused
+  settings:
+    goconst:
+      ignore-tests: true
+    forbidigo:
+      forbid:
+        - pattern: ^os\.Stdout$
+          pkg: ^os$
+          msg: &stdout stdout carries the MCP protocol; the stdio transport is its one writer
+        - pattern: ^(fmt\.Print(f|ln)?|print|println)$
+          msg: *stdout
+      analyze-types: true
+    revive:
+      rules:
+        - name: comment-spacings
+        - name: import-shadowing
+  exclusions:
+    generated: lax
+    rules:
+      - linters:
+          - errcheck
+        path: _test\.go
+      - linters:
+          - lll
+        path: _test\.go
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    gofmt:
+      rewrite-rules:
+        - pattern: 'interface{}'
+          replacement: 'any'
+    goimports:
+      local-prefixes:
+        - github.com/KubeRocketCI/krci-mcp-server
+  exclusions:
+    generated: lax
