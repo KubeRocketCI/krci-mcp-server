@@ -11,8 +11,12 @@ BIN_DIR := bin
 # The version is in the file name: a new version installs a new binary.
 GOLANGCI_LINT_VERSION ?= v2.15.0
 OAPICODEGEN_VERSION ?= v2.9.0
+GORELEASER_VERSION ?= v2.20.6
+GITCHGLOG_VERSION ?= v0.15.4
 GOLANGCI_LINT := $(BIN_DIR)/golangci-lint-$(GOLANGCI_LINT_VERSION)
 OAPICODEGEN := $(BIN_DIR)/oapi-codegen-$(OAPICODEGEN_VERSION)
+GORELEASER := $(BIN_DIR)/goreleaser-$(GORELEASER_VERSION)
+GITCHGLOG := $(BIN_DIR)/git-chglog-$(GITCHGLOG_VERSION)
 
 # PORTAL_API_VERSION: the krci-portal commit SHA or release tag of the contract document.
 # SPEC is a byte copy of that document. The krci CLI pins the same ref.
@@ -22,7 +26,7 @@ SPEC := internal/krciapi/openapi/spec.json
 OAPICODEGEN_CONFIG := internal/krciapi/openapi/config.yaml
 GENERATED_CLIENT_DIR := internal/krciapi/restapi
 
-.PHONY: build test tool-schemas lint lint-fix clean generate verify-spec tools tools-key golangci-lint oapi-codegen ci
+.PHONY: build test tool-schemas lint lint-fix clean generate verify-spec tools tools-key golangci-lint oapi-codegen goreleaser git-chglog changelog release-check release-snapshot release ci
 
 generate: $(OAPICODEGEN) ## Copy the contract document at PORTAL_API_VERSION and generate the client
 	@tmp=$$(mktemp) && trap 'rm -f "$$tmp"' EXIT && \
@@ -66,6 +70,25 @@ lint-fix: $(GOLANGCI_LINT) ## Run golangci-lint with auto-fix
 clean: ## Remove build artifacts
 	rm -rf $(DIST_DIR) $(BIN_DIR) coverage.out
 
+# NEXT_RELEASE_TAG: version of the coming tag, no v prefix. Commits after the last tag go under it.
+changelog: $(GITCHGLOG) ## Write CHANGELOG.md from the git history (NEXT_RELEASE_TAG=X.Y.Z before a release)
+ifneq ($(NEXT_RELEASE_TAG),)
+	$(GITCHGLOG) --next-tag v$(NEXT_RELEASE_TAG) -o CHANGELOG.md
+else
+	$(GITCHGLOG) -o CHANGELOG.md
+endif
+
+release-check: $(GORELEASER) ## Validate the GoReleaser configuration
+	$(GORELEASER) check
+
+# No signature, no SBOM: no GPG key and no syft needed.
+release-snapshot: $(GORELEASER) ## Build all release archives into dist/ without publishing
+	$(GORELEASER) release --snapshot --clean --skip=sign,sbom
+
+# Needs GITHUB_TOKEN, GPG_FINGERPRINT and syft on PATH.
+release: $(GORELEASER) ## Publish the release of the tag at HEAD
+	$(GORELEASER) release --clean
+
 ci: lint test build ## Run the CI pipeline locally
 
 $(BIN_DIR):
@@ -79,11 +102,23 @@ $(OAPICODEGEN): | $(BIN_DIR)
 	GOBIN=$(abspath $(BIN_DIR)) go install github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen@$(OAPICODEGEN_VERSION)
 	mv $(BIN_DIR)/oapi-codegen $@
 
+$(GORELEASER): | $(BIN_DIR)
+	GOBIN=$(abspath $(BIN_DIR)) go install github.com/goreleaser/goreleaser/v2@$(GORELEASER_VERSION)
+	mv $(BIN_DIR)/goreleaser $@
+
+$(GITCHGLOG): | $(BIN_DIR)
+	GOBIN=$(abspath $(BIN_DIR)) go install github.com/git-chglog/git-chglog/cmd/git-chglog@$(GITCHGLOG_VERSION)
+	mv $(BIN_DIR)/git-chglog $@
+
 golangci-lint: $(GOLANGCI_LINT) ## Install golangci-lint
 
 oapi-codegen: $(OAPICODEGEN) ## Install oapi-codegen
 
-tools: golangci-lint oapi-codegen ## Install all development tools
+goreleaser: $(GORELEASER) ## Install goreleaser
+
+git-chglog: $(GITCHGLOG) ## Install git-chglog
+
+tools: golangci-lint oapi-codegen goreleaser git-chglog ## Install all development tools
 
 # Read from go.mod without the Go toolchain: tools-key runs before Go is set up.
 GO_MOD_VERSION := $(shell awk '$$1 == "go" {print $$2; exit}' go.mod)
@@ -91,6 +126,8 @@ GO_MOD_VERSION := $(shell awk '$$1 == "go" {print $$2; exit}' go.mod)
 # golangci-lint refuses to run when built with a Go version below the go directive of go.mod.
 TOOL_VERSION_golangci-lint = $(GOLANGCI_LINT_VERSION)-go$(GO_MOD_VERSION)
 TOOL_VERSION_oapi-codegen = $(OAPICODEGEN_VERSION)
+TOOL_VERSION_goreleaser = $(GORELEASER_VERSION)
+TOOL_VERSION_git-chglog = $(GITCHGLOG_VERSION)
 
 tools-key: ## Print <tool>-<version> of each target in TOOLS, joined by '-' (CI cache key)
 	@echo $(foreach tool,$(or $(TOOLS),$(error TOOLS is required)),$(tool)-$(or $(TOOL_VERSION_$(tool)),$(error no version for tool $(tool)))) | tr ' ' '-'
