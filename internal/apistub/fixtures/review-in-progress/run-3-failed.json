@@ -1,0 +1,172 @@
+{
+  "name": "review-my-app-main-zcr48",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "sourceBranch": "feature/retries",
+  "changeNumber": "5",
+  "changeUrl": "https://gitlab.example.com/team-a/my-app/-/merge_requests/5",
+  "author": "dev-one",
+  "type": "review",
+  "pipeline": "gitlab-go-gin-app-review",
+  "deployment": null,
+  "environment": null,
+  "status": "Failed",
+  "message": "Tasks Completed: 8 (Failed: 1, Cancelled 0), Skipped: 4",
+  "startTime": "2026-12-11T15:58:12Z",
+  "completionTime": "2026-12-11T15:58:42Z",
+  "commitSha": "170ec2eec669177805a63d172e5c5546d4dadb73",
+  "origin": "archived",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/review-my-app-main-zcr48",
+  "results": [],
+  "tasks": [
+    {
+      "name": "report-pipeline-start-to-gitlab",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:58:12Z",
+      "completionTime": "2026-12-11T15:58:17Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "set-status",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:58:16Z",
+          "completionTime": "2026-12-11T15:58:17Z"
+        }
+      ]
+    },
+    {
+      "name": "fetch-repository",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:58:17Z",
+      "completionTime": "2026-12-11T15:58:22Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "clone",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:58:21Z",
+          "completionTime": "2026-12-11T15:58:21Z"
+        }
+      ]
+    },
+    {
+      "name": "init-values",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:58:22Z",
+      "completionTime": "2026-12-11T15:58:27Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-values",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:58:26Z",
+          "completionTime": "2026-12-11T15:58:27Z"
+        }
+      ]
+    },
+    {
+      "name": "get-cache",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:58:22Z",
+      "completionTime": "2026-12-11T15:58:32Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-cache",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:58:27Z",
+          "completionTime": "2026-12-11T15:58:32Z"
+        }
+      ]
+    },
+    {
+      "name": "helm-docs",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:58:23Z",
+      "completionTime": "2026-12-11T15:58:28Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "helm-docs",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:58:28Z",
+          "completionTime": "2026-12-11T15:58:28Z"
+        },
+        {
+          "name": "validate-helm-docs",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:58:28Z",
+          "completionTime": "2026-12-11T15:58:28Z"
+        }
+      ]
+    },
+    {
+      "name": "build",
+      "status": "Failed",
+      "message": "\"step-golang\" exited with code 2: Error",
+      "startTime": "2026-12-11T15:58:33Z",
+      "completionTime": "2026-12-11T15:58:37Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "golang",
+          "status": "Failed",
+          "exitCode": 2,
+          "startTime": "2026-12-11T15:58:37Z",
+          "completionTime": "2026-12-11T15:58:37Z"
+        }
+      ]
+    },
+    {
+      "name": "helm-lint",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:58:23Z",
+      "completionTime": "2026-12-11T15:58:29Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "helm-lint",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:58:28Z",
+          "completionTime": "2026-12-11T15:58:29Z"
+        }
+      ]
+    },
+    {
+      "name": "gitlab-report-pipeline-status",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:58:37Z",
+      "completionTime": "2026-12-11T15:58:41Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "set-status",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:58:41Z",
+          "completionTime": "2026-12-11T15:58:41Z"
+        }
+      ]
+    }
+  ],
+  "failureCause": {
+    "task": "build",
+    "step": "golang",
+    "excerpt": "+ cd source\n+ make build\nCGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o go-binary main.go\n# gin-gonic/pkg/hello\npkg/hello/retry.go:5:9: undefined: maxRetries\nmake: *** [Makefile:29: build] Error 1"
+  }
+}

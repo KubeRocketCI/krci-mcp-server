@@ -1,0 +1,8 @@
+{
+  "state": "available",
+  "text": "+ cd source\n+ make build\nCGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o go-binary main.go\n# gin-gonic/pkg/hello\npkg/hello/retry.go:5:9: undefined: maxRetries\nmake: *** [Makefile:29: build] Error 1",
+  "totalLines": 6,
+  "returnedLines": 6,
+  "truncated": false,
+  "stepFiltered": true
+}

@@ -1,0 +1,8 @@
+{
+  "state": "available",
+  "text": "[prepare] 2026/12/11 16:01:15 Entrypoint initialization\n\n[place-scripts] 2026/12/11 16:01:15 Decoded script /tekton/scripts/script-0-vsd2p\n\n\n[golang] + cd source\n[golang] + make build\n[golang] CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o go-binary main.go\n[golang] + make test\n[golang] go test ./... -coverprofile coverage.out\n[golang] ok  \tgin-gonic\t(cached)\tcoverage: 66.7% of statements\n[golang] --- FAIL: TestVersion (0.00s)\n[golang]     version_test.go:7: version is 1.3.9, the release needs 1.4.0\n[golang] FAIL\n[golang] coverage: 100.0% of statements\n[golang] FAIL\tgin-gonic/pkg/hello\t0.070s\n[golang] FAIL\n[golang] make: *** [Makefile:23: test] Error 1\n\n",
+  "totalLines": 20,
+  "returnedLines": 20,
+  "truncated": false,
+  "stepFiltered": false
+}

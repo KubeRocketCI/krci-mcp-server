@@ -17,6 +17,9 @@ Terms: `GLOSSARY.md`. Decisions: `docs/adr/`.
 - `make generate`: copy the contract document at `PORTAL_API_VERSION` and generate the client. `make verify-spec`: the CI check of the two.
 - `internal/krciapi/openapi/spec.json` and `internal/krciapi/restapi/api_gen.go`: no hand edit; change `PORTAL_API_VERSION` in the `Makefile` and run `make generate`.
 - A tool calls the KubeRocketCI API only through `krciapi.Client.Call`.
+- `make eval`: the evaluation set on Sonnet 5.5 and Haiku 5.5 against the stub API; needs a Claude Code login. Run it after a change of a tool name, description or input schema and commit `evals/results.json` (`evals/README.md`).
+- `internal/apistub/fixtures/`: answers of the KubeRocketCI API to real runs, with fake names. No invented answer; a new file is a new capture from a cluster. The tests of the tools and the evaluation set use them.
+- `cmd/krci-api-stub` and `internal/apistub`: no import from `cmd/krci-mcp-server`; no release holds the stub.
 - Release: `make changelog NEXT_RELEASE_TAG=X.Y.Z`, commit `CHANGELOG.md`, tag `vX.Y.Z` on that commit. The tag runs `.github/workflows/release.yml` (GoReleaser, version in `GORELEASER_VERSION` of the `Makefile`); GoReleaser writes the release notes.
 - `make release-check`: validate `.goreleaser.yaml`. `make release-snapshot`: build all archives into `dist/` without signing or publishing.
 

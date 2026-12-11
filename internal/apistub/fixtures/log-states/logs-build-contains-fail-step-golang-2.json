@@ -1,0 +1,9 @@
+{
+  "state": "available",
+  "text": "--- FAIL: TestHello (0.01s)",
+  "totalLines": 13,
+  "returnedLines": 1,
+  "truncated": false,
+  "stepFiltered": true,
+  "matchedLines": 1
+}

@@ -1,0 +1,8 @@
+{
+  "state": "available",
+  "text": "[prepare] 2026/12/11 15:57:28 Entrypoint initialization\n\n[place-scripts] 2026/12/11 15:57:29 Decoded script /tekton/scripts/script-0-vth8q\n\n\n[git] + '[' false '=' true ]\n[git] + '[' true '=' true ]\n[git] + cp -R /workspace/ssh-directory /tekton/home/.ssh\n[git] + chmod 700 /tekton/home/.ssh\n[git] + echo \n[git] + chmod -R 400 /tekton/home/.ssh/id_rsa /tekton/home/.ssh/secretString /tekton/home/.ssh/token /tekton/home/.ssh/username\n[git] + git config --global user.email ci@example.com-user\n[git] + git config --global user.name edp-ci\n[git] + rm -rf .git/hooks\n[git] + eval 'git tag -a \"main-20261211-155625\" -m \"Tag is added automatically by CI user\"\n[git] git push --tags\n[git] '\n[git] + git tag -a main-20261211-155625 -m 'Tag is added automatically by CI user'\n[git] + git push --tags\n[git] Warning: Permanently added 'gitlab.example.com,10.0.0.10' (ECDSA) to the list of known hosts.\n[git] To gitlab.example.com:team-a/my-app\n[git]  * [new tag]         main-20261211-155625 -> main-20261211-155625\n[git] + git rev-parse HEAD\n[git] + tr -d '\\n'\n[git] + RESULT_SHA=6ceb806203c646671380609bb4b153317992d2b2\n[git] + EXIT_CODE=0\n[git] + '[' 0 '!=' 0 ]\n[git] + printf '%s' 6ceb806203c646671380609bb4b153317992d2b2\n\n",
+  "totalLines": 30,
+  "returnedLines": 30,
+  "truncated": false,
+  "stepFiltered": false
+}

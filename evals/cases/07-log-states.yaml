@@ -1,0 +1,43 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 07-log-states
+  difficulty: medium
+
+spec:
+  prompt:
+    inline: |
+      Read three logs of the Project my-app.
+      1. The log of the Task build of the PipelineRun review-my-app-main-zcr48.
+      2. The lines with the text segfault in the log of the Task build of the PipelineRun review-my-app-main-vk7ht.
+      3. The log of the Task sonar of the PipelineRun review-my-app-main-vk7ht.
+      End the answer with these lines, in plain text, with the values from KubeRocketCI:
+      LOG 1 STATE: the field state of the result
+      LOG 1 REASON: the field reason of the result
+      LOG 2 STATE: the field state of the result
+      LOG 3 STATE: the field state of the result
+      LOG 3 REASON: the field reason of the result
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            LOG 1 STATE: notReady
+            LOG 1 REASON: runInProgress
+            LOG 2 STATE: noMatch
+            LOG 3 STATE: unavailable
+            LOG 3 REASON: taskNotRun
+
+  assertions:
+    toolsUsed:
+      - server: krci
+        tool: krci_get_pipeline_run_logs
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/log-states"
+        method: POST
+        expect:
+          status: 200

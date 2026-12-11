@@ -36,15 +36,120 @@ go install github.com/KubeRocketCI/krci-mcp-server/cmd/krci-mcp-server@latest
 - An expired token, a missing token file or an API that does not answer does not stop the start: each tool call returns the error.
 - The token goes only to the origin of `KRCI_API_URL`. No log, tool result or error text holds it.
 
+## Connect a host
+
+The Portal dialog "Connect an AI assistant" gives the same snippets with the address of the Portal. No snippet holds a token value: the host reads `KRCI_TOKEN` from its environment. Replace the address with the address of your Portal.
+
+Claude Code, `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "krci": {
+      "type": "stdio",
+      "command": "krci-mcp-server",
+      "env": {
+        "KRCI_API_URL": "https://portal.example.com",
+        "KRCI_TOKEN": "${KRCI_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+<details>
+<summary>VS Code, <code>.vscode/mcp.json</code></summary>
+
+```json
+{
+  "servers": {
+    "krci": {
+      "type": "stdio",
+      "command": "krci-mcp-server",
+      "env": {
+        "KRCI_API_URL": "https://portal.example.com",
+        "KRCI_TOKEN": "${env:KRCI_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary>Codex, <code>~/.codex/config.toml</code></summary>
+
+```toml
+[mcp_servers.krci]
+command = "krci-mcp-server"
+env_vars = ["KRCI_TOKEN"]
+
+[mcp_servers.krci.env]
+KRCI_API_URL = "https://portal.example.com"
+```
+
+</details>
+
+Start of a session:
+
+1. In the Portal: Copy Token.
+1. In the shell that starts the host: `export KRCI_TOKEN=<token>`.
+1. Start the host from that shell.
+
 ## Token
 
-| Host | Token | Renewal |
-|---|---|---|
-| Interactive | Portal user token: Copy Token | Copy a new token, start the server again |
-| Headless | Kubernetes ServiceAccount token | The platform replaces the file of `KRCI_TOKEN_FILE` |
+| Host | Token | Source | Renewal |
+|---|---|---|---|
+| Interactive | Portal user token: Copy Token | `KRCI_TOKEN` | Copy a new token, set `KRCI_TOKEN`, start the host again |
+| Headless (CI job, in-cluster agent) | Kubernetes ServiceAccount token | `KRCI_TOKEN_FILE` | The platform replaces the file |
 
-- A realm with a token lifetime of 5 to 15 minutes needs a new token for each session.
-- No token in a host config file.
+### Renewal for an interactive host
+
+- The server reads `KRCI_TOKEN` one time, at its start. It does not renew the token and has no browser login.
+- An expired token gives each tool call the error `unauthenticated` with the renewal instruction. A second call with the same token fails.
+- Renew: Copy Token in the Portal, set `KRCI_TOKEN`, start the host again.
+- The token lifetime is a setting of the Keycloak realm. The Portal shows the expiry time next to Copy Token.
+- Limit: a realm with a token lifetime of 5 to 15 minutes needs a new token for each session, and a session ends with the token.
+
+### Headless host
+
+- Set `KRCI_TOKEN_FILE` to the file of a Kubernetes ServiceAccount token, for example a projected token volume. Do not set `KRCI_TOKEN`.
+- The server reads the file before each call, with the whitespace at the two ends removed. A replaced file needs no restart.
+- An empty file or a file that cannot be read gives the tool error `token_unavailable`; the server sends no request.
+- Rights of the ServiceAccount in the namespace for the four tools:
+
+| API group | Resource | Verbs |
+|---|---|---|
+| `tekton.dev` | `pipelineruns` | `get`, `list`, `create` |
+| `tekton.dev` | `taskruns` | `list` |
+| `tekton.dev` | `pipelines` | `get` |
+| `triggers.tekton.dev` | `triggertemplates` | `get` |
+| `v2.edp.epam.com` | `codebases` | `get` |
+| `v2.edp.epam.com` | `codebasebranches` | `list` |
+| `v2.edp.epam.com` | `gitservers` | `get` |
+
+- A missing right on PipelineRuns or TaskRuns gives the error `permission_denied` with the namespace and the verb. A missing right on a different resource gives `FORBIDDEN` with no `reason`.
+
+Pod of the headless host:
+
+```yaml
+env:
+  - name: KRCI_API_URL
+    value: https://portal.example.com
+  - name: KRCI_TOKEN_FILE
+    value: /var/run/secrets/tokens/krci-token
+volumeMounts:
+  - name: krci-token
+    mountPath: /var/run/secrets/tokens
+volumes:
+  - name: krci-token
+    projected:
+      sources:
+        - serviceAccountToken:
+            path: krci-token
+            expirationSeconds: 3600
+```
 
 ## Results
 
@@ -62,10 +167,14 @@ go install github.com/KubeRocketCI/krci-mcp-server/cmd/krci-mcp-server@latest
 | `make build` | Binary in `dist/` |
 | `make generate` | Copy the API contract at `PORTAL_API_VERSION`, generate the client |
 | `make verify-spec` | Fail if the contract copy or the generated client is not current |
-| `make tool-schemas` | Write the stored tool schemas; run the evaluation set before commit |
+| `make tool-schemas` | Write the stored tool schemas; run `make eval` before commit |
+| `make eval` | Run the evaluation set on Sonnet 5.5 and Haiku 5.5; write `evals/results.json` |
+| `make build-stub` | Stub of the KubeRocketCI API in `dist/`; no release holds it |
 
 - A change of a tool name, description, annotation or input schema fails the build until the stored copy in `internal/mcpserver/testdata/tools/` is updated.
 - A tool input field that is not a request field of the API contract fails a test.
+- Tool names, descriptions and input schemas change only with a pass of the evaluation set: [evals/README.md](./evals/README.md).
+- The tests of the tools and the evaluation set use the fixed files in `internal/apistub/fixtures/`. A file that is not an answer of its call in the API contract fails a test.
 
 ## License
 

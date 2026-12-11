@@ -1,0 +1,42 @@
+{
+  "name": "review-my-app-main-zcr48",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "sourceBranch": "feature/retries",
+  "changeNumber": "5",
+  "changeUrl": "https://gitlab.example.com/team-a/my-app/-/merge_requests/5",
+  "author": "dev-one",
+  "type": "review",
+  "pipeline": "gitlab-go-gin-app-review",
+  "deployment": null,
+  "environment": null,
+  "status": "Running",
+  "message": "Tasks Completed: 0 (Failed: 0, Cancelled 0), Incomplete: 12, Skipped: 0",
+  "startTime": "2026-12-11T15:58:12Z",
+  "completionTime": null,
+  "commitSha": "170ec2eec669177805a63d172e5c5546d4dadb73",
+  "origin": "live",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/review-my-app-main-zcr48",
+  "results": [],
+  "tasks": [
+    {
+      "name": "report-pipeline-start-to-gitlab",
+      "status": "Running",
+      "message": "Not all Steps in the Task have finished executing",
+      "startTime": "2026-12-11T15:58:12Z",
+      "completionTime": null,
+      "retries": 0,
+      "steps": [
+        {
+          "name": "set-status",
+          "status": "Running",
+          "exitCode": null,
+          "startTime": "2026-12-11T15:58:14Z",
+          "completionTime": null
+        }
+      ]
+    }
+  ],
+  "failureCause": null
+}

@@ -1,0 +1,9 @@
+{
+  "state": "available",
+  "text": "[golang] make: *** [Makefile:29: build] Error 1",
+  "totalLines": 13,
+  "returnedLines": 1,
+  "truncated": false,
+  "stepFiltered": false,
+  "matchedLines": 1
+}

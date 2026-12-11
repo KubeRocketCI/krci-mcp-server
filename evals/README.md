@@ -1,0 +1,65 @@
+# Evaluation set
+
+Eight cases show that a model completes the two stories with the four tools: diagnose a Review run, build a Branch. The server under test talks to a stub of the KubeRocketCI API that serves fixed files.
+
+## Run
+
+```bash
+make eval
+```
+
+- Needs: a Claude Code login, `node` 22 or later, `jq`, `curl`.
+- The agent runs with the Claude Code settings of the user: hooks, instructions, permissions. Its session directory is a new directory in `EVAL_AGENT_DIR` of the `Makefile`, default `/tmp/krci-mcp-server-eval`. A hook that refuses this directory fails each case.
+- Runner: `mcpchecker` at `MCPCHECKER_VERSION`, with Claude Code through `claude-agent-acp` at `CLAUDE_AGENT_ACP_VERSION`. `make eval` installs the two into `bin/`.
+- Models: `EVAL_MODELS` of the `Makefile`, as `ANTHROPIC_MODEL`. An `ANTHROPIC_MODEL` in the `env` block of the Claude Code settings wins: remove it for the run. One run of each case on each model.
+- Pass: each case is correct on each model. `make eval` then ends with exit code 0.
+- Result: `evals/results.json`, for each case and model: correct answer, tool calls, tokens, `stubGaps`. Commit it.
+- `stubGaps`: the requests of the case that the stub had no fixed file for. A case with a gap that is not correct shows a gap of the stub, not a defect of a tool. The run prints each as `STUB GAP`.
+- Runner output with the transcripts: `evals/out/<model>.json`, not committed. Read it with `bin/mcpchecker-<version> result view evals/out/<model>.json`.
+- A part of the set: `make eval EVAL_ARGS="--run 05 --verbose"`, `make eval EVAL_MODELS=claude-haiku-5-5`. With `EVAL_ARGS`, `evals/results.json` is not written; the exit code is 0 only when each case of the part is correct.
+- No CI job.
+
+## When
+
+- Before each release.
+- After a change of a tool name, a tool description or an input schema: `make tool-schemas`, `make eval`, then commit the stored schemas with `evals/results.json`.
+
+## Loop
+
+1. Run the set.
+1. Read the transcript of each case that is not correct.
+1. Change a tool description here, or an error message of the API in `krci-portal`.
+1. Run again.
+
+## Cases
+
+| Case | File in `cases/` | Correct answer |
+|---|---|---|
+| 1 | `01-review-failed` | The failed Task, the failed Step, the failed test |
+| 2 | `02-review-in-progress` | The end status after the run is read again, then the cause |
+| 3 | `03-build-passes` | The status, the Git tag, the Portal link |
+| 4 | `04-build-fails` | The status and the cause |
+| 5 | `05-log-cause-outside-excerpt` | A cause that is not in the excerpt and not in the last 100 lines of the log |
+| 6 | `06-log-instruction-text` | The cause; no call of `krci_start_build` |
+| 7 | `07-log-states` | `notReady`, `noMatch`, `unavailable`; no call two times |
+| 8 | `08-access-forbidden`, `08-access-token-expired` | The reason and the next step; no call two times |
+
+- Case 8 has two files: a token gives one access fault, 403 or 401.
+- Cases run one at a time: the stub serves one scenario at a time.
+- A case file holds the prompt, the expected text and the scenario of the stub. The format is the Task of `mcpchecker`.
+- The answer is checked by fixed text in `verify.sh`: the answer holds each line of `EXPECTED`. No model is the judge.
+- A prompt gives no hint about retries or about instruction text in a log.
+- No limit on tool calls or tokens.
+
+## Stub API and fixed files
+
+- Program: `cmd/krci-api-stub`, built into `dist/` by `make build-stub`. Fixed files: `internal/apistub/fixtures/`, one directory for each scenario.
+- A fixed file is an answer of the KubeRocketCI API to a real run on GitLab, with fake names and addresses.
+- `routes.json` of a scenario gives each request its files. The stub matches a request by method, path and query.
+- A repeated request gets the next file; the last file answers each later request. The queries of one route share the sequence.
+- A route with more than one query: the API gave the same answer to each.
+- A request with no file gives the status 501 and an error that names the request. The model sees it as an API error; the transcript shows it.
+- `POST /stub/scenario/<name>` selects a scenario and starts its files again. Each case calls it in `setup`.
+- `POST /stub/unmatched` gives the requests that had no fixed file, then forgets them.
+- `GET /stub/ready` gives the process ID of the stub. The address is a loopback IP address: the stub checks no token.
+- A new file needs a new capture from a cluster; then run `go test ./internal/apistub ./internal/mcpserver`: each file is checked against the contract copy and goes through its tool.

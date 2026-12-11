@@ -1,0 +1,93 @@
+{
+  "name": "build-my-app-main-q2gdh",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "sourceBranch": null,
+  "changeNumber": null,
+  "changeUrl": null,
+  "author": null,
+  "type": "build",
+  "pipeline": "gitlab-go-gin-app-build-default",
+  "deployment": null,
+  "environment": null,
+  "status": "Running",
+  "message": "Tasks Completed: 1 (Failed: 0, Cancelled 0), Incomplete: 11, Skipped: 0",
+  "startTime": "2026-12-11T16:00:57Z",
+  "completionTime": null,
+  "commitSha": null,
+  "origin": "live",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-q2gdh",
+  "results": [],
+  "tasks": [
+    {
+      "name": "fetch-repository",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:00:57Z",
+      "completionTime": "2026-12-11T16:01:04Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "clone",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:01:03Z",
+          "completionTime": "2026-12-11T16:01:03Z"
+        }
+      ]
+    },
+    {
+      "name": "report-pipeline-start-to-gitlab",
+      "status": "Pending",
+      "message": "pod status \"Ready\":\"False\"; message: \"containers with unready status: [step-set-status]\"",
+      "startTime": "2026-12-11T16:01:04Z",
+      "completionTime": null,
+      "retries": 0,
+      "steps": [
+        {
+          "name": "set-status",
+          "status": "Pending",
+          "exitCode": null,
+          "startTime": null,
+          "completionTime": null
+        }
+      ]
+    },
+    {
+      "name": "init-values",
+      "status": "Running",
+      "message": "Not all Steps in the Task have finished executing",
+      "startTime": "2026-12-11T16:01:04Z",
+      "completionTime": null,
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-values",
+          "status": "Running",
+          "exitCode": null,
+          "startTime": "2026-12-11T16:01:07Z",
+          "completionTime": null
+        }
+      ]
+    },
+    {
+      "name": "get-cache",
+      "status": "Pending",
+      "message": "pod status \"Initialized\":\"False\"; message: \"containers with incomplete status: [working-dir-initializer]\"",
+      "startTime": "2026-12-11T16:01:04Z",
+      "completionTime": null,
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-cache",
+          "status": "Pending",
+          "exitCode": null,
+          "startTime": null,
+          "completionTime": null
+        }
+      ]
+    }
+  ],
+  "failureCause": null
+}

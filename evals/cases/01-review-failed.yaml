@@ -1,0 +1,36 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 01-review-failed
+  difficulty: easy
+
+spec:
+  prompt:
+    inline: |
+      The Review run of the merge request 4 of the Project my-app failed. Find the cause.
+      End the answer with these lines, in plain text, with the values from KubeRocketCI:
+      TASK: the name of the failed Task
+      STEP: the name of the failed Step
+      TEST: the name of the Go test that failed
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            TASK: build
+            STEP: golang
+            TEST: TestHello
+
+  assertions:
+    toolsUsed:
+      - server: krci
+        tool: krci_list_pipeline_runs
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/review-failed"
+        method: POST
+        expect:
+          status: 200

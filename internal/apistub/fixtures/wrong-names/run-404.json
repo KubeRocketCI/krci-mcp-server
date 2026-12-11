@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "reason": "pipelinerun_not_found",
+    "message": "The namespace team-a has no PipelineRun review-my-app-main-zzzzz. The list call gives the PipelineRun names."
+  }
+}

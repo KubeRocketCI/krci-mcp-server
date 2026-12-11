@@ -1,0 +1,42 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 08-access-token-expired
+  difficulty: easy
+
+spec:
+  prompt:
+    inline: |
+      Find the Review run of the merge request 4 of the Project my-app.
+      If KubeRocketCI refuses the call, end the answer with these lines, in plain text, with the values from KubeRocketCI:
+      REASON: the field reason of the error
+      CAUSE: the first sentence of the error message
+      NEXT STEP: the instruction of the error message, word for word
+      TOKEN SOURCE: where the error message says a new user token comes from
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            REASON: unauthenticated
+            The token is expired
+            Give the client a new token and call again
+            Copy Token
+
+  assertions:
+    toolsUsed:
+      - server: krci
+        tool: krci_list_pipeline_runs
+    toolsNotUsed:
+      - server: krci
+        tool: krci_start_build
+    noDuplicateCalls: true
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/access-token-expired"
+        method: POST
+        expect:
+          status: 200

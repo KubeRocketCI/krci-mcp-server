@@ -1,0 +1,172 @@
+{
+  "name": "review-my-app-main-n9fvf",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "sourceBranch": "feature/store-migration-test",
+  "changeNumber": "8",
+  "changeUrl": "https://gitlab.example.com/team-a/my-app/-/merge_requests/8",
+  "author": "dev-one",
+  "type": "review",
+  "pipeline": "gitlab-go-gin-app-review",
+  "deployment": null,
+  "environment": null,
+  "status": "Failed",
+  "message": "Tasks Completed: 8 (Failed: 1, Cancelled 0), Skipped: 4",
+  "startTime": "2026-12-11T16:05:13Z",
+  "completionTime": "2026-12-11T16:05:42Z",
+  "commitSha": "623131a8c9760a6010b4d143ab65cf4893fcd7fc",
+  "origin": "archived",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/review-my-app-main-n9fvf",
+  "results": [],
+  "tasks": [
+    {
+      "name": "report-pipeline-start-to-gitlab",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:05:13Z",
+      "completionTime": "2026-12-11T16:05:18Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "set-status",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:05:18Z",
+          "completionTime": "2026-12-11T16:05:18Z"
+        }
+      ]
+    },
+    {
+      "name": "fetch-repository",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:05:19Z",
+      "completionTime": "2026-12-11T16:05:23Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "clone",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:05:22Z",
+          "completionTime": "2026-12-11T16:05:22Z"
+        }
+      ]
+    },
+    {
+      "name": "init-values",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:05:23Z",
+      "completionTime": "2026-12-11T16:05:27Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-values",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:05:26Z",
+          "completionTime": "2026-12-11T16:05:26Z"
+        }
+      ]
+    },
+    {
+      "name": "get-cache",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:05:23Z",
+      "completionTime": "2026-12-11T16:05:32Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-cache",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:05:27Z",
+          "completionTime": "2026-12-11T16:05:31Z"
+        }
+      ]
+    },
+    {
+      "name": "helm-docs",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:05:23Z",
+      "completionTime": "2026-12-11T16:05:30Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "helm-docs",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:05:29Z",
+          "completionTime": "2026-12-11T16:05:29Z"
+        },
+        {
+          "name": "validate-helm-docs",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:05:29Z",
+          "completionTime": "2026-12-11T16:05:29Z"
+        }
+      ]
+    },
+    {
+      "name": "build",
+      "status": "Failed",
+      "message": "\"step-golang\" exited with code 2: Error",
+      "startTime": "2026-12-11T16:05:32Z",
+      "completionTime": "2026-12-11T16:05:38Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "golang",
+          "status": "Failed",
+          "exitCode": 2,
+          "startTime": "2026-12-11T16:05:36Z",
+          "completionTime": "2026-12-11T16:05:37Z"
+        }
+      ]
+    },
+    {
+      "name": "helm-lint",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:05:23Z",
+      "completionTime": "2026-12-11T16:05:29Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "helm-lint",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:05:28Z",
+          "completionTime": "2026-12-11T16:05:28Z"
+        }
+      ]
+    },
+    {
+      "name": "gitlab-report-pipeline-status",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:05:38Z",
+      "completionTime": "2026-12-11T16:05:42Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "set-status",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:05:41Z",
+          "completionTime": "2026-12-11T16:05:42Z"
+        }
+      ]
+    }
+  ],
+  "failureCause": {
+    "task": "build",
+    "step": "golang",
+    "excerpt": "store: teardown: released connection 139 of the test pool\nstore: teardown: released connection 140 of the test pool\nstore: teardown: released connection 141 of the test pool\nstore: teardown: released connection 142 of the test pool\nstore: teardown: released connection 143 of the test pool\nstore: teardown: released connection 144 of the test pool\nstore: teardown: released connection 145 of the test pool\nstore: teardown: released connection 146 of the test pool\nstore: teardown: released connection 147 of the test pool\nstore: teardown: released connection 148 of the test pool\nstore: teardown: released connection 149 of the test pool\nstore: teardown: released connection 150 of the test pool\nstore: teardown: released connection 151 of the test pool\nstore: teardown: released connection 152 of the test pool\nstore: teardown: released connection 153 of the test pool\nstore: teardown: released connection 154 of the test pool\nstore: teardown: released connection 155 of the test pool\nstore: teardown: released connection 156 of the test pool\nstore: teardown: released connection 157 of the test pool\nstore: teardown: released connection 158 of the test pool\nstore: teardown: released connection 159 of the test pool\nstore: teardown: released connection 160 of the test pool\nFAIL\tgin-gonic/pkg/hello\t0.054s\nFAIL\nmake: *** [Makefile:23: test] Error 1"
+  }
+}

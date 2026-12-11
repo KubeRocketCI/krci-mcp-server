@@ -1,0 +1,12 @@
+kind: Eval
+metadata:
+  name: krci-mcp-server
+config:
+  # The model: ANTHROPIC_MODEL in the environment of the run.
+  agent:
+    type: "builtin.claude-code"
+  mcpConfigFile: mcp-config.yaml
+  defaultTaskLimits:
+    timeout: "10m"
+  taskSets:
+    - glob: cases/*.yaml

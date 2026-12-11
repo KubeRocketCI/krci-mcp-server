@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "name": "build-my-app-main-q2gdh",
+      "namespace": "team-a",
+      "project": "my-app",
+      "branch": "main",
+      "sourceBranch": null,
+      "changeNumber": null,
+      "changeUrl": null,
+      "author": null,
+      "type": "build",
+      "pipeline": "gitlab-go-gin-app-build-default",
+      "deployment": null,
+      "environment": null,
+      "status": "Failed",
+      "message": "Tasks Completed: 7 (Failed: 1, Cancelled 0), Skipped: 5",
+      "startTime": "2026-12-11T16:00:57Z",
+      "completionTime": "2026-12-11T16:01:24Z",
+      "commitSha": null,
+      "origin": "live",
+      "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-q2gdh"
+    }
+  ],
+  "nextCursor": "eyJ2IjoxLCJxIjoiUGl4WkZ5aUctMGxMRDVmMWgxZTg5VyIsImsiOjE3OTcwMDQ4NTcwMDAsImwiOiJidWlsZC10ZXN0LWdvLWFwcC1tYWluLXEyZ2RoIiwiaCI6bnVsbH0",
+  "archive": "ready"
+}

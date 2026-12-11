@@ -1,0 +1,329 @@
+package apistub_test
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/google/jsonschema-go/jsonschema"
+
+	"github.com/KubeRocketCI/krci-mcp-server/internal/apistub"
+)
+
+const (
+	restPrefix       = "/rest"
+	componentsPrefix = "#/components/schemas/"
+	defsPrefix       = "#/$defs/"
+)
+
+type contract struct {
+	Paths map[string]map[string]struct {
+		Responses map[string]struct {
+			Content map[string]struct {
+				Schema any `json:"schema"`
+			} `json:"content"`
+		} `json:"responses"`
+	} `json:"paths"`
+	Components struct {
+		Schemas map[string]any `json:"schemas"`
+	} `json:"components"`
+
+	mu      sync.Mutex
+	schemas map[string]*jsonschema.Resolved
+}
+
+func contractCopy(t *testing.T) *contract {
+	t.Helper()
+
+	raw, err := os.ReadFile(filepath.Join("..", "krciapi", "openapi", "spec.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	spec := &contract{schemas: map[string]*jsonschema.Resolved{}}
+	if err := json.Unmarshal(raw, spec); err != nil {
+		t.Fatal(err)
+	}
+
+	return spec
+}
+
+func (c *contract) check(method, requestPath string, status int, body []byte) error {
+	schema, err := c.responseSchema(method, requestPath, status)
+	if err != nil {
+		return err
+	}
+
+	var instance any
+	if err := json.Unmarshal(body, &instance); err != nil {
+		return err
+	}
+
+	return schema.Validate(instance)
+}
+
+func (c *contract) responseSchema(method, requestPath string, status int) (*jsonschema.Resolved, error) {
+	apiPath, ok := strings.CutPrefix(requestPath, restPrefix)
+	if !ok {
+		return nil, fmt.Errorf("the path %s has no %s prefix", requestPath, restPrefix)
+	}
+
+	template, ok := c.template(apiPath, strings.ToLower(method))
+	if !ok {
+		return nil, fmt.Errorf("the contract has no call %s %s", method, apiPath)
+	}
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	key := fmt.Sprintf("%s %s %d", method, template, status)
+	if resolved, ok := c.schemas[key]; ok {
+		return resolved, nil
+	}
+
+	response, ok := c.Paths[template][strings.ToLower(method)].Responses[strconv.Itoa(status)]
+	if !ok {
+		return nil, fmt.Errorf("the contract has no status %d for %s %s", status, method, template)
+	}
+
+	root, ok := jsonSchema(response.Content["application/json"].Schema).(map[string]any)
+	if !ok {
+		return nil, fmt.Errorf("the contract has no JSON schema for %s %s with the status %d", method, template, status)
+	}
+
+	root["$defs"] = jsonSchema(c.Components.Schemas)
+
+	raw, err := json.Marshal(root)
+	if err != nil {
+		return nil, err
+	}
+
+	var schema jsonschema.Schema
+	if err := json.Unmarshal(raw, &schema); err != nil {
+		return nil, err
+	}
+
+	resolved, err := schema.Resolve(nil)
+	if err != nil {
+		return nil, err
+	}
+
+	c.schemas[key] = resolved
+
+	return resolved, nil
+}
+
+// template returns the contract path that apiPath matches; a path with no parameter wins.
+func (c *contract) template(apiPath, method string) (string, bool) {
+	if _, ok := c.Paths[apiPath][method]; ok {
+		return apiPath, true
+	}
+
+	segments := strings.Split(apiPath, "/")
+
+	for candidate, operations := range c.Paths {
+		if _, ok := operations[method]; !ok {
+			continue
+		}
+
+		parts := strings.Split(candidate, "/")
+		if len(parts) != len(segments) {
+			continue
+		}
+
+		match := true
+
+		for i, part := range parts {
+			if part != segments[i] && !strings.HasPrefix(part, "{") {
+				match = false
+				break
+			}
+		}
+
+		if match {
+			return candidate, true
+		}
+	}
+
+	return "", false
+}
+
+// jsonSchema converts an OpenAPI 3.0 schema to JSON Schema: nullable and the place of the shared schemas.
+func jsonSchema(node any) any {
+	switch value := node.(type) {
+	case []any:
+		items := make([]any, len(value))
+		for i, item := range value {
+			items[i] = jsonSchema(item)
+		}
+
+		return items
+	case map[string]any:
+		object := make(map[string]any, len(value))
+
+		for key, item := range value {
+			if ref, ok := item.(string); ok && key == "$ref" {
+				object[key] = defsPrefix + strings.TrimPrefix(ref, componentsPrefix)
+				continue
+			}
+
+			object[key] = jsonSchema(item)
+		}
+
+		if object["nullable"] == true {
+			delete(object, "nullable")
+
+			return map[string]any{"anyOf": []any{object, map[string]any{"type": "null"}}}
+		}
+
+		return object
+	default:
+		return node
+	}
+}
+
+func TestTheContractCheckFailsOnAnAnswerThatIsNotInTheContract(t *testing.T) {
+	t.Parallel()
+
+	spec := contractCopy(t)
+
+	run := `{"name": "r", "namespace": "n", "project": null, "branch": null, "sourceBranch": null, "changeNumber": null,
+	  "changeUrl": null, "author": null, "type": null, "pipeline": null, "deployment": null, "environment": null,
+	  "status": "Failed", "message": null, "startTime": null, "completionTime": null, "commitSha": null,
+	  "origin": "live", "portalUrl": "https://portal.example.com/r"}`
+
+	tests := []struct {
+		name    string
+		method  string
+		path    string
+		status  int
+		body    string
+		wantErr bool
+	}{
+		{"a list answer", "GET", "/rest/v1/pipelineruns", 200,
+			`{"items": [` + run + `], "nextCursor": null, "archive": "ready"}`, false},
+		{"a list answer with no items", "GET", "/rest/v1/pipelineruns", 200,
+			`{"nextCursor": null, "archive": "ready"}`, true},
+		{"an item with a status that is no status", "GET", "/rest/v1/pipelineruns", 200,
+			`{"items": [` + strings.Replace(run, `"Failed"`, `"Broken"`, 1) + `], "nextCursor": null, "archive": "ready"}`, true},
+		{"an item with a number as the name", "GET", "/rest/v1/pipelineruns", 200,
+			`{"items": [` + strings.Replace(run, `"name": "r"`, `"name": 1`, 1) + `], "nextCursor": null, "archive": "ready"}`, true},
+		{"a log state", "GET", "/rest/v1/pipelineruns/r/logs", 200, `{"state": "unavailable", "reason": "taskNotRun"}`, false},
+		{"a log state that is no state", "GET", "/rest/v1/pipelineruns/r/logs", 200, `{"state": "gone"}`, true},
+		{"an error object", "GET", "/rest/v1/pipelineruns/r", 404,
+			`{"error": {"code": "NOT_FOUND", "reason": "pipelinerun_not_found", "message": "m"}}`, false},
+		{"an error object with no message", "GET", "/rest/v1/pipelineruns/r", 404, `{"error": {"code": "NOT_FOUND"}}`, true},
+		{"a status that the call does not have", "GET", "/rest/v1/pipelineruns/r", 409, `{}`, true},
+		{"a call that the contract does not have", "DELETE", "/rest/v1/pipelineruns/r", 200, `{}`, true},
+		{"a path with no /rest prefix", "GET", "/v1/pipelineruns", 200, `{}`, true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			err := spec.check(tt.method, tt.path, tt.status, []byte(tt.body))
+			if (err != nil) != tt.wantErr {
+				t.Errorf("check = %v, want an error: %v", err, tt.wantErr)
+			}
+		})
+	}
+}
+
+func fixedFiles(t *testing.T) *apistub.Stub {
+	t.Helper()
+
+	stub, err := apistub.New(apistub.Fixtures())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return stub
+}
+
+func TestEachFixedFileIsAnAnswerOfItsCallInTheContractCopy(t *testing.T) {
+	t.Parallel()
+
+	spec := contractCopy(t)
+
+	scenarios := fixedFiles(t).Scenarios()
+	if len(scenarios) == 0 {
+		t.Fatal("no scenario in the fixed files")
+	}
+
+	for _, scenario := range scenarios {
+		for _, route := range scenario.Routes {
+			for i, body := range route.Bodies() {
+				if err := spec.check(route.Method, route.Path, route.Status, body); err != nil {
+					t.Errorf("%s/%s: not an answer of %s %s with the status %d: %v",
+						scenario.Name, route.Files[i], route.Method, route.Path, route.Status, err)
+				}
+			}
+		}
+	}
+}
+
+// The log states that the tests of the tools take from the fixed files.
+var logStates = []string{"available", "noMatch", "notReady runInProgress", "unavailable taskNotRun"}
+
+func TestTheFixedFilesHoldEachLogState(t *testing.T) {
+	t.Parallel()
+
+	found := map[string]string{}
+
+	for _, scenario := range fixedFiles(t).Scenarios() {
+		for _, route := range scenario.Routes {
+			if !strings.HasSuffix(route.Path, "/logs") {
+				continue
+			}
+
+			for i, body := range route.Bodies() {
+				var log struct {
+					State  string `json:"state"`
+					Reason string `json:"reason"`
+				}
+				if err := json.Unmarshal(body, &log); err != nil {
+					t.Fatalf("%s/%s: %v", scenario.Name, route.Files[i], err)
+				}
+
+				found[strings.TrimSpace(log.State+" "+log.Reason)] = scenario.Name + "/" + route.Files[i]
+			}
+		}
+	}
+
+	for _, state := range logStates {
+		if found[state] == "" {
+			t.Errorf("no fixed file holds the log state %q", state)
+		}
+	}
+}
+
+// The names and addresses of the cluster that gave the answers.
+var realNames = []string{"nip.io", "127.0.0.1", "test-go-app", "krci-ci", `"krci"`, "namespace krci", "/krci/", "krci%2F", "%2Fkrci"}
+
+func TestNoFixedFileHoldsARealNameOrAddress(t *testing.T) {
+	t.Parallel()
+
+	for _, scenario := range fixedFiles(t).Scenarios() {
+		for _, route := range scenario.Routes {
+			request := route.Path + "?" + strings.Join(route.Queries, "&")
+
+			for _, name := range realNames {
+				if strings.Contains(request, name) {
+					t.Errorf("%s: the route %s holds %q", scenario.Name, request, name)
+				}
+
+				for i, body := range route.Bodies() {
+					if strings.Contains(string(body), name) {
+						t.Errorf("%s/%s holds %q", scenario.Name, route.Files[i], name)
+					}
+				}
+			}
+		}
+	}
+}

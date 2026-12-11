@@ -1,0 +1,172 @@
+{
+  "name": "review-my-app-main-vk7ht",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "sourceBranch": "feature/greeting",
+  "changeNumber": "4",
+  "changeUrl": "https://gitlab.example.com/team-a/my-app/-/merge_requests/4",
+  "author": "dev-one",
+  "type": "review",
+  "pipeline": "gitlab-go-gin-app-review",
+  "deployment": null,
+  "environment": null,
+  "status": "Failed",
+  "message": "Tasks Completed: 8 (Failed: 1, Cancelled 0), Skipped: 4",
+  "startTime": "2026-12-11T15:56:35Z",
+  "completionTime": "2026-12-11T15:57:09Z",
+  "commitSha": "e9cf1dd765e55650c8b0e948b691ef4eaf551f90",
+  "origin": "archived",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/review-my-app-main-vk7ht",
+  "results": [],
+  "tasks": [
+    {
+      "name": "report-pipeline-start-to-gitlab",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:56:35Z",
+      "completionTime": "2026-12-11T15:56:40Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "set-status",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:38Z",
+          "completionTime": "2026-12-11T15:56:39Z"
+        }
+      ]
+    },
+    {
+      "name": "fetch-repository",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:56:41Z",
+      "completionTime": "2026-12-11T15:56:47Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "clone",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:46Z",
+          "completionTime": "2026-12-11T15:56:46Z"
+        }
+      ]
+    },
+    {
+      "name": "init-values",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:56:47Z",
+      "completionTime": "2026-12-11T15:56:52Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-values",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:51Z",
+          "completionTime": "2026-12-11T15:56:51Z"
+        }
+      ]
+    },
+    {
+      "name": "get-cache",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:56:47Z",
+      "completionTime": "2026-12-11T15:56:56Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-cache",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:52Z",
+          "completionTime": "2026-12-11T15:56:56Z"
+        }
+      ]
+    },
+    {
+      "name": "helm-docs",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:56:48Z",
+      "completionTime": "2026-12-11T15:56:53Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "helm-docs",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:52Z",
+          "completionTime": "2026-12-11T15:56:53Z"
+        },
+        {
+          "name": "validate-helm-docs",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:53Z",
+          "completionTime": "2026-12-11T15:56:53Z"
+        }
+      ]
+    },
+    {
+      "name": "build",
+      "status": "Failed",
+      "message": "\"step-golang\" exited with code 2: Error",
+      "startTime": "2026-12-11T15:56:57Z",
+      "completionTime": "2026-12-11T15:57:03Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "golang",
+          "status": "Failed",
+          "exitCode": 2,
+          "startTime": "2026-12-11T15:57:01Z",
+          "completionTime": "2026-12-11T15:57:03Z"
+        }
+      ]
+    },
+    {
+      "name": "helm-lint",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:56:48Z",
+      "completionTime": "2026-12-11T15:56:54Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "helm-lint",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:52Z",
+          "completionTime": "2026-12-11T15:56:53Z"
+        }
+      ]
+    },
+    {
+      "name": "gitlab-report-pipeline-status",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:57:04Z",
+      "completionTime": "2026-12-11T15:57:08Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "set-status",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:57:08Z",
+          "completionTime": "2026-12-11T15:57:08Z"
+        }
+      ]
+    }
+  ],
+  "failureCause": {
+    "task": "build",
+    "step": "golang",
+    "excerpt": "+ cd source\n+ make build\nCGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o go-binary main.go\n+ make test\ngo test ./... -coverprofile coverage.out\nok  \tgin-gonic\t0.101s\tcoverage: 66.7% of statements\n--- FAIL: TestHello (0.01s)\n    hello_test.go:8: expected \"Hello, World!\", but got Hello, KubeRocketCI!\nFAIL\ncoverage: 100.0% of statements\nFAIL\tgin-gonic/pkg/hello\t0.071s\nFAIL\nmake: *** [Makefile:23: test] Error 1"
+  }
+}

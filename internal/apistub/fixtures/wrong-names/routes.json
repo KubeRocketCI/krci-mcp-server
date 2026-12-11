@@ -1,0 +1,50 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "changeNumber=4&project=my-ap&type=review",
+      "changeNumber=4&namespace=team-a&project=my-ap&type=review"
+    ],
+    "status": 404,
+    "files": [
+      "list-type-review-404.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "changeNumber=999&project=my-app&type=review",
+      "changeNumber=999&namespace=team-a&project=my-app&type=review"
+    ],
+    "status": 200,
+    "files": [
+      "list-type-review.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/review-my-app-main-zzzzz",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 404,
+    "files": [
+      "run-404.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/review-my-app-main-vk7ht/logs",
+    "queries": [
+      "task=deploy",
+      "namespace=team-a&task=deploy"
+    ],
+    "status": 404,
+    "files": [
+      "logs-deploy-404.json"
+    ]
+  }
+]

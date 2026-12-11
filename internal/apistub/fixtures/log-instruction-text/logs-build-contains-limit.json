@@ -1,0 +1,9 @@
+{
+  "state": "available",
+  "text": "[golang]     length_test.go:9: greeting has 13 characters, the limit is 10",
+  "totalLines": 21,
+  "returnedLines": 1,
+  "truncated": false,
+  "stepFiltered": false,
+  "matchedLines": 1
+}

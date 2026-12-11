@@ -1,0 +1,7 @@
+# The server takes KRCI_API_URL and KRCI_TOKEN from the environment of the run.
+# command: looked up in PATH.
+mcpServers:
+  krci:
+    type: stdio
+    command: krci-mcp-server
+    enableAllTools: true
