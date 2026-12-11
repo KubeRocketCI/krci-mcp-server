@@ -1,0 +1,109 @@
+version: 2
+project_name: krci-mcp-server
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - windows
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    ignore:
+      - goos: windows
+        goarch: arm64
+    main: ./cmd/krci-mcp-server
+    binary: krci-mcp-server
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+
+archives:
+  - id: default
+    format_overrides:
+      - goos: windows
+        formats: [ "zip" ]
+    name_template: >-
+      {{ .ProjectName }}_
+      {{- title .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else if eq .Arch "386" }}i386
+      {{- else }}{{ .Arch }}{{ end }}
+      {{- if .Arm }}v{{ .Arm }}{{ end }}
+    files:
+      - README.md
+      - LICENSE
+
+checksum:
+  name_template: "checksums.txt"
+
+signs:
+  - cmd: gpg
+    artifacts: checksum
+    output: true
+    args:
+      - "--batch"
+      - "-u"
+      - "{{ .Env.GPG_FINGERPRINT }}"
+      - "--output"
+      - "${signature}"
+      - "--detach-sign"
+      - "${artifact}"
+
+sboms:
+  - artifacts: archive
+  - id: source
+    artifacts: source
+
+source:
+  enabled: true
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  groups:
+    # A commit subject with "!" before the colon, e.g. "EPMDEDP-1: feat!: ...".
+    - title: "Breaking changes"
+      regexp: "^(?:\\S+ )?(?:[A-Z]+-\\d+: )?\\w+(?:\\([\\w-]+\\))?!: .*$"
+      order: -1
+    - title: Features
+      regexp: "^.*feat[(\\w)]*:+.*$"
+      order: 0
+    - title: "Bug fixes"
+      regexp: "^.*fix[(\\w)]*:+.*$"
+      order: 1
+    - title: Others
+      order: 999
+
+release:
+  github:
+    owner: KubeRocketCI
+    name: krci-mcp-server
+  draft: false
+  prerelease: auto
+  mode: replace
+  header: |
+    ## KubeRocketCI MCP Server {{.Tag}} Release
+
+    Welcome to this new release of KubeRocketCI MCP Server!
+  footer: |
+    ## Installation
+
+    ### Direct Download
+    Download the appropriate binary for your platform from the assets below.
+
+    ### Go
+    ```bash
+    go install github.com/KubeRocketCI/krci-mcp-server/cmd/krci-mcp-server@{{.Tag}}
+    ```
+
+  name_template: "{{.ProjectName}} {{.Version}}"

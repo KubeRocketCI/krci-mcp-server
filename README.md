@@ -15,6 +15,10 @@ The MCP server of KubeRocketCI. It exposes KubeRocketCI operations to AI assista
 
 ## Install
 
+Binary: an archive from [GitHub Releases](https://github.com/KubeRocketCI/krci-mcp-server/releases). `checksums.txt.sig` is the GPG signature of `checksums.txt`.
+
+Go:
+
 ```bash
 go install github.com/KubeRocketCI/krci-mcp-server/cmd/krci-mcp-server@latest
 ```

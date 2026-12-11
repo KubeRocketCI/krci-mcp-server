@@ -17,9 +17,11 @@ Terms: `GLOSSARY.md`. Decisions: `docs/adr/`.
 - `make generate`: copy the contract document at `PORTAL_API_VERSION` and generate the client. `make verify-spec`: the CI check of the two.
 - `internal/krciapi/openapi/spec.json` and `internal/krciapi/restapi/api_gen.go`: no hand edit; change `PORTAL_API_VERSION` in the `Makefile` and run `make generate`.
 - A tool calls the KubeRocketCI API only through `krciapi.Client.Call`.
+- Release: `make changelog NEXT_RELEASE_TAG=X.Y.Z`, commit `CHANGELOG.md`, tag `vX.Y.Z` on that commit. The tag runs `.github/workflows/release.yml` (GoReleaser, version in `GORELEASER_VERSION` of the `Makefile`); GoReleaser writes the release notes.
+- `make release-check`: validate `.goreleaser.yaml`. `make release-snapshot`: build all archives into `dist/` without signing or publishing.
 
 ## Conventions
 
 - Commit title: `EPMDEDP-<id>: <type>: <description>`, 10 to 85 characters, type one of `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore` (`.github/workflows/pr-validation.yml`). Sign off (`git commit -s`).
 - Branch names start with the ticket key: `EPMDEDP-<id>-<slug>`.
-- Changelog: git-chglog, config in `.chglog/`.
+- `CHANGELOG.md`: git-chglog, config in `.chglog/`, `make changelog`. GitHub release notes: `changelog` groups of `.goreleaser.yaml`, the same as the `cli` repository.
