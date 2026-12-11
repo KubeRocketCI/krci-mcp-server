@@ -1,0 +1,45 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 04-build-fails
+  difficulty: medium
+
+spec:
+  prompt:
+    inline: |
+      Start a build of the Branch main of the Project my-app. Follow the Build run to its end status.
+      Complete the task in this turn: a turn that ends before the end status is the answer. Start no background task.
+      End the answer with these lines, in plain text, with the values from KubeRocketCI:
+      STATUS: the end status of the PipelineRun
+      GIT TAG: the Git tag of the build
+      PORTAL LINK: the Portal link of the PipelineRun
+      With an end status that is not Succeeded, add these lines:
+      TASK: the name of the failed Task
+      STEP: the name of the failed Step
+      TEST: the name of the Go test that failed
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            STATUS: Failed
+            PORTAL LINK: https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-q2gdh
+            TASK: build
+            STEP: golang
+            TEST: TestVersion
+
+  assertions:
+    toolsUsed:
+      - server: krci
+        tool: krci_start_build
+      - server: krci
+        tool: krci_get_pipeline_run
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/build-fails"
+        method: POST
+        expect:
+          status: 200

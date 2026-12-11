@@ -1,0 +1,9 @@
+{
+  "state": "available",
+  "text": "[golang]     hello_test.go:8: expected \"Hello, World!\", but got Hello, KubeRocketCI!",
+  "totalLines": 20,
+  "returnedLines": 1,
+  "truncated": false,
+  "stepFiltered": false,
+  "matchedLines": 1
+}

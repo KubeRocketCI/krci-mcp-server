@@ -1,0 +1,10 @@
+[
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/build",
+    "status": 404,
+    "files": [
+      "build-404.json"
+    ]
+  }
+]

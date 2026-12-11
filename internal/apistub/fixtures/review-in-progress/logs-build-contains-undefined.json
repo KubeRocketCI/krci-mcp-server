@@ -1,0 +1,9 @@
+{
+  "state": "available",
+  "text": "[golang] pkg/hello/retry.go:5:9: undefined: maxRetries",
+  "totalLines": 13,
+  "returnedLines": 1,
+  "truncated": false,
+  "stepFiltered": false,
+  "matchedLines": 1
+}

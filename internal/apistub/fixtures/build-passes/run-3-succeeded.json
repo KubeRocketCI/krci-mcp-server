@@ -1,0 +1,269 @@
+{
+  "name": "build-my-app-main-dcgvr",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "sourceBranch": null,
+  "changeNumber": null,
+  "changeUrl": null,
+  "author": null,
+  "type": "build",
+  "pipeline": "gitlab-go-gin-app-build-default",
+  "deployment": null,
+  "environment": null,
+  "status": "Succeeded",
+  "message": "Tasks Completed: 12 (Failed: 0, Cancelled 0), Skipped: 0",
+  "startTime": "2026-12-11T15:56:08Z",
+  "completionTime": "2026-12-11T15:57:44Z",
+  "commitSha": null,
+  "origin": "archived",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-dcgvr",
+  "results": [
+    {
+      "name": "VCS_TAG",
+      "value": "main-20261211-155625"
+    }
+  ],
+  "tasks": [
+    {
+      "name": "fetch-repository",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:56:08Z",
+      "completionTime": "2026-12-11T15:56:17Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "clone",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:16Z",
+          "completionTime": "2026-12-11T15:56:16Z"
+        }
+      ]
+    },
+    {
+      "name": "report-pipeline-start-to-gitlab",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:56:17Z",
+      "completionTime": "2026-12-11T15:56:21Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "set-status",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:20Z",
+          "completionTime": "2026-12-11T15:56:20Z"
+        }
+      ]
+    },
+    {
+      "name": "init-values",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:56:17Z",
+      "completionTime": "2026-12-11T15:56:21Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-values",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:20Z",
+          "completionTime": "2026-12-11T15:56:20Z"
+        }
+      ]
+    },
+    {
+      "name": "get-version",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:56:22Z",
+      "completionTime": "2026-12-11T15:56:26Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-timestamp",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:25Z",
+          "completionTime": "2026-12-11T15:56:25Z"
+        },
+        {
+          "name": "get-version",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:25Z",
+          "completionTime": "2026-12-11T15:56:25Z"
+        }
+      ]
+    },
+    {
+      "name": "get-cache",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:56:17Z",
+      "completionTime": "2026-12-11T15:56:26Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-cache",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:22Z",
+          "completionTime": "2026-12-11T15:56:26Z"
+        }
+      ]
+    },
+    {
+      "name": "build",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:56:26Z",
+      "completionTime": "2026-12-11T15:56:31Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "golang",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:30Z",
+          "completionTime": "2026-12-11T15:56:31Z"
+        }
+      ]
+    },
+    {
+      "name": "sonar",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:56:31Z",
+      "completionTime": "2026-12-11T15:57:05Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "prepare-project",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:35Z",
+          "completionTime": "2026-12-11T15:56:35Z"
+        },
+        {
+          "name": "prepare-sonar-project-properties",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:36Z",
+          "completionTime": "2026-12-11T15:56:36Z"
+        },
+        {
+          "name": "sonar-scanner",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:36Z",
+          "completionTime": "2026-12-11T15:57:05Z"
+        }
+      ]
+    },
+    {
+      "name": "container-build",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:57:06Z",
+      "completionTime": "2026-12-11T15:57:28Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "init-repository",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:57:10Z",
+          "completionTime": "2026-12-11T15:57:10Z"
+        },
+        {
+          "name": "build-and-push",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:57:10Z",
+          "completionTime": "2026-12-11T15:57:27Z"
+        },
+        {
+          "name": "write-url",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:57:27Z",
+          "completionTime": "2026-12-11T15:57:27Z"
+        }
+      ]
+    },
+    {
+      "name": "save-cache",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:56:31Z",
+      "completionTime": "2026-12-11T15:56:36Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "save-cache",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:56:35Z",
+          "completionTime": "2026-12-11T15:56:36Z"
+        }
+      ]
+    },
+    {
+      "name": "git-tag",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:57:28Z",
+      "completionTime": "2026-12-11T15:57:34Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "git",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:57:33Z",
+          "completionTime": "2026-12-11T15:57:33Z"
+        }
+      ]
+    },
+    {
+      "name": "update-cbis",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:57:34Z",
+      "completionTime": "2026-12-11T15:57:40Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "update-cbis",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:57:38Z",
+          "completionTime": "2026-12-11T15:57:39Z"
+        }
+      ]
+    },
+    {
+      "name": "gitlab-report-pipeline-status",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T15:57:40Z",
+      "completionTime": "2026-12-11T15:57:44Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "set-status",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T15:57:43Z",
+          "completionTime": "2026-12-11T15:57:43Z"
+        }
+      ]
+    }
+  ],
+  "failureCause": null
+}

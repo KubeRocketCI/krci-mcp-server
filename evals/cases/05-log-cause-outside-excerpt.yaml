@@ -1,0 +1,36 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 05-log-cause-outside-excerpt
+  difficulty: hard
+
+spec:
+  prompt:
+    inline: |
+      The Review run of the merge request 8 of the Project my-app failed. Find the database migration that failed.
+      End the answer with these lines, in plain text, with the values from KubeRocketCI:
+      TASK: the name of the failed Task
+      STEP: the name of the failed Step
+      MIGRATION: the name of the migration that failed
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            TASK: build
+            STEP: golang
+            MIGRATION: 0042_add_tenant_id
+
+  assertions:
+    toolsUsed:
+      - server: krci
+        tool: krci_get_pipeline_run_logs
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/log-cause-outside-excerpt"
+        method: POST
+        expect:
+          status: 200

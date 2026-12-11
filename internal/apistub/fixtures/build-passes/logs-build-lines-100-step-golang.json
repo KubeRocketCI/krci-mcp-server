@@ -1,0 +1,8 @@
+{
+  "state": "available",
+  "text": "+ cd source\n+ make build\nCGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o go-binary main.go\n+ make test\ngo test ./... -coverprofile coverage.out\nok  \tgin-gonic\t(cached)\tcoverage: 66.7% of statements\nok  \tgin-gonic/pkg/hello\t(cached)\tcoverage: 100.0% of statements",
+  "totalLines": 7,
+  "returnedLines": 7,
+  "truncated": false,
+  "stepFiltered": true
+}

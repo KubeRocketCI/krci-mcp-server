@@ -1,0 +1,9 @@
+{
+  "state": "available",
+  "text": "store: migration 0042_add_tenant_id failed: column \"tenant_id\" of relation \"greetings\" already exists\nFAIL\tgin-gonic/pkg/hello\t0.054s\nFAIL",
+  "totalLines": 170,
+  "returnedLines": 3,
+  "truncated": false,
+  "stepFiltered": true,
+  "matchedLines": 3
+}

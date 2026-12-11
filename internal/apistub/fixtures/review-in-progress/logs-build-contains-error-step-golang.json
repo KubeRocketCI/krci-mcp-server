@@ -1,0 +1,9 @@
+{
+  "state": "available",
+  "text": "make: *** [Makefile:29: build] Error 1",
+  "totalLines": 6,
+  "returnedLines": 1,
+  "truncated": false,
+  "stepFiltered": true,
+  "matchedLines": 1
+}

@@ -1,0 +1,9 @@
+{
+  "state": "available",
+  "text": "--- FAIL: TestVersion (0.00s)\n    version_test.go:7: version is 1.3.9, the release needs 1.4.0",
+  "totalLines": 13,
+  "returnedLines": 2,
+  "truncated": false,
+  "stepFiltered": true,
+  "matchedLines": 2
+}

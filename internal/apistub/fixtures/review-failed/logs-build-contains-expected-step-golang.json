@@ -1,0 +1,9 @@
+{
+  "state": "available",
+  "text": "    hello_test.go:8: expected \"Hello, World!\", but got Hello, KubeRocketCI!",
+  "totalLines": 13,
+  "returnedLines": 1,
+  "truncated": false,
+  "stepFiltered": true,
+  "matchedLines": 1
+}

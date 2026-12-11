@@ -349,3 +349,23 @@ func receive(t *testing.T, responses *bufio.Reader, into any) {
 		t.Fatalf("response %s: %v", line, err)
 	}
 }
+
+func TestTheServerBinaryHoldsNoStubAPI(t *testing.T) {
+	t.Parallel()
+
+	out, err := exec.CommandContext(t.Context(), "go", "list", "-deps", ".").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	packages := strings.Fields(string(out))
+	if len(packages) == 0 {
+		t.Fatal("go list gives no package")
+	}
+
+	for _, name := range packages {
+		if strings.Contains(name, "apistub") || strings.Contains(name, "krci-api-stub") {
+			t.Errorf("the server binary holds the package %s", name)
+		}
+	}
+}

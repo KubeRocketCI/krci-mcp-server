@@ -1,0 +1,9 @@
+{
+  "state": "available",
+  "text": "[golang] --- FAIL: TestVersion (0.00s)\n[golang] FAIL\n[golang] FAIL\tgin-gonic/pkg/hello\t0.070s\n[golang] FAIL",
+  "totalLines": 20,
+  "returnedLines": 4,
+  "truncated": false,
+  "stepFiltered": false,
+  "matchedLines": 4
+}

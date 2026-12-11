@@ -1,0 +1,9 @@
+{
+  "state": "available",
+  "text": "--- FAIL: TestHello (0.01s)\nFAIL\nFAIL\tgin-gonic/pkg/hello\t0.071s\nFAIL",
+  "totalLines": 13,
+  "returnedLines": 4,
+  "truncated": false,
+  "stepFiltered": true,
+  "matchedLines": 4
+}

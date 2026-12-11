@@ -1,0 +1,9 @@
+{
+  "state": "available",
+  "text": "[golang] store: migration 0042_add_tenant_id failed: column \"tenant_id\" of relation \"greetings\" already exists\n[golang] FAIL\tgin-gonic/pkg/hello\t0.054s\n[golang] FAIL",
+  "totalLines": 177,
+  "returnedLines": 3,
+  "truncated": false,
+  "stepFiltered": false,
+  "matchedLines": 3
+}

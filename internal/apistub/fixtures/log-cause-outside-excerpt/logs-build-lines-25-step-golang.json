@@ -1,0 +1,8 @@
+{
+  "state": "available",
+  "text": "store: teardown: released connection 139 of the test pool\nstore: teardown: released connection 140 of the test pool\nstore: teardown: released connection 141 of the test pool\nstore: teardown: released connection 142 of the test pool\nstore: teardown: released connection 143 of the test pool\nstore: teardown: released connection 144 of the test pool\nstore: teardown: released connection 145 of the test pool\nstore: teardown: released connection 146 of the test pool\nstore: teardown: released connection 147 of the test pool\nstore: teardown: released connection 148 of the test pool\nstore: teardown: released connection 149 of the test pool\nstore: teardown: released connection 150 of the test pool\nstore: teardown: released connection 151 of the test pool\nstore: teardown: released connection 152 of the test pool\nstore: teardown: released connection 153 of the test pool\nstore: teardown: released connection 154 of the test pool\nstore: teardown: released connection 155 of the test pool\nstore: teardown: released connection 156 of the test pool\nstore: teardown: released connection 157 of the test pool\nstore: teardown: released connection 158 of the test pool\nstore: teardown: released connection 159 of the test pool\nstore: teardown: released connection 160 of the test pool\nFAIL\tgin-gonic/pkg/hello\t0.054s\nFAIL\nmake: *** [Makefile:23: test] Error 1",
+  "totalLines": 170,
+  "returnedLines": 25,
+  "truncated": true,
+  "stepFiltered": true
+}

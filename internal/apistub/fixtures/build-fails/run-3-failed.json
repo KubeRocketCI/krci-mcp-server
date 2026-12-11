@@ -1,0 +1,160 @@
+{
+  "name": "build-my-app-main-q2gdh",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "sourceBranch": null,
+  "changeNumber": null,
+  "changeUrl": null,
+  "author": null,
+  "type": "build",
+  "pipeline": "gitlab-go-gin-app-build-default",
+  "deployment": null,
+  "environment": null,
+  "status": "Failed",
+  "message": "Tasks Completed: 7 (Failed: 1, Cancelled 0), Skipped: 5",
+  "startTime": "2026-12-11T16:00:57Z",
+  "completionTime": "2026-12-11T16:01:24Z",
+  "commitSha": null,
+  "origin": "archived",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-q2gdh",
+  "results": [
+    {
+      "name": "VCS_TAG",
+      "value": "main-20261211-160113"
+    }
+  ],
+  "tasks": [
+    {
+      "name": "fetch-repository",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:00:57Z",
+      "completionTime": "2026-12-11T16:01:04Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "clone",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:01:03Z",
+          "completionTime": "2026-12-11T16:01:03Z"
+        }
+      ]
+    },
+    {
+      "name": "report-pipeline-start-to-gitlab",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:01:04Z",
+      "completionTime": "2026-12-11T16:01:09Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "set-status",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:01:08Z",
+          "completionTime": "2026-12-11T16:01:09Z"
+        }
+      ]
+    },
+    {
+      "name": "init-values",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:01:04Z",
+      "completionTime": "2026-12-11T16:01:09Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-values",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:01:08Z",
+          "completionTime": "2026-12-11T16:01:08Z"
+        }
+      ]
+    },
+    {
+      "name": "get-version",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:01:10Z",
+      "completionTime": "2026-12-11T16:01:14Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-timestamp",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:01:13Z",
+          "completionTime": "2026-12-11T16:01:13Z"
+        },
+        {
+          "name": "get-version",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:01:13Z",
+          "completionTime": "2026-12-11T16:01:13Z"
+        }
+      ]
+    },
+    {
+      "name": "get-cache",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:01:04Z",
+      "completionTime": "2026-12-11T16:01:14Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-cache",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:01:10Z",
+          "completionTime": "2026-12-11T16:01:14Z"
+        }
+      ]
+    },
+    {
+      "name": "build",
+      "status": "Failed",
+      "message": "\"step-golang\" exited with code 2: Error",
+      "startTime": "2026-12-11T16:01:14Z",
+      "completionTime": "2026-12-11T16:01:20Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "golang",
+          "status": "Failed",
+          "exitCode": 2,
+          "startTime": "2026-12-11T16:01:18Z",
+          "completionTime": "2026-12-11T16:01:19Z"
+        }
+      ]
+    },
+    {
+      "name": "gitlab-report-pipeline-status",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:01:20Z",
+      "completionTime": "2026-12-11T16:01:24Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "set-status",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:01:23Z",
+          "completionTime": "2026-12-11T16:01:24Z"
+        }
+      ]
+    }
+  ],
+  "failureCause": {
+    "task": "build",
+    "step": "golang",
+    "excerpt": "+ cd source\n+ make build\nCGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o go-binary main.go\n+ make test\ngo test ./... -coverprofile coverage.out\nok  \tgin-gonic\t(cached)\tcoverage: 66.7% of statements\n--- FAIL: TestVersion (0.00s)\n    version_test.go:7: version is 1.3.9, the release needs 1.4.0\nFAIL\ncoverage: 100.0% of statements\nFAIL\tgin-gonic/pkg/hello\t0.070s\nFAIL\nmake: *** [Makefile:23: test] Error 1"
+  }
+}

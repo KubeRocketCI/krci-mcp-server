@@ -1,0 +1,9 @@
+{
+  "state": "available",
+  "text": "[golang] --- FAIL: TestHello (0.01s)",
+  "totalLines": 20,
+  "returnedLines": 1,
+  "truncated": false,
+  "stepFiltered": false,
+  "matchedLines": 1
+}

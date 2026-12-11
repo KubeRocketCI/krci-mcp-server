@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "name": "review-my-app-main-zcr48",
+      "namespace": "team-a",
+      "project": "my-app",
+      "branch": "main",
+      "sourceBranch": "feature/retries",
+      "changeNumber": "5",
+      "changeUrl": "https://gitlab.example.com/team-a/my-app/-/merge_requests/5",
+      "author": "dev-one",
+      "type": "review",
+      "pipeline": "gitlab-go-gin-app-review",
+      "deployment": null,
+      "environment": null,
+      "status": "Failed",
+      "message": "Tasks Completed: 8 (Failed: 1, Cancelled 0), Skipped: 4",
+      "startTime": "2026-12-11T15:58:12Z",
+      "completionTime": "2026-12-11T15:58:42Z",
+      "commitSha": "170ec2eec669177805a63d172e5c5546d4dadb73",
+      "origin": "live",
+      "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/review-my-app-main-zcr48"
+    }
+  ],
+  "nextCursor": null,
+  "archive": "ready"
+}

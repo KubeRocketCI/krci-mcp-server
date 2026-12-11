@@ -1,0 +1,8 @@
+{
+  "state": "available",
+  "text": "[prepare] 2026/12/11 16:01:05 Entrypoint initialization\n\n[place-scripts] 2026/12/11 16:01:06 Decoded script /tekton/scripts/script-0-9llpx\n\n[set-status] POST https://gitlab.example.com/api/v4/projects/team-a%2Fmy-app/statuses/38196bc89264cfc2276fcf28f30be8914b34f454?state=running&context=Build+Pipeline&target_url=https%3A%2F%2Fportal.example.com%2Fc%2Fmain%2Fcicd%2Fpipelineruns%2Fteam-a%2Fbuild-my-app-main-q2gdh&description=IN+PROGRESS\n[set-status] Just set status of team-a/my-app#38196bc89264cfc2276fcf28f30be8914b34f454 to running\n\n",
+  "totalLines": 8,
+  "returnedLines": 8,
+  "truncated": false,
+  "stepFiltered": false
+}

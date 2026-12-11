@@ -1,0 +1,134 @@
+{
+  "name": "build-my-app-main-q2gdh",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "sourceBranch": null,
+  "changeNumber": null,
+  "changeUrl": null,
+  "author": null,
+  "type": "build",
+  "pipeline": "gitlab-go-gin-app-build-default",
+  "deployment": null,
+  "environment": null,
+  "status": "Running",
+  "message": "Tasks Completed: 5 (Failed: 0, Cancelled 0), Incomplete: 7, Skipped: 0",
+  "startTime": "2026-12-11T16:00:57Z",
+  "completionTime": null,
+  "commitSha": null,
+  "origin": "live",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-q2gdh",
+  "results": [],
+  "tasks": [
+    {
+      "name": "fetch-repository",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:00:57Z",
+      "completionTime": "2026-12-11T16:01:04Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "clone",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:01:03Z",
+          "completionTime": "2026-12-11T16:01:03Z"
+        }
+      ]
+    },
+    {
+      "name": "report-pipeline-start-to-gitlab",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:01:04Z",
+      "completionTime": "2026-12-11T16:01:09Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "set-status",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:01:08Z",
+          "completionTime": "2026-12-11T16:01:09Z"
+        }
+      ]
+    },
+    {
+      "name": "init-values",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:01:04Z",
+      "completionTime": "2026-12-11T16:01:09Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-values",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:01:08Z",
+          "completionTime": "2026-12-11T16:01:08Z"
+        }
+      ]
+    },
+    {
+      "name": "get-version",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:01:10Z",
+      "completionTime": "2026-12-11T16:01:14Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-timestamp",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:01:13Z",
+          "completionTime": "2026-12-11T16:01:13Z"
+        },
+        {
+          "name": "get-version",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:01:13Z",
+          "completionTime": "2026-12-11T16:01:13Z"
+        }
+      ]
+    },
+    {
+      "name": "get-cache",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-11T16:01:04Z",
+      "completionTime": "2026-12-11T16:01:14Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-cache",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-11T16:01:10Z",
+          "completionTime": "2026-12-11T16:01:14Z"
+        }
+      ]
+    },
+    {
+      "name": "build",
+      "status": "Running",
+      "message": "Not all Steps in the Task have finished executing",
+      "startTime": "2026-12-11T16:01:14Z",
+      "completionTime": null,
+      "retries": 0,
+      "steps": [
+        {
+          "name": "golang",
+          "status": "Running",
+          "exitCode": null,
+          "startTime": "2026-12-11T16:01:17Z",
+          "completionTime": null
+        }
+      ]
+    }
+  ],
+  "failureCause": null
+}

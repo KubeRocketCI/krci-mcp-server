@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "name": "review-my-app-main-n9fvf",
+      "namespace": "team-a",
+      "project": "my-app",
+      "branch": "main",
+      "sourceBranch": "feature/store-migration-test",
+      "changeNumber": "8",
+      "changeUrl": "https://gitlab.example.com/team-a/my-app/-/merge_requests/8",
+      "author": "dev-one",
+      "type": "review",
+      "pipeline": "gitlab-go-gin-app-review",
+      "deployment": null,
+      "environment": null,
+      "status": "Failed",
+      "message": "Tasks Completed: 8 (Failed: 1, Cancelled 0), Skipped: 4",
+      "startTime": "2026-12-11T16:05:13Z",
+      "completionTime": "2026-12-11T16:05:42Z",
+      "commitSha": "623131a8c9760a6010b4d143ab65cf4893fcd7fc",
+      "origin": "live",
+      "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/review-my-app-main-n9fvf"
+    }
+  ],
+  "nextCursor": null,
+  "archive": "ready"
+}

@@ -1,0 +1,8 @@
+{
+  "state": "available",
+  "text": "[golang] store: teardown: released connection 141 of the test pool\n[golang] store: teardown: released connection 142 of the test pool\n[golang] store: teardown: released connection 143 of the test pool\n[golang] store: teardown: released connection 144 of the test pool\n[golang] store: teardown: released connection 145 of the test pool\n[golang] store: teardown: released connection 146 of the test pool\n[golang] store: teardown: released connection 147 of the test pool\n[golang] store: teardown: released connection 148 of the test pool\n[golang] store: teardown: released connection 149 of the test pool\n[golang] store: teardown: released connection 150 of the test pool\n[golang] store: teardown: released connection 151 of the test pool\n[golang] store: teardown: released connection 152 of the test pool\n[golang] store: teardown: released connection 153 of the test pool\n[golang] store: teardown: released connection 154 of the test pool\n[golang] store: teardown: released connection 155 of the test pool\n[golang] store: teardown: released connection 156 of the test pool\n[golang] store: teardown: released connection 157 of the test pool\n[golang] store: teardown: released connection 158 of the test pool\n[golang] store: teardown: released connection 159 of the test pool\n[golang] store: teardown: released connection 160 of the test pool\n[golang] FAIL\tgin-gonic/pkg/hello\t0.054s\n[golang] FAIL\n[golang] make: *** [Makefile:23: test] Error 1\n\n",
+  "totalLines": 177,
+  "returnedLines": 25,
+  "truncated": true,
+  "stepFiltered": false
+}

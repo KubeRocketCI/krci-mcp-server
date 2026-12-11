@@ -2,5 +2,8 @@ dist/
 bin/
 coverage.out
 
+# Evaluation set: runner output
+evals/out/
+
 # Claude Code
 .claude/settings.local.json

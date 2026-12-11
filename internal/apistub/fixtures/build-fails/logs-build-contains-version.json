@@ -1,0 +1,9 @@
+{
+  "state": "available",
+  "text": "[golang] --- FAIL: TestVersion (0.00s)\n[golang]     version_test.go:7: version is 1.3.9, the release needs 1.4.0",
+  "totalLines": 20,
+  "returnedLines": 2,
+  "truncated": false,
+  "stepFiltered": false,
+  "matchedLines": 2
+}

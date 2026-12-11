@@ -1,0 +1,8 @@
+{
+  "state": "available",
+  "text": "[prepare] 2026/12/11 15:57:40 Entrypoint initialization\n\n[place-scripts] 2026/12/11 15:57:41 Decoded script /tekton/scripts/script-0-mlz6r\n\n[set-status] Derived state 'success' (PASSED) from aggregate 'Succeeded'\n[set-status] POST https://gitlab.example.com/api/v4/projects/team-a%2Fmy-app/statuses/6ceb806203c646671380609bb4b153317992d2b2?state=success&context=Build+Pipeline&target_url=https%3A%2F%2Fportal.example.com%2Fc%2Fmain%2Fcicd%2Fpipelineruns%2Fteam-a%2Fbuild-my-app-main-dcgvr&description=PASSED\n[set-status] Just set status of team-a/my-app#6ceb806203c646671380609bb4b153317992d2b2 to success\n\n",
+  "totalLines": 9,
+  "returnedLines": 9,
+  "truncated": false,
+  "stepFiltered": false
+}

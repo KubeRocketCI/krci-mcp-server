@@ -1,0 +1,9 @@
+{
+  "state": "available",
+  "text": "    length_test.go:9: greeting has 13 characters, the limit is 10",
+  "totalLines": 14,
+  "returnedLines": 1,
+  "truncated": false,
+  "stepFiltered": true,
+  "matchedLines": 1
+}

@@ -1,0 +1,48 @@
+{
+  "items": [
+    {
+      "name": "build-my-app-main-q2gdh",
+      "namespace": "team-a",
+      "project": "my-app",
+      "branch": "main",
+      "sourceBranch": null,
+      "changeNumber": null,
+      "changeUrl": null,
+      "author": null,
+      "type": "build",
+      "pipeline": "gitlab-go-gin-app-build-default",
+      "deployment": null,
+      "environment": null,
+      "status": "Failed",
+      "message": "Tasks Completed: 7 (Failed: 1, Cancelled 0), Skipped: 5",
+      "startTime": "2026-12-11T16:00:57Z",
+      "completionTime": "2026-12-11T16:01:24Z",
+      "commitSha": null,
+      "origin": "live",
+      "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-q2gdh"
+    },
+    {
+      "name": "build-my-app-main-dcgvr",
+      "namespace": "team-a",
+      "project": "my-app",
+      "branch": "main",
+      "sourceBranch": null,
+      "changeNumber": null,
+      "changeUrl": null,
+      "author": null,
+      "type": "build",
+      "pipeline": "gitlab-go-gin-app-build-default",
+      "deployment": null,
+      "environment": null,
+      "status": "Succeeded",
+      "message": "Tasks Completed: 12 (Failed: 0, Cancelled 0), Skipped: 0",
+      "startTime": "2026-12-11T15:56:08Z",
+      "completionTime": "2026-12-11T15:57:44Z",
+      "commitSha": null,
+      "origin": "live",
+      "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-dcgvr"
+    }
+  ],
+  "nextCursor": "eyJ2IjoxLCJxIjoiTzEyYnFuNXEzTXJ6cDJveURNb3Q3RSIsImsiOjE3OTcwMDQ1NjgwMDAsImwiOiJidWlsZC10ZXN0LWdvLWFwcC1tYWluLWRjZ3ZyIiwiaCI6bnVsbH0",
+  "archive": "ready"
+}

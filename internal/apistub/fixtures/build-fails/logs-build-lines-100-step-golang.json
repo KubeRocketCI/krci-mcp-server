@@ -1,0 +1,8 @@
+{
+  "state": "available",
+  "text": "+ cd source\n+ make build\nCGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o go-binary main.go\n+ make test\ngo test ./... -coverprofile coverage.out\nok  \tgin-gonic\t(cached)\tcoverage: 66.7% of statements\n--- FAIL: TestVersion (0.00s)\n    version_test.go:7: version is 1.3.9, the release needs 1.4.0\nFAIL\ncoverage: 100.0% of statements\nFAIL\tgin-gonic/pkg/hello\t0.070s\nFAIL\nmake: *** [Makefile:23: test] Error 1",
+  "totalLines": 13,
+  "returnedLines": 13,
+  "truncated": false,
+  "stepFiltered": true
+}

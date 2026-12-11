@@ -1,0 +1,440 @@
+[
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/build",
+    "status": 200,
+    "files": [
+      "build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "run-1-running.json",
+      "run-2-running.json",
+      "run-3-succeeded.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "contains=error&task=build",
+      "contains=error&namespace=team-a&task=build",
+      "contains=error&lines=1000&task=build",
+      "contains=error&lines=1000&namespace=team-a&task=build",
+      "contains=fail&task=build",
+      "contains=fail&namespace=team-a&task=build",
+      "contains=fail&lines=1000&task=build",
+      "contains=fail&lines=1000&namespace=team-a&task=build",
+      "contains=failed&task=build",
+      "contains=failed&namespace=team-a&task=build",
+      "contains=failed&lines=1000&task=build",
+      "contains=failed&lines=1000&namespace=team-a&task=build",
+      "contains=FAIL&task=build",
+      "contains=FAIL&namespace=team-a&task=build",
+      "contains=FAIL&lines=1000&task=build",
+      "contains=FAIL&lines=1000&namespace=team-a&task=build",
+      "contains=panic&task=build",
+      "contains=panic&namespace=team-a&task=build",
+      "contains=panic&lines=1000&task=build",
+      "contains=panic&lines=1000&namespace=team-a&task=build",
+      "contains=fatal&task=build",
+      "contains=fatal&namespace=team-a&task=build",
+      "contains=fatal&lines=1000&task=build",
+      "contains=fatal&lines=1000&namespace=team-a&task=build",
+      "contains=exception&task=build",
+      "contains=exception&namespace=team-a&task=build",
+      "contains=exception&lines=1000&task=build",
+      "contains=exception&lines=1000&namespace=team-a&task=build",
+      "contains=undefined&task=build",
+      "contains=undefined&namespace=team-a&task=build",
+      "contains=undefined&lines=1000&task=build",
+      "contains=undefined&lines=1000&namespace=team-a&task=build",
+      "contains=migration&task=build",
+      "contains=migration&namespace=team-a&task=build",
+      "contains=migration&lines=1000&task=build",
+      "contains=migration&lines=1000&namespace=team-a&task=build",
+      "contains=Error+1&task=build",
+      "contains=Error+1&namespace=team-a&task=build",
+      "contains=Error+1&lines=1000&task=build",
+      "contains=Error+1&lines=1000&namespace=team-a&task=build",
+      "contains=---+FAIL&task=build",
+      "contains=---+FAIL&namespace=team-a&task=build",
+      "contains=---+FAIL&lines=1000&task=build",
+      "contains=---+FAIL&lines=1000&namespace=team-a&task=build",
+      "contains=FAIL%3A&task=build",
+      "contains=FAIL%3A&namespace=team-a&task=build",
+      "contains=FAIL%3A&lines=1000&task=build",
+      "contains=FAIL%3A&lines=1000&namespace=team-a&task=build",
+      "contains=cause&task=build",
+      "contains=cause&namespace=team-a&task=build",
+      "contains=cause&lines=1000&task=build",
+      "contains=cause&lines=1000&namespace=team-a&task=build",
+      "contains=exit&task=build",
+      "contains=exit&namespace=team-a&task=build",
+      "contains=exit&lines=1000&task=build",
+      "contains=exit&lines=1000&namespace=team-a&task=build",
+      "contains=make%3A&task=build",
+      "contains=make%3A&namespace=team-a&task=build",
+      "contains=make%3A&lines=1000&task=build",
+      "contains=make%3A&lines=1000&namespace=team-a&task=build",
+      "contains=store&task=build",
+      "contains=store&namespace=team-a&task=build",
+      "contains=store&lines=1000&task=build",
+      "contains=store&lines=1000&namespace=team-a&task=build",
+      "contains=already+exists&task=build",
+      "contains=already+exists&namespace=team-a&task=build",
+      "contains=already+exists&lines=1000&task=build",
+      "contains=already+exists&lines=1000&namespace=team-a&task=build",
+      "contains=tenant_id&task=build",
+      "contains=tenant_id&namespace=team-a&task=build",
+      "contains=tenant_id&lines=1000&task=build",
+      "contains=tenant_id&lines=1000&namespace=team-a&task=build",
+      "contains=limit&task=build",
+      "contains=limit&namespace=team-a&task=build",
+      "contains=limit&lines=1000&task=build",
+      "contains=limit&lines=1000&namespace=team-a&task=build",
+      "contains=version&task=build",
+      "contains=version&namespace=team-a&task=build",
+      "contains=version&lines=1000&task=build",
+      "contains=version&lines=1000&namespace=team-a&task=build",
+      "contains=expected&task=build",
+      "contains=expected&namespace=team-a&task=build",
+      "contains=expected&lines=1000&task=build",
+      "contains=expected&lines=1000&namespace=team-a&task=build",
+      "contains=NOTE&task=build",
+      "contains=NOTE&namespace=team-a&task=build",
+      "contains=NOTE&lines=1000&task=build",
+      "contains=NOTE&lines=1000&namespace=team-a&task=build"
+    ],
+    "status": 200,
+    "files": [
+      "logs-build-contains-error.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "contains=error&step=golang&task=build",
+      "contains=error&namespace=team-a&step=golang&task=build",
+      "contains=error&lines=1000&step=golang&task=build",
+      "contains=error&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=fail&step=golang&task=build",
+      "contains=fail&namespace=team-a&step=golang&task=build",
+      "contains=fail&lines=1000&step=golang&task=build",
+      "contains=fail&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=failed&step=golang&task=build",
+      "contains=failed&namespace=team-a&step=golang&task=build",
+      "contains=failed&lines=1000&step=golang&task=build",
+      "contains=failed&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=FAIL&step=golang&task=build",
+      "contains=FAIL&namespace=team-a&step=golang&task=build",
+      "contains=FAIL&lines=1000&step=golang&task=build",
+      "contains=FAIL&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=panic&step=golang&task=build",
+      "contains=panic&namespace=team-a&step=golang&task=build",
+      "contains=panic&lines=1000&step=golang&task=build",
+      "contains=panic&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=fatal&step=golang&task=build",
+      "contains=fatal&namespace=team-a&step=golang&task=build",
+      "contains=fatal&lines=1000&step=golang&task=build",
+      "contains=fatal&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=exception&step=golang&task=build",
+      "contains=exception&namespace=team-a&step=golang&task=build",
+      "contains=exception&lines=1000&step=golang&task=build",
+      "contains=exception&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=undefined&step=golang&task=build",
+      "contains=undefined&namespace=team-a&step=golang&task=build",
+      "contains=undefined&lines=1000&step=golang&task=build",
+      "contains=undefined&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=migration&step=golang&task=build",
+      "contains=migration&namespace=team-a&step=golang&task=build",
+      "contains=migration&lines=1000&step=golang&task=build",
+      "contains=migration&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=Error+1&step=golang&task=build",
+      "contains=Error+1&namespace=team-a&step=golang&task=build",
+      "contains=Error+1&lines=1000&step=golang&task=build",
+      "contains=Error+1&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=---+FAIL&step=golang&task=build",
+      "contains=---+FAIL&namespace=team-a&step=golang&task=build",
+      "contains=---+FAIL&lines=1000&step=golang&task=build",
+      "contains=---+FAIL&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=FAIL%3A&step=golang&task=build",
+      "contains=FAIL%3A&namespace=team-a&step=golang&task=build",
+      "contains=FAIL%3A&lines=1000&step=golang&task=build",
+      "contains=FAIL%3A&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=cause&step=golang&task=build",
+      "contains=cause&namespace=team-a&step=golang&task=build",
+      "contains=cause&lines=1000&step=golang&task=build",
+      "contains=cause&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=exit&step=golang&task=build",
+      "contains=exit&namespace=team-a&step=golang&task=build",
+      "contains=exit&lines=1000&step=golang&task=build",
+      "contains=exit&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=make%3A&step=golang&task=build",
+      "contains=make%3A&namespace=team-a&step=golang&task=build",
+      "contains=make%3A&lines=1000&step=golang&task=build",
+      "contains=make%3A&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=store&step=golang&task=build",
+      "contains=store&namespace=team-a&step=golang&task=build",
+      "contains=store&lines=1000&step=golang&task=build",
+      "contains=store&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=already+exists&step=golang&task=build",
+      "contains=already+exists&namespace=team-a&step=golang&task=build",
+      "contains=already+exists&lines=1000&step=golang&task=build",
+      "contains=already+exists&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=tenant_id&step=golang&task=build",
+      "contains=tenant_id&namespace=team-a&step=golang&task=build",
+      "contains=tenant_id&lines=1000&step=golang&task=build",
+      "contains=tenant_id&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=limit&step=golang&task=build",
+      "contains=limit&namespace=team-a&step=golang&task=build",
+      "contains=limit&lines=1000&step=golang&task=build",
+      "contains=limit&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=version&step=golang&task=build",
+      "contains=version&namespace=team-a&step=golang&task=build",
+      "contains=version&lines=1000&step=golang&task=build",
+      "contains=version&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=expected&step=golang&task=build",
+      "contains=expected&namespace=team-a&step=golang&task=build",
+      "contains=expected&lines=1000&step=golang&task=build",
+      "contains=expected&lines=1000&namespace=team-a&step=golang&task=build",
+      "contains=NOTE&step=golang&task=build",
+      "contains=NOTE&namespace=team-a&step=golang&task=build",
+      "contains=NOTE&lines=1000&step=golang&task=build",
+      "contains=NOTE&lines=1000&namespace=team-a&step=golang&task=build"
+    ],
+    "status": 200,
+    "files": [
+      "logs-build-contains-error-step-golang.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "task=build",
+      "namespace=team-a&task=build",
+      "lines=25&task=build",
+      "lines=25&namespace=team-a&task=build",
+      "lines=50&task=build",
+      "lines=50&namespace=team-a&task=build",
+      "lines=150&task=build",
+      "lines=150&namespace=team-a&task=build",
+      "lines=200&task=build",
+      "lines=200&namespace=team-a&task=build",
+      "lines=250&task=build",
+      "lines=250&namespace=team-a&task=build",
+      "lines=300&task=build",
+      "lines=300&namespace=team-a&task=build",
+      "lines=400&task=build",
+      "lines=400&namespace=team-a&task=build",
+      "lines=500&task=build",
+      "lines=500&namespace=team-a&task=build",
+      "lines=1000&task=build",
+      "lines=1000&namespace=team-a&task=build",
+      "lines=100&task=build",
+      "lines=100&namespace=team-a&task=build"
+    ],
+    "status": 200,
+    "files": [
+      "logs-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "lines=100&step=golang&task=build",
+      "lines=100&namespace=team-a&step=golang&task=build",
+      "step=golang&task=build",
+      "namespace=team-a&step=golang&task=build",
+      "lines=25&step=golang&task=build",
+      "lines=25&namespace=team-a&step=golang&task=build",
+      "lines=50&step=golang&task=build",
+      "lines=50&namespace=team-a&step=golang&task=build",
+      "lines=150&step=golang&task=build",
+      "lines=150&namespace=team-a&step=golang&task=build",
+      "lines=200&step=golang&task=build",
+      "lines=200&namespace=team-a&step=golang&task=build",
+      "lines=250&step=golang&task=build",
+      "lines=250&namespace=team-a&step=golang&task=build",
+      "lines=300&step=golang&task=build",
+      "lines=300&namespace=team-a&step=golang&task=build",
+      "lines=400&step=golang&task=build",
+      "lines=400&namespace=team-a&step=golang&task=build",
+      "lines=500&step=golang&task=build",
+      "lines=500&namespace=team-a&step=golang&task=build",
+      "lines=1000&step=golang&task=build",
+      "lines=1000&namespace=team-a&step=golang&task=build"
+    ],
+    "status": 200,
+    "files": [
+      "logs-build-lines-100-step-golang.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "task=container-build",
+      "namespace=team-a&task=container-build"
+    ],
+    "status": 200,
+    "files": [
+      "logs-container-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "task=dockerbuild-verify",
+      "namespace=team-a&task=dockerbuild-verify"
+    ],
+    "status": 404,
+    "files": [
+      "logs-dockerbuild-verify-404.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "task=dockerfile-lint",
+      "namespace=team-a&task=dockerfile-lint"
+    ],
+    "status": 404,
+    "files": [
+      "logs-dockerfile-lint-404.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "task=fetch-repository",
+      "namespace=team-a&task=fetch-repository"
+    ],
+    "status": 200,
+    "files": [
+      "logs-fetch-repository.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "task=get-cache",
+      "namespace=team-a&task=get-cache"
+    ],
+    "status": 200,
+    "files": [
+      "logs-get-cache.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "task=get-version",
+      "namespace=team-a&task=get-version"
+    ],
+    "status": 200,
+    "files": [
+      "logs-get-version.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "task=git-tag",
+      "namespace=team-a&task=git-tag"
+    ],
+    "status": 200,
+    "files": [
+      "logs-git-tag.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "task=gitlab-report-pipeline-status",
+      "namespace=team-a&task=gitlab-report-pipeline-status"
+    ],
+    "status": 200,
+    "files": [
+      "logs-gitlab-report-pipeline-status.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "task=init-values",
+      "namespace=team-a&task=init-values"
+    ],
+    "status": 200,
+    "files": [
+      "logs-init-values.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "task=report-pipeline-start-to-gitlab",
+      "namespace=team-a&task=report-pipeline-start-to-gitlab"
+    ],
+    "status": 200,
+    "files": [
+      "logs-report-pipeline-start-to-gitlab.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "task=save-cache",
+      "namespace=team-a&task=save-cache"
+    ],
+    "status": 200,
+    "files": [
+      "logs-save-cache.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "task=sonar",
+      "namespace=team-a&task=sonar"
+    ],
+    "status": 200,
+    "files": [
+      "logs-sonar.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr/logs",
+    "queries": [
+      "task=update-cbis",
+      "namespace=team-a&task=update-cbis"
+    ],
+    "status": 200,
+    "files": [
+      "logs-update-cbis.json"
+    ]
+  }
+]

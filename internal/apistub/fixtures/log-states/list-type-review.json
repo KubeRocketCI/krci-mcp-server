@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "name": "review-my-app-main-vk7ht",
+      "namespace": "team-a",
+      "project": "my-app",
+      "branch": "main",
+      "sourceBranch": "feature/greeting",
+      "changeNumber": "4",
+      "changeUrl": "https://gitlab.example.com/team-a/my-app/-/merge_requests/4",
+      "author": "dev-one",
+      "type": "review",
+      "pipeline": "gitlab-go-gin-app-review",
+      "deployment": null,
+      "environment": null,
+      "status": "Failed",
+      "message": "Tasks Completed: 8 (Failed: 1, Cancelled 0), Skipped: 4",
+      "startTime": "2026-12-11T15:56:35Z",
+      "completionTime": "2026-12-11T15:57:09Z",
+      "commitSha": "e9cf1dd765e55650c8b0e948b691ef4eaf551f90",
+      "origin": "live",
+      "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/review-my-app-main-vk7ht"
+    }
+  ],
+  "nextCursor": null,
+  "archive": "ready"
+}
