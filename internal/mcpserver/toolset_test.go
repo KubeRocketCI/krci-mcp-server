@@ -1,0 +1,91 @@
+package mcpserver
+
+import (
+	"slices"
+	"testing"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/KubeRocketCI/krci-mcp-server/internal/krciapi"
+	"github.com/KubeRocketCI/krci-mcp-server/internal/token"
+)
+
+func TestEachToolsetHasItsTools(t *testing.T) {
+	t.Parallel()
+
+	want := map[string][]string{
+		"pipeline_runs": {"krci_get_pipeline_run", "krci_get_pipeline_run_logs", "krci_list_pipeline_runs"},
+		"projects":      {"krci_start_build"},
+	}
+
+	source, err := token.Static("toolset-test-token")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	client, err := krciapi.New("https://krci.example.com", source)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := map[string][]string{}
+
+	for _, set := range toolsets {
+		server := mcp.NewServer(&mcp.Implementation{Name: "toolset-test"}, nil)
+		for _, tool := range set.tools {
+			tool.add(server, client)
+		}
+
+		got[set.name] = toolNames(t, server)
+	}
+
+	if !equalSets(got, want) {
+		t.Errorf("toolsets = %v, want %v", got, want)
+	}
+}
+
+func toolNames(t *testing.T, server *mcp.Server) []string {
+	t.Helper()
+
+	serverTransport, clientTransport := mcp.NewInMemoryTransports()
+
+	serverSession, err := server.Connect(t.Context(), serverTransport, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer serverSession.Close()
+
+	session, err := mcp.NewClient(&mcp.Implementation{Name: "test-host"}, nil).Connect(t.Context(), clientTransport, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+
+	result, err := session.ListTools(t.Context(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	names := make([]string, 0, len(result.Tools))
+	for _, tool := range result.Tools {
+		names = append(names, tool.Name)
+	}
+
+	slices.Sort(names)
+
+	return names
+}
+
+func equalSets(a, b map[string][]string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+
+	for name, tools := range a {
+		if !slices.Equal(tools, b[name]) {
+			return false
+		}
+	}
+
+	return true
+}

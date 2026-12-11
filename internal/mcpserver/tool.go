@@ -1,0 +1,84 @@
+package mcpserver
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"slices"
+
+	"github.com/google/jsonschema-go/jsonschema"
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/KubeRocketCI/krci-mcp-server/internal/krciapi"
+)
+
+type toolset struct {
+	name  string
+	tools []serverTool
+}
+
+type serverTool interface {
+	add(server *mcp.Server, client *krciapi.Client)
+}
+
+type tool[In any] struct {
+	definition mcp.Tool
+	enums      map[string][]any
+	request    func(in In) krciapi.Request
+}
+
+func (t tool[In]) add(server *mcp.Server, client *krciapi.Client) {
+	definition := t.definition
+	definition.InputSchema = inputSchema[In](t.enums)
+
+	// A host shows the annotation title when the tool has no title (go-sdk v1.9.1, mcp/protocol.go:2050).
+	// Not confirmed: which hosts read the annotation title only.
+	annotations := *definition.Annotations
+	annotations.Title = definition.Title
+	definition.Annotations = &annotations
+
+	handler := func(ctx context.Context, _ *mcp.CallToolRequest, in In) (*mcp.CallToolResult, any, error) {
+		return result(client.Call(ctx, t.request(in)))
+	}
+
+	mcp.AddTool(server, &definition, handler)
+}
+
+func inputSchema[In any](enums map[string][]any) *jsonschema.Schema {
+	schema, err := jsonschema.For[In](nil)
+	if err != nil {
+		panic(fmt.Sprintf("input schema: %v", err))
+	}
+
+	for name, property := range schema.Properties {
+		// A pointer field is optional and takes no null: the contract has no null in a request.
+		if types := slices.DeleteFunc(property.Types, func(t string) bool { return t == "null" }); len(types) == 1 {
+			property.Type, property.Types = types[0], nil
+		}
+
+		property.Enum = enums[name]
+	}
+
+	return schema
+}
+
+func result(response json.RawMessage, err error) (*mcp.CallToolResult, any, error) {
+	if callErr, ok := errors.AsType[*krciapi.Error](err); ok {
+		return textResult(callErr.Object, true), nil, nil
+	}
+
+	// The end of the context or a defect of the tool: the SDK makes it an isError result.
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return textResult(response, false), nil, nil
+}
+
+func textResult(text json.RawMessage, isError bool) *mcp.CallToolResult {
+	return &mcp.CallToolResult{
+		Content: []mcp.Content{&mcp.TextContent{Text: string(text)}},
+		IsError: isError,
+	}
+}
