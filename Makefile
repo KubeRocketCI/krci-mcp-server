@@ -16,13 +16,13 @@ OAPICODEGEN := $(BIN_DIR)/oapi-codegen-$(OAPICODEGEN_VERSION)
 
 # PORTAL_API_VERSION: the krci-portal commit SHA or release tag of the contract document.
 # SPEC is a byte copy of that document. The krci CLI pins the same ref.
-PORTAL_API_VERSION ?= 3248c93a41e76da5659df9b857f7db756c40b2a8
+PORTAL_API_VERSION ?= 28f8c9a313414f1f6d3b1c4d89f1619b8f219b89
 PORTAL_SPEC_URL := https://raw.githubusercontent.com/KubeRocketCI/krci-portal/$(PORTAL_API_VERSION)/packages/trpc/api/openapi.json
 SPEC := internal/krciapi/openapi/spec.json
 OAPICODEGEN_CONFIG := internal/krciapi/openapi/config.yaml
 GENERATED_CLIENT_DIR := internal/krciapi/restapi
 
-.PHONY: build test lint lint-fix clean generate verify-spec tools tools-key golangci-lint oapi-codegen ci
+.PHONY: build test tool-schemas lint lint-fix clean generate verify-spec tools tools-key golangci-lint oapi-codegen ci
 
 generate: $(OAPICODEGEN) ## Copy the contract document at PORTAL_API_VERSION and generate the client
 	@tmp=$$(mktemp) && trap 'rm -f "$$tmp"' EXIT && \
@@ -52,6 +52,10 @@ build: ## Build the server binary
 
 test: ## Run tests with race detector and coverage
 	go test -race -count=1 -cover -coverprofile=coverage.out ./...
+
+tool-schemas: ## Write the stored copy of each tool schema from tools/list
+	UPDATE_TOOL_SCHEMAS=1 go test -count=1 -run '^TestEachToolSchemaEqualsItsStoredCopy$$' ./internal/mcpserver
+	@echo "Stored copies updated in internal/mcpserver/testdata/tools. Run the evaluation set before you commit them."
 
 lint: $(GOLANGCI_LINT) ## Run golangci-lint
 	$(GOLANGCI_LINT) run

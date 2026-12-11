@@ -1,0 +1,33 @@
+{
+  "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false,
+    "title": "Start a Build run"
+  },
+  "description": "Starts a Build run of a Branch of a Project in KubeRocketCI. The field `pipelineRun` of the result is the new PipelineRun, with its PipelineRun reference and `portalUrl`; the field `row` is deprecated. After a timeout or a 5xx error, the Build run can exist. Before a second start, call `krci_list_pipeline_runs` with the Project, the Branch and the type Build. A second start while a Build run is in progress returns `build_in_progress` with the name of that PipelineRun.",
+  "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+      "branch": {
+        "description": "The Git branch name, as the Git server names it. Default: the default Branch of the Project.",
+        "type": "string"
+      },
+      "namespace": {
+        "description": "The namespace of the Project. Default: the default namespace of the KubeRocketCI API.",
+        "type": "string"
+      },
+      "project": {
+        "description": "The Project name.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "project"
+    ],
+    "type": "object"
+  },
+  "name": "krci_start_build",
+  "title": "Start a Build run"
+}

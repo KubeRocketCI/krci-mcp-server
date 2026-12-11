@@ -194,6 +194,15 @@ func TestStartsWithAFaultThatACallCanReport(t *testing.T) {
 				t.Fatalf("connect: %v\nstderr: %s", err, stderr.String())
 			}
 
+			tools, err := session.ListTools(t.Context(), nil)
+			if err != nil {
+				t.Fatalf("tools/list: %v", err)
+			}
+
+			if len(tools.Tools) != 4 {
+				t.Errorf("tools/list gives %d tools, want 4", len(tools.Tools))
+			}
+
 			if err := session.Close(); err != nil {
 				t.Errorf("close: %v", err)
 			}

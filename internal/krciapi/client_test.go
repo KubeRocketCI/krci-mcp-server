@@ -271,7 +271,7 @@ func TestARequestAfterTheEndOfTheCallIsNotSent(t *testing.T) {
 	for range 20 {
 		err := callWithin(t, client, func(_ context.Context, api restapi.ClientInterface) (*http.Response, error) {
 			time.Sleep(limit + 20*time.Millisecond)
-			return api.PipelineRunBuild(outer, restapi.PipelineRunBuildJSONRequestBody{Namespace: "krci"})
+			return api.PipelineRunBuild(outer, restapi.PipelineRunBuildJSONRequestBody{Namespace: new("krci")})
 		})
 
 		apiErr, ok := errors.AsType[*krciapi.Error](err)
@@ -396,7 +396,7 @@ func TestEachCallGoesToRestV1WithTheTokenOfTheCaller(t *testing.T) {
 			return api.PipelineRunLogs(ctx, "demo-build-1", &restapi.PipelineRunLogsParams{Task: "build"})
 		},
 		"POST /rest/v1/pipelineruns/build": func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
-			return api.PipelineRunBuild(ctx, restapi.PipelineRunBuildJSONRequestBody{Namespace: "krci", Project: &project})
+			return api.PipelineRunBuild(ctx, restapi.PipelineRunBuildJSONRequestBody{Namespace: new("krci"), Project: &project})
 		},
 	}
 
@@ -841,7 +841,7 @@ func TestABodyOverTheSizeLimitGivesAPIResponseInvalid(t *testing.T) {
 }
 
 func buildPipelineRun(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
-	return api.PipelineRunBuild(ctx, restapi.PipelineRunBuildJSONRequestBody{Namespace: "krci"})
+	return api.PipelineRunBuild(ctx, restapi.PipelineRunBuildJSONRequestBody{Namespace: new("krci")})
 }
 
 func TestARedirectToAnotherOriginIsNotFollowed(t *testing.T) {

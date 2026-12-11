@@ -9,10 +9,18 @@ import (
 
 const name = "krci-mcp-server"
 
-func New(version string, _ *krciapi.Client) *mcp.Server {
-	return mcp.NewServer(&mcp.Implementation{
+func New(version string, client *krciapi.Client) *mcp.Server {
+	server := mcp.NewServer(&mcp.Implementation{
 		Name:    name,
 		Title:   "KubeRocketCI",
 		Version: version,
 	}, nil)
+
+	for _, set := range toolsets {
+		for _, t := range set.tools {
+			t.add(server, client)
+		}
+	}
+
+	return server
 }

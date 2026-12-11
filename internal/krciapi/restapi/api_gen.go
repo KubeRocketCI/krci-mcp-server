@@ -1644,9 +1644,11 @@ type PipelineRunBuildJSONBody struct {
 
 	// Codebase Deprecated alias of `project`. With the two fields, the values must be equal.
 	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	Codebase  *string            `json:"codebase,omitempty"`
-	DryRun    *bool              `json:"dryRun,omitempty"`
-	Namespace string             `json:"namespace"`
+	Codebase *string `json:"codebase,omitempty"`
+	DryRun   *bool   `json:"dryRun,omitempty"`
+
+	// Namespace Default: the default namespace of the Portal.
+	Namespace *string            `json:"namespace,omitempty"`
 	Params    *map[string]string `json:"params,omitempty"`
 
 	// Project Required unless the deprecated `codebase` is given.

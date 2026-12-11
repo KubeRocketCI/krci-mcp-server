@@ -50,6 +50,10 @@ linters:
       - linters:
           - lll
         path: _test\.go
+      # A struct tag cannot wrap; jsonschema tags hold the tool input descriptions.
+      - linters:
+          - lll
+        source: 'jsonschema:"'
 formatters:
   enable:
     - gofmt
