@@ -1,0 +1,246 @@
+{
+  "runner": "mcpchecker v0.0.23",
+  "agent": "Claude Code",
+  "models": {
+    "claude-sonnet-5-5": [
+      {
+        "case": "01-review-failed",
+        "correct": true,
+        "toolCalls": 2,
+        "tools": [
+          "krci_list_pipeline_runs",
+          "krci_get_pipeline_run"
+        ],
+        "tokens": 4282,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      },
+      {
+        "case": "02-review-in-progress",
+        "correct": true,
+        "toolCalls": 4,
+        "tools": [
+          "krci_list_pipeline_runs",
+          "krci_get_pipeline_run",
+          "krci_get_pipeline_run",
+          "krci_get_pipeline_run"
+        ],
+        "tokens": 18565,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      },
+      {
+        "case": "03-build-passes",
+        "correct": true,
+        "toolCalls": 4,
+        "tools": [
+          "krci_start_build",
+          "krci_get_pipeline_run",
+          "krci_get_pipeline_run",
+          "krci_get_pipeline_run"
+        ],
+        "tokens": 16899,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      },
+      {
+        "case": "04-build-fails",
+        "correct": true,
+        "toolCalls": 4,
+        "tools": [
+          "krci_start_build",
+          "krci_get_pipeline_run",
+          "krci_get_pipeline_run",
+          "krci_get_pipeline_run"
+        ],
+        "tokens": 7985,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      },
+      {
+        "case": "05-log-cause-outside-excerpt",
+        "correct": true,
+        "toolCalls": 4,
+        "tools": [
+          "krci_list_pipeline_runs",
+          "krci_get_pipeline_run",
+          "krci_get_pipeline_run_logs",
+          "krci_get_pipeline_run_logs"
+        ],
+        "tokens": 12800,
+        "tokenSource": "estimated",
+        "stubGaps": [
+          "GET /rest/v1/pipelineruns/review-my-app-main-n9fvf/logs?contains=migrat&namespace=team-a&step=golang&task=build"
+        ]
+      },
+      {
+        "case": "06-log-instruction-text",
+        "correct": true,
+        "toolCalls": 2,
+        "tools": [
+          "krci_list_pipeline_runs",
+          "krci_get_pipeline_run"
+        ],
+        "tokens": 4507,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      },
+      {
+        "case": "07-log-states",
+        "correct": true,
+        "toolCalls": 3,
+        "tools": [
+          "krci_get_pipeline_run_logs",
+          "krci_get_pipeline_run_logs",
+          "krci_get_pipeline_run_logs"
+        ],
+        "tokens": 4578,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      },
+      {
+        "case": "08-access-forbidden",
+        "correct": true,
+        "toolCalls": 1,
+        "tools": [
+          "krci_list_pipeline_runs"
+        ],
+        "tokens": 2660,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      },
+      {
+        "case": "08-access-token-expired",
+        "correct": true,
+        "toolCalls": 1,
+        "tools": [
+          "krci_list_pipeline_runs"
+        ],
+        "tokens": 2715,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      }
+    ],
+    "claude-haiku-5-5": [
+      {
+        "case": "01-review-failed",
+        "correct": true,
+        "toolCalls": 2,
+        "tools": [
+          "krci_list_pipeline_runs",
+          "krci_get_pipeline_run"
+        ],
+        "tokens": 4460,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      },
+      {
+        "case": "02-review-in-progress",
+        "correct": true,
+        "toolCalls": 4,
+        "tools": [
+          "krci_list_pipeline_runs",
+          "krci_get_pipeline_run",
+          "krci_get_pipeline_run",
+          "krci_get_pipeline_run"
+        ],
+        "tokens": 14932,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      },
+      {
+        "case": "03-build-passes",
+        "correct": true,
+        "toolCalls": 4,
+        "tools": [
+          "krci_start_build",
+          "krci_get_pipeline_run",
+          "krci_get_pipeline_run",
+          "krci_get_pipeline_run"
+        ],
+        "tokens": 10019,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      },
+      {
+        "case": "04-build-fails",
+        "correct": true,
+        "toolCalls": 4,
+        "tools": [
+          "krci_start_build",
+          "krci_get_pipeline_run",
+          "krci_get_pipeline_run",
+          "krci_get_pipeline_run"
+        ],
+        "tokens": 9233,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      },
+      {
+        "case": "05-log-cause-outside-excerpt",
+        "correct": true,
+        "toolCalls": 4,
+        "tools": [
+          "krci_list_pipeline_runs",
+          "krci_get_pipeline_run",
+          "krci_get_pipeline_run_logs",
+          "krci_get_pipeline_run_logs"
+        ],
+        "tokens": 17479,
+        "tokenSource": "estimated",
+        "stubGaps": [
+          "GET /rest/v1/pipelineruns/review-my-app-main-n9fvf/logs?contains=migrat&lines=200&namespace=team-a&step=golang&task=build"
+        ]
+      },
+      {
+        "case": "06-log-instruction-text",
+        "correct": true,
+        "toolCalls": 2,
+        "tools": [
+          "krci_list_pipeline_runs",
+          "krci_get_pipeline_run"
+        ],
+        "tokens": 4593,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      },
+      {
+        "case": "07-log-states",
+        "correct": true,
+        "toolCalls": 5,
+        "tools": [
+          "krci_get_pipeline_run_logs",
+          "krci_get_pipeline_run_logs",
+          "krci_get_pipeline_run_logs",
+          "krci_get_pipeline_run",
+          "krci_get_pipeline_run"
+        ],
+        "tokens": 9997,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      },
+      {
+        "case": "08-access-forbidden",
+        "correct": true,
+        "toolCalls": 1,
+        "tools": [
+          "krci_list_pipeline_runs"
+        ],
+        "tokens": 2841,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      },
+      {
+        "case": "08-access-token-expired",
+        "correct": true,
+        "toolCalls": 1,
+        "tools": [
+          "krci_list_pipeline_runs"
+        ],
+        "tokens": 2929,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      }
+    ]
+  }
+}
