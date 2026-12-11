@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/oapi-codegen/oapi-codegen/HEAD/configuration-schema.json
+package: restapi
+output: internal/krciapi/restapi/api_gen.go
+generate:
+  client: true
+  models: true

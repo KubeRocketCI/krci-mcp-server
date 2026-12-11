@@ -1,0 +1,72 @@
+package krciapi
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/KubeRocketCI/krci-mcp-server/internal/token"
+)
+
+// No tag equals a reason tag of the API contract.
+const (
+	reasonTokenUnavailable   = "token_unavailable"
+	reasonAPIUnreachable     = "api_unreachable"
+	reasonAPITimeout         = "api_timeout"
+	reasonAPIResponseInvalid = "api_response_invalid"
+)
+
+// Object is compact JSON: the error object of the API, unchanged, or an error of the server
+// with reason and message and no error code. An error of the server holds no token,
+// no request header and no response body.
+type Error struct {
+	Object json.RawMessage
+}
+
+func (e *Error) Error() string {
+	return string(e.Object)
+}
+
+func ownError(reason, message string) *Error {
+	object, err := json.Marshal(struct {
+		Reason  string `json:"reason"`
+		Message string `json:"message"`
+	}{Reason: reason, Message: message})
+	if err != nil {
+		panic(err) // unreachable: json.Marshal returns no error for a struct of two strings
+	}
+
+	return &Error{Object: object}
+}
+
+func tokenUnavailable(err error) *Error {
+	message := "The token source gave no token."
+
+	if unavailable, ok := errors.AsType[*token.UnavailableError](err); ok {
+		message = unavailable.Message
+	}
+
+	return ownError(reasonTokenUnavailable, message)
+}
+
+func apiUnreachable(address string) *Error {
+	return ownError(reasonAPIUnreachable, fmt.Sprintf(
+		"The KubeRocketCI API at %s does not answer. Make sure that the address is correct and the network is available.",
+		address,
+	))
+}
+
+func apiTimeout(limit time.Duration) *Error {
+	return ownError(reasonAPITimeout, fmt.Sprintf(
+		"The KubeRocketCI API gave no answer in %g seconds.",
+		limit.Seconds(),
+	))
+}
+
+func apiResponseInvalid(address string, status int) *Error {
+	return ownError(reasonAPIResponseInvalid, fmt.Sprintf(
+		"The address %s returned HTTP %d and no KubeRocketCI API response.",
+		address, status,
+	))
+}
