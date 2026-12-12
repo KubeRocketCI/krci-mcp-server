@@ -53,7 +53,7 @@ The definition of the Tasks that a PipelineRun executes. A Branch names one Pipe
 _Avoid_: pipeline (for one execution), workflow, job definition
 
 **PipelineRun**:
-One execution of a Pipeline for a Project. Its type is Review, Build or Deploy.
+One execution of a Pipeline. Its type is the type of the Pipeline, for example Review, Build or Deploy. A PipelineRun that a Caller starts from a Pipeline by its name has no Project and no Branch.
 _Avoid_: run (in names), pipeline (for one execution), job, workflow run
 
 **PipelineRun reference**:

@@ -1,0 +1,28 @@
+[
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/start",
+    "body": {
+      "pipeline": "gitlab-run-autotests",
+      "params": {
+        "makefile-target": "smoke"
+      }
+    },
+    "status": 200,
+    "files": [
+      "start.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/gitlab-run-autotests-run-tscs8",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "run-running.json"
+    ]
+  }
+]

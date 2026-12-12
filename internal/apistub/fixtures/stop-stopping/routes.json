@@ -1,0 +1,29 @@
+[
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/stop",
+    "body": {
+      "runs": [
+        {
+          "name": "gitlab-run-autotests-run-tscs8"
+        }
+      ]
+    },
+    "status": 200,
+    "files": [
+      "stop.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/gitlab-run-autotests-run-tscs8",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "run-cancelled.json"
+    ]
+  }
+]

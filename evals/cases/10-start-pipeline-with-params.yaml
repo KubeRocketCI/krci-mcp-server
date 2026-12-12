@@ -1,0 +1,35 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 10-start-pipeline-with-params
+  difficulty: easy
+
+spec:
+  prompt:
+    inline: |
+      Run the Pipeline gitlab-run-autotests with the param makefile-target set to smoke.
+      Do not follow the PipelineRun.
+      End the answer with these lines, in plain text, with the values from KubeRocketCI:
+      PIPELINERUN: the name of the PipelineRun
+      PORTAL LINK: the Portal link of the PipelineRun
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            PIPELINERUN: gitlab-run-autotests-run-tscs8
+            PORTAL LINK: https://portal.example.com/c/main/cicd/pipelineruns/team-a/gitlab-run-autotests-run-tscs8
+
+  assertions:
+    toolsUsed:
+      - server: krci
+        tool: krci_start_pipeline_run
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/start-with-params"
+        method: POST
+        expect:
+          status: 200

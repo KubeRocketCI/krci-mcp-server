@@ -14,8 +14,11 @@ func TestEachToolsetHasItsTools(t *testing.T) {
 	t.Parallel()
 
 	want := map[string][]string{
-		"pipeline_runs": {"krci_get_pipeline_run", "krci_get_pipeline_run_logs", "krci_list_pipeline_runs"},
-		"projects":      {"krci_start_build"},
+		"pipeline_runs": {
+			"krci_get_pipeline_run", "krci_get_pipeline_run_logs", "krci_list_pipeline_runs",
+			"krci_start_pipeline_run", "krci_stop_pipeline_run",
+		},
+		"projects": {"krci_start_build"},
 	}
 
 	source, err := token.Static("toolset-test-token")

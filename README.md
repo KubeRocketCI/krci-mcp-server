@@ -10,10 +10,13 @@ The MCP server of KubeRocketCI. It exposes KubeRocketCI operations to AI assista
 
 | Toolset | Tools |
 |---|---|
-| `pipeline_runs` | `krci_list_pipeline_runs`, `krci_get_pipeline_run`, `krci_get_pipeline_run_logs` |
+| `pipeline_runs` | `krci_list_pipeline_runs`, `krci_get_pipeline_run`, `krci_get_pipeline_run_logs`, `krci_start_pipeline_run`, `krci_stop_pipeline_run` |
 | `projects` | `krci_start_build` |
 
 - `krci_start_build` inputs: `project`, `branch`, `namespace`, `params`.
+- `krci_start_pipeline_run` inputs: `pipeline`, `namespace`, `params`. The Pipeline runs with its default values plus `params`; the API sets no Git, Project or Branch value. The new PipelineRun has no Project and no Branch: read it by its PipelineRun reference.
+- `krci_stop_pipeline_run` inputs: `name`, `namespace`. One PipelineRun for each call. The outcome is a result, not an error: `stopping`; `skipped` with the reason `already_done`, `already_stopping` or `not_found`; `failed` with the reason `forbidden` or `error`.
+- `namespace`: optional in each tool. Default: the default namespace of the KubeRocketCI API.
 - `params`: optional, a map of param name to text value, sent unchanged. The KubeRocketCI API sets some params of a Build run itself and refuses a call that sets one; the error names the param. The tool description tells the model to set a param only when the user names it, and to take none from a tool result.
 
 ## Install
@@ -120,11 +123,11 @@ Start of a session:
 - Set `KRCI_TOKEN_FILE` to the file of a Kubernetes ServiceAccount token, for example a projected token volume. Do not set `KRCI_TOKEN`.
 - The server reads the file before each call, with the whitespace at the two ends removed. A replaced file needs no restart.
 - An empty file or a file that cannot be read gives the tool error `token_unavailable`; the server sends no request.
-- Rights of the ServiceAccount in the namespace for the four tools:
+- Rights of the ServiceAccount in the namespace for the six tools:
 
 | API group | Resource | Verbs |
 |---|---|---|
-| `tekton.dev` | `pipelineruns` | `get`, `list`, `create` |
+| `tekton.dev` | `pipelineruns` | `get`, `list`, `create`, `patch` |
 | `tekton.dev` | `taskruns` | `list` |
 | `tekton.dev` | `pipelines` | `get` |
 | `triggers.tekton.dev` | `triggertemplates` | `get` |

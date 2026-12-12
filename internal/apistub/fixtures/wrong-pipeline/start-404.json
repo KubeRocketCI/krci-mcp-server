@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "reason": "pipeline_not_found",
+    "message": "The namespace team-a has no Pipeline gitlab-run-autotest."
+  }
+}

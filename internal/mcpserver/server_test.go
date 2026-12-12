@@ -145,7 +145,7 @@ func annotations(t *testing.T, tool *mcp.Tool) map[string]any {
 	return object
 }
 
-func TestToolsListGivesTheFourToolsWithTheirAnnotations(t *testing.T) {
+func TestToolsListGivesEachToolWithItsAnnotations(t *testing.T) {
 	t.Parallel()
 
 	api, _ := newStubAPI(t, respondJSON(http.StatusOK, `{}`))
@@ -154,12 +154,17 @@ func TestToolsListGivesTheFourToolsWithTheirAnnotations(t *testing.T) {
 	// idempotentHint false: the Go SDK always sends the field (go-sdk v1.9.1, mcp/protocol.go:2079);
 	// false is the default of the specification.
 	read := map[string]any{"readOnlyHint": true, "openWorldHint": false, "idempotentHint": false}
+	start := map[string]any{
+		"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true,
+	}
 	want := map[string]map[string]any{
 		"krci_list_pipeline_runs":    read,
 		"krci_get_pipeline_run":      read,
 		"krci_get_pipeline_run_logs": read,
-		"krci_start_build": {
-			"readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true,
+		"krci_start_build":           start,
+		"krci_start_pipeline_run":    start,
+		"krci_stop_pipeline_run": {
+			"readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": true,
 		},
 	}
 
@@ -312,6 +317,58 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			arguments: map[string]any{"project": "my-app"},
 			want:      request{method: http.MethodPost, path: "/rest/v1/pipelineruns/build", body: `{"project":"my-app"}`},
 		},
+		{
+			name: "each field",
+			tool: "krci_start_pipeline_run",
+			arguments: map[string]any{
+				"namespace": "team-a", "pipeline": "gitlab-run-autotests",
+				"params": map[string]any{"makefile-target": "smoke", "base-image": "maven:3.9.9-eclipse-temurin-21"},
+			},
+			want: request{
+				method: http.MethodPost,
+				path:   "/rest/v1/pipelineruns/start",
+				body: `{"namespace":"team-a",` +
+					`"params":{"base-image":"maven:3.9.9-eclipse-temurin-21","makefile-target":"smoke"},"pipeline":"gitlab-run-autotests"}`,
+			},
+		},
+		{
+			name:      "no params",
+			tool:      "krci_start_pipeline_run",
+			arguments: map[string]any{"namespace": "team-a", "pipeline": "gitlab-run-autotests"},
+			want: request{
+				method: http.MethodPost,
+				path:   "/rest/v1/pipelineruns/start",
+				body:   `{"namespace":"team-a","pipeline":"gitlab-run-autotests"}`,
+			},
+		},
+		{
+			name:      "mandatory fields only",
+			tool:      "krci_start_pipeline_run",
+			arguments: map[string]any{"pipeline": "gitlab-run-autotests"},
+			want: request{
+				method: http.MethodPost, path: "/rest/v1/pipelineruns/start", body: `{"pipeline":"gitlab-run-autotests"}`,
+			},
+		},
+		{
+			name:      "each field",
+			tool:      "krci_stop_pipeline_run",
+			arguments: map[string]any{"name": "gitlab-run-autotests-run-tscs8", "namespace": "team-a"},
+			want: request{
+				method: http.MethodPost,
+				path:   "/rest/v1/pipelineruns/stop",
+				body:   `{"runs":[{"name":"gitlab-run-autotests-run-tscs8","namespace":"team-a"}]}`,
+			},
+		},
+		{
+			name:      "mandatory fields only",
+			tool:      "krci_stop_pipeline_run",
+			arguments: map[string]any{"name": "gitlab-run-autotests-run-tscs8"},
+			want: request{
+				method: http.MethodPost,
+				path:   "/rest/v1/pipelineruns/stop",
+				body:   `{"runs":[{"name":"gitlab-run-autotests-run-tscs8"}]}`,
+			},
+		},
 	}
 
 	for _, tt := range tests {
@@ -407,6 +464,8 @@ var validCalls = map[string]map[string]any{
 	"krci_get_pipeline_run":      {"name": "review-my-app-x7k2p"},
 	"krci_get_pipeline_run_logs": {"name": "review-my-app-x7k2p", "task": "build"},
 	"krci_start_build":           {"project": "my-app", "branch": "main"},
+	"krci_start_pipeline_run":    {"pipeline": "gitlab-run-autotests"},
+	"krci_stop_pipeline_run":     {"name": "gitlab-run-autotests-run-tscs8"},
 }
 
 func TestAnAPIErrorIsAnIsErrorResultWithTheErrorObjectUnchanged(t *testing.T) {
@@ -589,6 +648,16 @@ func TestInputThatFailsTheInputSchemaIsAnIsErrorResultWithNoRequest(t *testing.T
 		{"no task", "krci_get_pipeline_run_logs", map[string]any{"name": "review-my-app-x7k2p"}},
 		{"no project", "krci_start_build", map[string]any{"branch": "main"}},
 		{"field not in the tool", "krci_start_build", map[string]any{"project": "my-app", "dryRun": true}},
+		{"no pipeline", "krci_start_pipeline_run", map[string]any{"params": map[string]any{"makefile-target": "smoke"}}},
+		{"dryRun", "krci_start_pipeline_run", map[string]any{"pipeline": "gitlab-run-autotests", "dryRun": true}},
+		{"labels", "krci_start_pipeline_run",
+			map[string]any{"pipeline": "gitlab-run-autotests", "labels": map[string]any{"team": "a"}}},
+		{"param value as a number", "krci_start_pipeline_run",
+			map[string]any{"pipeline": "gitlab-run-autotests", "params": map[string]any{"retries": 2}}},
+		{"no name", "krci_stop_pipeline_run", map[string]any{"namespace": "team-a"}},
+		{"a list of runs", "krci_stop_pipeline_run",
+			map[string]any{"runs": []any{map[string]any{"name": "gitlab-run-autotests-run-tscs8"}}}},
+		{"dryRun", "krci_stop_pipeline_run", map[string]any{"name": "gitlab-run-autotests-run-tscs8", "dryRun": true}},
 		{"status not in the list", "krci_list_pipeline_runs", map[string]any{"status": "Broken"}},
 		{"limit as text", "krci_list_pipeline_runs", map[string]any{"limit": "5"}},
 	}

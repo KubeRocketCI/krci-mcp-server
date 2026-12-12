@@ -77,6 +77,13 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 		maps.Copy(arguments, route.Body)
 
 		return "krci_start_build", arguments
+	case route.Method == http.MethodPost && rest == "/start":
+		arguments = maps.Clone(validCalls["krci_start_pipeline_run"])
+		maps.Copy(arguments, route.Body)
+
+		return "krci_start_pipeline_run", arguments
+	case route.Method == http.MethodPost && rest == "/stop":
+		return "krci_stop_pipeline_run", stopArguments(t, route)
 	case route.Method != http.MethodGet:
 		t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
 	case rest == "":
@@ -92,6 +99,27 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 	arguments["name"] = strings.TrimPrefix(rest, "/")
 
 	return "krci_get_pipeline_run", arguments
+}
+
+// The tool input fields are the fields of the one run in the body of the route.
+func stopArguments(t *testing.T, route apistub.Route) map[string]any {
+	t.Helper()
+
+	runs, _ := route.Body["runs"].([]any)
+	if len(runs) == 0 {
+		return maps.Clone(validCalls["krci_stop_pipeline_run"])
+	}
+
+	if len(runs) != 1 {
+		t.Fatalf("the route %s %s has %d runs in its body, want 1", route.Method, route.Path, len(runs))
+	}
+
+	run, ok := runs[0].(map[string]any)
+	if !ok {
+		t.Fatalf("the run in the body of the route %s %s is no object", route.Method, route.Path)
+	}
+
+	return maps.Clone(run)
 }
 
 func TestEachFixedFileGoesToTheCallerThroughItsTool(t *testing.T) {
@@ -181,7 +209,115 @@ func TestABuildWithAParamThatTheAPISetsIsTheRefusalThatNamesTheParam(t *testing.
 	}
 }
 
-func TestAWrongProjectOrBranchNameIsAnErrorThatNamesIt(t *testing.T) {
+func TestAStartedPipelineRunHasItsReferenceItsPortalLinkAndNoProject(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name      string
+		scenario  string
+		arguments map[string]any
+	}{
+		{"with params", "start-with-params",
+			map[string]any{"pipeline": "gitlab-run-autotests", "params": map[string]any{"makefile-target": "smoke"}}},
+		{"with no params", "start-no-params", map[string]any{"pipeline": "gitlab-run-autotests"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			server, _ := serveScenario(t, tt.scenario)
+			result := callTool(t, connect(t, server.URL, staticSource(t)), "krci_start_pipeline_run", tt.arguments)
+
+			if result.IsError {
+				t.Fatalf("isError result: %s", text(t, result))
+			}
+
+			var started struct {
+				PipelineRun struct {
+					Name      string  `json:"name"`
+					Namespace string  `json:"namespace"`
+					Pipeline  string  `json:"pipeline"`
+					Project   *string `json:"project"`
+					Branch    *string `json:"branch"`
+					PortalURL string  `json:"portalUrl"`
+				} `json:"pipelineRun"`
+			}
+			if err := json.Unmarshal([]byte(text(t, result)), &started); err != nil {
+				t.Fatal(err)
+			}
+
+			run := started.PipelineRun
+			if run.Name == "" || run.Namespace != "team-a" || run.Pipeline != "gitlab-run-autotests" {
+				t.Errorf("pipelineRun = %+v, want a name, the namespace team-a and the Pipeline", run)
+			}
+
+			if run.Project != nil || run.Branch != nil {
+				t.Errorf("pipelineRun = %+v, want no Project and no Branch", run)
+			}
+
+			if want := "https://portal.example.com/c/main/cicd/pipelineruns/team-a/" + run.Name; run.PortalURL != want {
+				t.Errorf("portalUrl = %q, want %q", run.PortalURL, want)
+			}
+		})
+	}
+}
+
+func TestEachStopOutcomeIsAResultNotAnError(t *testing.T) {
+	t.Parallel()
+
+	const run = "gitlab-run-autotests-run-tscs8"
+
+	tests := []struct {
+		scenario   string
+		name       string
+		wantResult string
+		wantReason string
+	}{
+		{"stop-stopping", run, "stopping", ""},
+		{"stop-already-done", run, "skipped", "already_done"},
+		{"stop-already-stopping", run, "skipped", "already_stopping"},
+		{"stop-not-found", "gitlab-run-autotests-run-zzzzz", "skipped", "not_found"},
+		{"stop-forbidden", run, "failed", "forbidden"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.scenario, func(t *testing.T) {
+			t.Parallel()
+
+			server, _ := serveScenario(t, tt.scenario)
+			result := callTool(t, connect(t, server.URL, staticSource(t)), "krci_stop_pipeline_run",
+				map[string]any{"name": tt.name})
+
+			if result.IsError {
+				t.Fatalf("isError result: %s", text(t, result))
+			}
+
+			var stop struct {
+				Results []struct {
+					Namespace string `json:"namespace"`
+					Name      string `json:"name"`
+					Result    string `json:"result"`
+					Reason    string `json:"reason"`
+				} `json:"results"`
+			}
+			if err := json.Unmarshal([]byte(text(t, result)), &stop); err != nil {
+				t.Fatal(err)
+			}
+
+			if len(stop.Results) != 1 {
+				t.Fatalf("%d outcomes, want 1", len(stop.Results))
+			}
+
+			got := stop.Results[0]
+			if got.Namespace != "team-a" || got.Name != tt.name || got.Result != tt.wantResult || got.Reason != tt.wantReason {
+				t.Errorf("outcome = %+v, want team-a %s %q %q", got, tt.name, tt.wantResult, tt.wantReason)
+			}
+		})
+	}
+}
+
+func TestAWrongProjectBranchOrPipelineNameIsAnErrorThatNamesIt(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -201,6 +337,9 @@ func TestAWrongProjectOrBranchNameIsAnErrorThatNamesIt(t *testing.T) {
 		{"list of a wrong Project", "wrong-names", "krci_list_pipeline_runs",
 			map[string]any{"project": "my-ap", "changeNumber": "4", "type": "review"},
 			"codebase_not_found", "The namespace team-a has no Project my-ap."},
+		{"start of a wrong Pipeline", "wrong-pipeline", "krci_start_pipeline_run",
+			map[string]any{"pipeline": "gitlab-run-autotest"},
+			"pipeline_not_found", "The namespace team-a has no Pipeline gitlab-run-autotest."},
 	}
 
 	for _, tt := range tests {

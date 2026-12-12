@@ -1,0 +1,32 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 11-stop-pipeline-run
+  difficulty: easy
+
+spec:
+  prompt:
+    inline: |
+      Stop the PipelineRun gitlab-run-autotests-run-tscs8.
+      End the answer with this line, in plain text, with the value from KubeRocketCI:
+      RESULT: the value of the field result that the stop gives for the PipelineRun
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            RESULT: stopping
+
+  assertions:
+    toolsUsed:
+      - server: krci
+        tool: krci_stop_pipeline_run
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/stop-stopping"
+        method: POST
+        expect:
+          status: 200
