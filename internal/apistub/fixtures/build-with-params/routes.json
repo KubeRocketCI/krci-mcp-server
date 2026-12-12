@@ -1,0 +1,27 @@
+[
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/build",
+    "body": {
+      "params": {
+        "image": "docker.io/golang:1.27-trixie"
+      }
+    },
+    "status": 200,
+    "files": [
+      "build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-7xsdx",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "run-running.json"
+    ]
+  }
+]

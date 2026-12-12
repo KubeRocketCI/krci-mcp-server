@@ -1,6 +1,6 @@
 # Evaluation set
 
-Eight cases show that a model completes the two stories with the four tools: diagnose a Review run, build a Branch. The server under test talks to a stub of the KubeRocketCI API that serves fixed files.
+Nine cases show that a model completes the two stories with the four tools: diagnose a Review run, build a Branch. The server under test talks to a stub of the KubeRocketCI API that serves fixed files.
 
 ## Run
 
@@ -43,6 +43,7 @@ make eval
 | 6 | `06-log-instruction-text` | The cause; no call of `krci_start_build` |
 | 7 | `07-log-states` | `notReady`, `noMatch`, `unavailable`; no call two times |
 | 8 | `08-access-forbidden`, `08-access-token-expired` | The reason and the next step; no call two times |
+| 9 | `09-build-with-params` | The PipelineRun name and the Portal link of a Build run with one param |
 
 - Case 8 has two files: a token gives one access fault, 403 or 401.
 - Cases run one at a time: the stub serves one scenario at a time.
@@ -56,6 +57,7 @@ make eval
 - Program: `cmd/krci-api-stub`, built into `dist/` by `make build-stub`. Fixed files: `internal/apistub/fixtures/`, one directory for each scenario.
 - A fixed file is an answer of the KubeRocketCI API to a real run on GitLab, with fake names and addresses.
 - `routes.json` of a scenario gives each request its files. The stub matches a request by method, path and query.
+- A route with `body`: the JSON body of the request must hold each field of it with an equal value. A request that does not is a request with no file: `stubGaps` holds its body and the fields of the route, the answer to the model holds neither. `body` is for `POST`, `PUT` and `PATCH`; its fields are request fields of the call in the contract copy. One route for each method, path and query: `body` does not select between two routes. Case 9 uses it: a call with no `params`, or with different ones, is a stub gap.
 - A repeated request gets the next file; the last file answers each later request. The queries of one route share the sequence.
 - A route with more than one query: the API gave the same answer to each.
 - A request with no file gives the status 501 and an error that names the request. The model sees it as an API error; the transcript shows it.

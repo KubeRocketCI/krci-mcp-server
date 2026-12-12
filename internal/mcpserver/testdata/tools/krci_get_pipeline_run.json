@@ -5,7 +5,7 @@
     "readOnlyHint": true,
     "title": "Get a PipelineRun"
   },
-  "description": "Reads one PipelineRun of KubeRocketCI by its PipelineRun reference, live or archived, with its Tasks, Steps, results and failure cause. The failure cause has the failed Task, the failed Step and a log excerpt. The result is the state at the time of the call. The statuses `Pending`, `Running` and `Cancelling` mean in progress: call again after about 30 seconds. `Succeeded`, `Failed`, `Timeout`, `Cancelled` and `Unknown` are end statuses.",
+  "description": "Reads one PipelineRun of KubeRocketCI by its PipelineRun reference, live or archived, with its Tasks, Steps, results and failure cause. The failure cause has the failed Task, the failed Step and a log excerpt. The result is the state at the time of the call. The statuses `Pending`, `Running` and `Cancelling` mean in progress: call again after about 30 seconds. `Succeeded`, `Failed`, `Timeout`, `Cancelled` and `Unknown` are end statuses. With no way to wait, give the PipelineRun reference and the Portal link to the user and stop.",
   "inputSchema": {
     "additionalProperties": false,
     "properties": {

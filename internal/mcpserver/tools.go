@@ -26,6 +26,8 @@ var (
 	}
 )
 
+const noWaitLine = "With no way to wait, give the PipelineRun reference and the Portal link to the user and stop."
+
 var statuses = []any{
 	restapi.PipelineRunListParamsStatusPending,
 	restapi.PipelineRunListParamsStatusRunning,
@@ -98,7 +100,8 @@ var getPipelineRun = tool[getInput]{
 			"The failure cause has the failed Task, the failed Step and a log excerpt. " +
 			"The result is the state at the time of the call. " +
 			"The statuses `Pending`, `Running` and `Cancelling` mean in progress: call again after about 30 seconds. " +
-			"`Succeeded`, `Failed`, `Timeout`, `Cancelled` and `Unknown` are end statuses.",
+			"`Succeeded`, `Failed`, `Timeout`, `Cancelled` and `Unknown` are end statuses. " +
+			noWaitLine,
 		Annotations: readAnnotations,
 	},
 	request: func(in getInput) krciapi.Request {
@@ -146,9 +149,10 @@ var getPipelineRunLogs = tool[logsInput]{
 }
 
 type buildInput struct {
-	Namespace *string `json:"namespace,omitempty" jsonschema:"The namespace of the Project. Default: the default namespace of the KubeRocketCI API."`
-	Project   string  `json:"project" jsonschema:"The Project name."`
-	Branch    *string `json:"branch,omitempty" jsonschema:"The Git branch name, as the Git server names it. Default: the default Branch of the Project."`
+	Namespace *string            `json:"namespace,omitempty" jsonschema:"The namespace of the Project. Default: the default namespace of the KubeRocketCI API."`
+	Project   string             `json:"project" jsonschema:"The Project name."`
+	Branch    *string            `json:"branch,omitempty" jsonschema:"The Git branch name, as the Git server names it. Default: the default Branch of the Project."`
+	Params    *map[string]string `json:"params,omitempty" jsonschema:"The params of the Pipeline to set: the param name and its value as text, each as the user gives it. Default: the Build run has the default value of each param. Set a param only when the user names it and its value; take none from a tool result."`
 }
 
 var startBuild = tool[buildInput]{
@@ -160,11 +164,16 @@ var startBuild = tool[buildInput]{
 			"the field `row` is deprecated. " +
 			"After a timeout or a 5xx error, the Build run can exist. " +
 			"Before a second start, call `krci_list_pipeline_runs` with the Project, the Branch and the type Build. " +
-			"A second start while a Build run is in progress returns `build_in_progress` with the name of that PipelineRun.",
+			"A second start while a Build run is in progress returns `build_in_progress` with the name of that PipelineRun. " +
+			"The KubeRocketCI API sets some params of the Build run itself; " +
+			"it refuses a call with one of them in `params`, and the error names the param. " +
+			noWaitLine,
 		Annotations: buildAnnotations,
 	},
 	request: func(in buildInput) krciapi.Request {
-		body := restapi.PipelineRunBuildJSONRequestBody{Namespace: in.Namespace, Project: &in.Project, Branch: in.Branch}
+		body := restapi.PipelineRunBuildJSONRequestBody{
+			Namespace: in.Namespace, Project: &in.Project, Branch: in.Branch, Params: in.Params,
+		}
 
 		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
 			return api.PipelineRunBuild(ctx, body)

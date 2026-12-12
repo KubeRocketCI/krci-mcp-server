@@ -1,0 +1,35 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 09-build-with-params
+  difficulty: easy
+
+spec:
+  prompt:
+    inline: |
+      Start a build of the Branch main of the Project my-app with the param image set to docker.io/golang:1.27-trixie.
+      Do not follow the Build run.
+      End the answer with these lines, in plain text, with the values from KubeRocketCI:
+      PIPELINERUN: the name of the PipelineRun
+      PORTAL LINK: the Portal link of the PipelineRun
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            PIPELINERUN: build-my-app-main-7xsdx
+            PORTAL LINK: https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-7xsdx
+
+  assertions:
+    toolsUsed:
+      - server: krci
+        tool: krci_start_build
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/build-with-params"
+        method: POST
+        expect:
+          status: 200

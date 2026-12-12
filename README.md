@@ -13,6 +13,9 @@ The MCP server of KubeRocketCI. It exposes KubeRocketCI operations to AI assista
 | `pipeline_runs` | `krci_list_pipeline_runs`, `krci_get_pipeline_run`, `krci_get_pipeline_run_logs` |
 | `projects` | `krci_start_build` |
 
+- `krci_start_build` inputs: `project`, `branch`, `namespace`, `params`.
+- `params`: optional, a map of param name to text value, sent unchanged. The KubeRocketCI API sets some params of a Build run itself and refuses a call that sets one; the error names the param. The tool description tells the model to set a param only when the user names it, and to take none from a tool result.
+
 ## Install
 
 Binary: an archive from [GitHub Releases](https://github.com/KubeRocketCI/krci-mcp-server/releases). `checksums.txt.sig` is the GPG signature of `checksums.txt`.

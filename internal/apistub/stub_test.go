@@ -1,6 +1,7 @@
 package apistub_test
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -63,7 +64,19 @@ func serve(t *testing.T, entries map[string]string, scenario string) *httptest.S
 func call(t *testing.T, method, url string) (status int, body string) {
 	t.Helper()
 
-	req, err := http.NewRequestWithContext(t.Context(), method, url, http.NoBody)
+	return send(t, method, url, "")
+}
+
+func post(t *testing.T, url, requestBody string) (status int, body string) {
+	t.Helper()
+
+	return send(t, http.MethodPost, url, requestBody)
+}
+
+func send(t *testing.T, method, url, requestBody string) (status int, body string) {
+	t.Helper()
+
+	req, err := http.NewRequestWithContext(t.Context(), method, url, strings.NewReader(requestBody))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -168,6 +181,122 @@ func TestARequestWithNoFileGivesAnErrorThatNamesTheRequest(t *testing.T) {
 				t.Errorf("body = %s, want the code NOT_IMPLEMENTED and the request %q", body, tt.wantText)
 			}
 		})
+	}
+}
+
+var bodyScenario = map[string]string{
+	"params/routes.json": `[
+	  {"method": "POST", "path": "/rest/v1/pipelineruns/build",
+	   "body": {"params": {"image": "golang:1.27"}}, "status": 200, "files": ["created.json"]}
+	]`,
+	"params/created.json": `{"kind": "created"}`,
+}
+
+func TestARouteWithABodyAnswersTheRequestsThatHoldItsFields(t *testing.T) {
+	t.Parallel()
+
+	bodies := map[string]string{
+		"the fields of the route":          `{"params": {"image": "golang:1.27"}}`,
+		"the fields of the route and more": `{"project": "my-app", "branch": "main", "params": {"image": "golang:1.27"}}`,
+	}
+
+	for name, body := range bodies {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			server := serve(t, bodyScenario, "params")
+
+			status, answer := post(t, server.URL+"/rest/v1/pipelineruns/build", body)
+			if status != http.StatusOK || answer != `{"kind": "created"}` {
+				t.Errorf("answer = %d %s, want 200 with the file of the route", status, answer)
+			}
+		})
+	}
+}
+
+func TestARequestWithADifferentBodyHasNoFileAndTheAnswerHoldsNoFieldOfTheRoute(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name           string
+		body           string
+		wantRecordBody string
+	}{
+		{"a different value", `{"project": "my-app", "params": {"image": "golang:1.26"}}`,
+			`{"project":"my-app","params":{"image":"golang:1.26"}}`},
+		{"one more param", `{"params": {"image": "golang:1.27", "COMMIT_MESSAGE": "m"}}`,
+			`{"params":{"image":"golang:1.27","COMMIT_MESSAGE":"m"}}`},
+		{"a text value where the route has an object", `{"params": "image"}`, `{"params":"image"}`},
+		{"no field of the route", `{"project": "my-app"}`, `{"project":"my-app"}`},
+		{"a body that is not JSON", `image`, `"image"`},
+		{"no body", ``, `""`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			server := serve(t, bodyScenario, "params")
+
+			status, answer := post(t, server.URL+"/rest/v1/pipelineruns/build", tt.body)
+			if status != http.StatusNotImplemented {
+				t.Errorf("status = %d, want 501", status)
+			}
+
+			var object struct {
+				Error struct {
+					Message string `json:"message"`
+				} `json:"error"`
+			}
+			if err := json.Unmarshal([]byte(answer), &object); err != nil {
+				t.Fatal(err)
+			}
+
+			wantMessage := "the stub has no fixed file for the request POST /rest/v1/pipelineruns/build in the scenario params"
+			if object.Error.Message != wantMessage {
+				t.Errorf("message = %s, want %s", object.Error.Message, wantMessage)
+			}
+
+			_, unmatched := call(t, http.MethodPost, server.URL+"/stub/unmatched")
+
+			var records []apistub.Unmatched
+			if err := json.Unmarshal([]byte(unmatched), &records); err != nil {
+				t.Fatal(err)
+			}
+
+			want := apistub.Unmatched{
+				Scenario: "params",
+				Request: "POST /rest/v1/pipelineruns/build with the body " + tt.wantRecordBody +
+					`; the route needs {"params":{"image":"golang:1.27"}}`,
+			}
+			if len(records) != 1 || records[0] != want {
+				t.Errorf("unmatched = %+v, want %+v", records, want)
+			}
+		})
+	}
+}
+
+func TestARequestWithADifferentBodyTakesNoFileOfTheRoute(t *testing.T) {
+	t.Parallel()
+
+	server := serve(t, map[string]string{
+		"params/routes.json": `[
+		  {"method": "POST", "path": "/rest/v1/pipelineruns/build",
+		   "body": {"params": {"image": "golang:1.27"}}, "status": 200, "files": ["first.json", "second.json"]}
+		]`,
+		"params/first.json":  `{"file": 1}`,
+		"params/second.json": `{"file": 2}`,
+	}, "params")
+	url := server.URL + "/rest/v1/pipelineruns/build"
+
+	if status, _ := post(t, url, `{"params": {"image": "golang:1.26"}}`); status != http.StatusNotImplemented {
+		t.Fatalf("a different body = %d, want 501", status)
+	}
+
+	for _, want := range []string{`{"file": 1}`, `{"file": 2}`} {
+		if status, answer := post(t, url, `{"params": {"image": "golang:1.27"}}`); status != http.StatusOK || answer != want {
+			t.Errorf("the body of the route = %d %s, want 200 %s", status, answer, want)
+		}
 	}
 }
 
@@ -276,6 +405,14 @@ func TestAScenarioThatCannotBeServedFailsTheLoad(t *testing.T) {
 			"a/routes.json": `[{"method": "get", "path": "/x", "status": 200, "files": ["f.json"]}]`,
 			"a/f.json":      `{}`,
 		}, "method get"},
+		{"a body that is not a JSON object", map[string]string{
+			"a/routes.json": `[{"method": "POST", "path": "/x", "body": ["a"], "status": 200, "files": ["f.json"]}]`,
+			"a/f.json":      `{}`,
+		}, "body"},
+		{"a body on a method that sends none", map[string]string{
+			"a/routes.json": `[{"method": "GET", "path": "/x", "body": {"a": 1}, "status": 200, "files": ["f.json"]}]`,
+			"a/f.json":      `{}`,
+		}, "GET /x: body"},
 		{"a path with no leading slash", map[string]string{
 			"a/routes.json": `[{"method": "GET", "path": "x", "status": 200, "files": ["f.json"]}]`,
 			"a/f.json":      `{}`,

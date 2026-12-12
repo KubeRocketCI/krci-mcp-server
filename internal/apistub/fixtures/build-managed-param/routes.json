@@ -1,0 +1,15 @@
+[
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/build",
+    "body": {
+      "params": {
+        "git-source-url": "git@gitlab.example.com:other/repo.git"
+      }
+    },
+    "status": 400,
+    "files": [
+      "build-400.json"
+    ]
+  }
+]
