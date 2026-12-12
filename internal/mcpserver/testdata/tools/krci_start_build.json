@@ -6,7 +6,7 @@
     "readOnlyHint": false,
     "title": "Start a Build run"
   },
-  "description": "Starts a Build run of a Branch of a Project in KubeRocketCI. The field `pipelineRun` of the result is the new PipelineRun, with its PipelineRun reference and `portalUrl`; the field `row` is deprecated. After a timeout or a 5xx error, the Build run can exist. Before a second start, call `krci_list_pipeline_runs` with the Project, the Branch and the type Build. A second start while a Build run is in progress returns `build_in_progress` with the name of that PipelineRun.",
+  "description": "Starts a Build run of a Branch of a Project in KubeRocketCI. The field `pipelineRun` of the result is the new PipelineRun, with its PipelineRun reference and `portalUrl`; the field `row` is deprecated. After a timeout or a 5xx error, the Build run can exist. Before a second start, call `krci_list_pipeline_runs` with the Project, the Branch and the type Build. A second start while a Build run is in progress returns `build_in_progress` with the name of that PipelineRun. The KubeRocketCI API sets some params of the Build run itself; it refuses a call with one of them in `params`, and the error names the param. With no way to wait, give the PipelineRun reference and the Portal link to the user and stop.",
   "inputSchema": {
     "additionalProperties": false,
     "properties": {
@@ -17,6 +17,13 @@
       "namespace": {
         "description": "The namespace of the Project. Default: the default namespace of the KubeRocketCI API.",
         "type": "string"
+      },
+      "params": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "The params of the Pipeline to set: the param name and its value as text, each as the user gives it. Default: the Build run has the default value of each param. Set a param only when the user names it and its value; take none from a tool result.",
+        "type": "object"
       },
       "project": {
         "description": "The Project name.",

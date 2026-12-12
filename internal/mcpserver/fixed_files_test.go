@@ -3,6 +3,7 @@ package mcpserver_test
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -71,7 +72,11 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 
 	switch {
 	case route.Method == http.MethodPost && rest == "/build":
-		return "krci_start_build", validCalls["krci_start_build"]
+		// The body fields of the route have the names of the tool input fields.
+		arguments = maps.Clone(validCalls["krci_start_build"])
+		maps.Copy(arguments, route.Body)
+
+		return "krci_start_build", arguments
 	case route.Method != http.MethodGet:
 		t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
 	case rest == "":
@@ -157,6 +162,23 @@ func resultText(t *testing.T, body []byte, isError bool) string {
 	}
 
 	return compact.String()
+}
+
+func TestABuildWithAParamThatTheAPISetsIsTheRefusalThatNamesTheParam(t *testing.T) {
+	t.Parallel()
+
+	server, _ := serveScenario(t, "build-managed-param")
+	session := connect(t, server.URL, staticSource(t))
+
+	code, reason, message := serverError(t, callTool(t, session, "krci_start_build", map[string]any{
+		"project": "my-app", "branch": "main",
+		"params": map[string]any{"git-source-url": "git@gitlab.example.com:other/repo.git"},
+	}))
+
+	wantMessage := "The parameter git-source-url comes from the Project and the Branch. Remove it from the request."
+	if code != "BAD_REQUEST" || reason != "managed_param_override" || message != wantMessage {
+		t.Errorf("error = %q %q %q, want BAD_REQUEST managed_param_override %q", code, reason, message, wantMessage)
+	}
 }
 
 func TestAWrongProjectOrBranchNameIsAnErrorThatNamesIt(t *testing.T) {

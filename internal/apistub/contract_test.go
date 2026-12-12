@@ -23,6 +23,11 @@ const (
 
 type contract struct {
 	Paths map[string]map[string]struct {
+		RequestBody struct {
+			Content map[string]struct {
+				Schema any `json:"schema"`
+			} `json:"content"`
+		} `json:"requestBody"`
 		Responses map[string]struct {
 			Content map[string]struct {
 				Schema any `json:"schema"`
@@ -65,6 +70,47 @@ func (c *contract) check(method, requestPath string, status int, body []byte) er
 	}
 
 	return schema.Validate(instance)
+}
+
+// The mandatory fields of the call are not checked: body is a part of a request.
+func (c *contract) checkRequestFields(method, requestPath string, body map[string]any) error {
+	apiPath, ok := strings.CutPrefix(requestPath, restPrefix)
+	if !ok {
+		return fmt.Errorf("the path %s has no %s prefix", requestPath, restPrefix)
+	}
+
+	template, ok := c.template(apiPath, strings.ToLower(method))
+	if !ok {
+		return fmt.Errorf("the contract has no call %s %s", method, apiPath)
+	}
+
+	request := c.Paths[template][strings.ToLower(method)].RequestBody.Content["application/json"].Schema
+
+	root, ok := jsonSchema(request).(map[string]any)
+	if !ok {
+		return fmt.Errorf("the contract has no request body for %s %s", method, template)
+	}
+
+	delete(root, "required")
+	root["additionalProperties"] = false
+	root["$defs"] = jsonSchema(c.Components.Schemas)
+
+	raw, err := json.Marshal(root)
+	if err != nil {
+		return err
+	}
+
+	var schema jsonschema.Schema
+	if err := json.Unmarshal(raw, &schema); err != nil {
+		return err
+	}
+
+	resolved, err := schema.Resolve(nil)
+	if err != nil {
+		return err
+	}
+
+	return resolved.Validate(body)
 }
 
 func (c *contract) responseSchema(method, requestPath string, status int) (*jsonschema.Resolved, error) {
@@ -268,6 +314,60 @@ func TestEachFixedFileIsAnAnswerOfItsCallInTheContractCopy(t *testing.T) {
 	}
 }
 
+func TestTheRequestCheckFailsOnABodyFieldThatIsNotInTheContract(t *testing.T) {
+	t.Parallel()
+
+	spec := contractCopy(t)
+
+	tests := []struct {
+		name    string
+		method  string
+		path    string
+		body    string
+		wantErr bool
+	}{
+		{"a request field", "POST", "/rest/v1/pipelineruns/build", `{"params": {"image": "golang:1.27"}}`, false},
+		{"a field that the call does not have", "POST", "/rest/v1/pipelineruns/build", `{"param": {"image": "golang:1.27"}}`, true},
+		{"a text value where the contract has an object", "POST", "/rest/v1/pipelineruns/build", `{"params": "image"}`, true},
+		{"a number as a param value", "POST", "/rest/v1/pipelineruns/build", `{"params": {"image": 1}}`, true},
+		{"a call with no request body", "GET", "/rest/v1/pipelineruns", `{"params": {}}`, true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			var body map[string]any
+			if err := json.Unmarshal([]byte(tt.body), &body); err != nil {
+				t.Fatal(err)
+			}
+
+			err := spec.checkRequestFields(tt.method, tt.path, body)
+			if (err != nil) != tt.wantErr {
+				t.Errorf("checkRequestFields = %v, want an error: %v", err, tt.wantErr)
+			}
+		})
+	}
+}
+
+func TestEachRouteBodyHoldsRequestFieldsOfItsCallInTheContractCopy(t *testing.T) {
+	t.Parallel()
+
+	spec := contractCopy(t)
+
+	for _, scenario := range fixedFiles(t).Scenarios() {
+		for _, route := range scenario.Routes {
+			if route.Body == nil {
+				continue
+			}
+
+			if err := spec.checkRequestFields(route.Method, route.Path, route.Body); err != nil {
+				t.Errorf("%s: the body of the route %s %s: %v", scenario.Name, route.Method, route.Path, err)
+			}
+		}
+	}
+}
+
 // The log states that the tests of the tools take from the fixed files.
 var logStates = []string{"available", "noMatch", "notReady runInProgress", "unavailable taskNotRun"}
 
@@ -311,7 +411,9 @@ func TestNoFixedFileHoldsARealNameOrAddress(t *testing.T) {
 
 	for _, scenario := range fixedFiles(t).Scenarios() {
 		for _, route := range scenario.Routes {
-			request := route.Path + "?" + strings.Join(route.Queries, "&")
+			// A map of JSON values always marshals.
+			body, _ := json.Marshal(route.Body)
+			request := route.Path + "?" + strings.Join(route.Queries, "&") + " " + string(body)
 
 			for _, name := range realNames {
 				if strings.Contains(request, name) {

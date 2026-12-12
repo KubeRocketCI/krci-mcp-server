@@ -5,13 +5,16 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 	"maps"
 	"net/http"
 	"net/url"
 	"os"
 	"path"
+	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -29,6 +32,8 @@ const (
 	unmatchedPath = "/stub/unmatched"
 )
 
+var bodyMethods = []string{http.MethodPost, http.MethodPut, http.MethodPatch}
+
 // Route is the answer to one request of a scenario.
 type Route struct {
 	Method string `json:"method"`
@@ -36,7 +41,10 @@ type Route struct {
 	Path string `json:"path"`
 	// Queries are the accepted query strings, in any field order. Default: the empty query.
 	Queries []string `json:"queries"`
-	Status  int      `json:"status"`
+	// Body holds the fields that the JSON body of the request must have, each with an equal value.
+	// Default: each body.
+	Body   map[string]any `json:"body"`
+	Status int            `json:"status"`
 	// Files are the answers in the sequence of the requests. The last file answers each later request.
 	Files []string `json:"files"`
 
@@ -47,6 +55,25 @@ func (r Route) Bodies() [][]byte {
 	return r.bodies
 }
 
+func (r Route) holdsBody(requestBody []byte) bool {
+	if len(r.Body) == 0 {
+		return true
+	}
+
+	var fields map[string]any
+	if err := json.Unmarshal(requestBody, &fields); err != nil {
+		return false
+	}
+
+	for name, want := range r.Body {
+		if got, ok := fields[name]; !ok || !reflect.DeepEqual(got, want) {
+			return false
+		}
+	}
+
+	return true
+}
+
 func (r Route) validate() error {
 	if r.Method == "" || r.Method != strings.ToUpper(r.Method) {
 		return fmt.Errorf("the route %s %s: method %s is not an HTTP method in upper case", r.Method, r.Path, r.Method)
@@ -54,6 +81,10 @@ func (r Route) validate() error {
 
 	if !strings.HasPrefix(r.Path, "/") {
 		return fmt.Errorf("the route %s %s: path %s has no leading slash", r.Method, r.Path, r.Path)
+	}
+
+	if r.Body != nil && !slices.Contains(bodyMethods, r.Method) {
+		return fmt.Errorf("the route %s %s: body is for the methods %s", r.Method, r.Path, strings.Join(bodyMethods, ", "))
 	}
 
 	if r.Status < 100 || r.Status > 599 {
@@ -265,6 +296,11 @@ func (s *Stub) answer(req *http.Request) (status int, body []byte, err error) {
 		return 0, nil, err
 	}
 
+	requestBody, err := io.ReadAll(req.Body)
+	if err != nil {
+		return 0, nil, fmt.Errorf("read the body of the request %s: %w", key, err)
+	}
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -278,16 +314,38 @@ func (s *Stub) answer(req *http.Request) (status int, body []byte, err error) {
 
 	index, ok := scenario.byRequest[key]
 	if !ok {
-		s.unmatched = append(s.unmatched, Unmatched{Scenario: s.selected, Request: key})
-
-		return 0, nil, fmt.Errorf("the stub has no fixed file for the request %s in the scenario %s", key, s.selected)
+		return 0, nil, s.noFile(key, "")
 	}
 
 	route := scenario.Routes[index]
+
+	if !route.holdsBody(requestBody) {
+		// A map of JSON values always marshals.
+		want, _ := json.Marshal(route.Body)
+
+		return 0, nil, s.noFile(key, fmt.Sprintf(" with the body %s; the route needs %s", bodyText(requestBody), want))
+	}
+
 	next := min(s.served[index], len(route.bodies)-1)
 	s.served[index]++
 
 	return route.Status, route.bodies[next], nil
+}
+
+// The caller holds mu. detail goes to the record only: the error reaches the model.
+func (s *Stub) noFile(request, detail string) error {
+	s.unmatched = append(s.unmatched, Unmatched{Scenario: s.selected, Request: request + detail})
+
+	return fmt.Errorf("the stub has no fixed file for the request %s in the scenario %s", request, s.selected)
+}
+
+func bodyText(body []byte) string {
+	var compact bytes.Buffer
+	if err := json.Compact(&compact, body); err != nil {
+		return strconv.Quote(string(body))
+	}
+
+	return compact.String()
 }
 
 // Not nil: the JSON of no request is an empty array.

@@ -1,0 +1,182 @@
+{
+  "name": "build-my-app-main-7xsdx",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "sourceBranch": null,
+  "changeNumber": null,
+  "changeUrl": null,
+  "author": null,
+  "type": "build",
+  "pipeline": "gitlab-go-gin-app-build-default",
+  "deployment": null,
+  "environment": null,
+  "status": "Running",
+  "message": "Tasks Completed: 6 (Failed: 0, Cancelled 0), Incomplete: 6, Skipped: 0",
+  "startTime": "2026-12-12T07:57:58Z",
+  "completionTime": null,
+  "commitSha": null,
+  "origin": "live",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-7xsdx",
+  "results": [],
+  "tasks": [
+    {
+      "name": "fetch-repository",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-12T07:57:58Z",
+      "completionTime": "2026-12-12T07:58:06Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "clone",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-12T07:58:05Z",
+          "completionTime": "2026-12-12T07:58:06Z"
+        }
+      ]
+    },
+    {
+      "name": "report-pipeline-start-to-gitlab",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-12T07:58:06Z",
+      "completionTime": "2026-12-12T07:58:10Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "set-status",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-12T07:58:09Z",
+          "completionTime": "2026-12-12T07:58:10Z"
+        }
+      ]
+    },
+    {
+      "name": "init-values",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-12T07:58:06Z",
+      "completionTime": "2026-12-12T07:58:10Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-values",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-12T07:58:09Z",
+          "completionTime": "2026-12-12T07:58:10Z"
+        }
+      ]
+    },
+    {
+      "name": "get-version",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-12T07:58:11Z",
+      "completionTime": "2026-12-12T07:58:15Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-timestamp",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-12T07:58:15Z",
+          "completionTime": "2026-12-12T07:58:15Z"
+        },
+        {
+          "name": "get-version",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-12T07:58:15Z",
+          "completionTime": "2026-12-12T07:58:15Z"
+        }
+      ]
+    },
+    {
+      "name": "get-cache",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-12T07:58:07Z",
+      "completionTime": "2026-12-12T07:58:16Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-cache",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-12T07:58:12Z",
+          "completionTime": "2026-12-12T07:58:16Z"
+        }
+      ]
+    },
+    {
+      "name": "build",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-12T07:58:16Z",
+      "completionTime": "2026-12-12T07:58:22Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "golang",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-12T07:58:21Z",
+          "completionTime": "2026-12-12T07:58:22Z"
+        }
+      ]
+    },
+    {
+      "name": "sonar",
+      "status": "Pending",
+      "message": "pod status \"PodReadyToStartContainers\":\"False\"; message: \"no pod sandbox exists\"",
+      "startTime": "2026-12-12T07:58:23Z",
+      "completionTime": null,
+      "retries": 0,
+      "steps": [
+        {
+          "name": "prepare-project",
+          "status": "Pending",
+          "exitCode": null,
+          "startTime": null,
+          "completionTime": null
+        },
+        {
+          "name": "prepare-sonar-project-properties",
+          "status": "Pending",
+          "exitCode": null,
+          "startTime": null,
+          "completionTime": null
+        },
+        {
+          "name": "sonar-scanner",
+          "status": "Pending",
+          "exitCode": null,
+          "startTime": null,
+          "completionTime": null
+        }
+      ]
+    },
+    {
+      "name": "save-cache",
+      "status": "Pending",
+      "message": "Pending",
+      "startTime": "2026-12-12T07:58:23Z",
+      "completionTime": null,
+      "retries": 0,
+      "steps": [
+        {
+          "name": "save-cache",
+          "status": "Unknown",
+          "exitCode": null,
+          "startTime": null,
+          "completionTime": null
+        }
+      ]
+    }
+  ],
+  "failureCause": null
+}

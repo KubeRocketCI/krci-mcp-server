@@ -15,7 +15,7 @@ _Avoid_: Portal API, Portal (for the API), backend
 ### Source
 
 **Project**:
-A unit of source code that KubeRocketCI builds and deploys.
+A unit of source code that KubeRocketCI builds and deploys. A library and a service are both Projects.
 _Avoid_: Codebase (the Kubernetes resource name only), repository, application, component
 
 **Branch**:
@@ -30,6 +30,16 @@ _Avoid_: PR number, MR number, pull request ID, merge request IID
 One state of a change, identified by a commit SHA. A new push to the change makes a new revision.
 _Avoid_: patchset, head SHA, commit (alone)
 
+### Delivery
+
+**Deployment**:
+A set of Projects that are deployed together through a sequence of Environments.
+_Avoid_: CDPipeline (the Kubernetes resource name only), CD pipeline, release
+
+**Environment**:
+One target of a Deployment, with a namespace of its own that is set when the Environment is created.
+_Avoid_: Stage (the Kubernetes resource name only), target, namespace (for the Environment)
+
 ### Access
 
 **Caller**:
@@ -38,8 +48,12 @@ _Avoid_: client, user (alone), agent
 
 ### Runs
 
+**Pipeline**:
+The definition of the Tasks that a PipelineRun executes. A Branch names one Pipeline for its Build runs and one for its Review runs.
+_Avoid_: pipeline (for one execution), workflow, job definition
+
 **PipelineRun**:
-One execution of a pipeline for a Project. Its type is Review, Build or Deploy.
+One execution of a Pipeline for a Project. Its type is Review, Build or Deploy.
 _Avoid_: run (in names), pipeline (for one execution), job, workflow run
 
 **PipelineRun reference**:

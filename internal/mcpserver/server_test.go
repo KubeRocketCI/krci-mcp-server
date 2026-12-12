@@ -283,7 +283,21 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			want:      request{method: http.MethodGet, path: "/rest/v1/pipelineruns/review-my-app-x7k2p/logs", query: "task=build"},
 		},
 		{
-			name:      "each field",
+			name: "each field",
+			tool: "krci_start_build",
+			arguments: map[string]any{
+				"namespace": "team-a", "project": "my-app", "branch": "feature/login",
+				"params": map[string]any{"image": "golang:1.27-trixie", "COMMIT_MESSAGE": "Release 1.4.0: add login"},
+			},
+			want: request{
+				method: http.MethodPost,
+				path:   "/rest/v1/pipelineruns/build",
+				body: `{"branch":"feature/login","namespace":"team-a",` +
+					`"params":{"COMMIT_MESSAGE":"Release 1.4.0: add login","image":"golang:1.27-trixie"},"project":"my-app"}`,
+			},
+		},
+		{
+			name:      "no params",
 			tool:      "krci_start_build",
 			arguments: map[string]any{"namespace": "team-a", "project": "my-app", "branch": "feature/login"},
 			want: request{
