@@ -62,6 +62,8 @@ make eval
 - A route with `body`: the JSON body of the request must hold each field of it with an equal value. A request that does not is a request with no file: `stubGaps` holds its body and the fields of the route, the answer to the model holds neither. `body` is for `POST`, `PUT` and `PATCH`; its fields are request fields of the call in the contract copy. One route for each method, path and query: `body` does not select between two routes. Cases 9, 10 and 11 use it: a call with no `params`, with different ones, or with a different PipelineRun, is a stub gap.
 - A repeated request gets the next file; the last file answers each later request. The queries of one route share the sequence.
 - A route with more than one query: the API gave the same answer to each.
+- `config.json` at the root of the fixed files answers `GET /rest/v1/config` in each scenario and with no scenario selected, and is not recorded as unmatched. A route of the selected scenario for the same request comes first.
+- The one answer that the stub changes: it sets `contractVersion` of the `config.json` answer to `info.version` of the contract copy. The stub stands for a Portal that serves the contract copy; the server refuses each tool call without a matching major version.
 - A request with no file gives the status 501 and an error that names the request. The model sees it as an API error; the transcript shows it.
 - `POST /stub/scenario/<name>` selects a scenario and starts its files again. Each case calls it in `setup`.
 - `POST /stub/unmatched` gives the requests that had no fixed file, then forgets them.

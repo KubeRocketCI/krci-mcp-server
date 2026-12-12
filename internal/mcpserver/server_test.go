@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -44,11 +45,36 @@ func (s *stubAPI) all() []request {
 	return append([]request(nil), s.requests...)
 }
 
+func respondConfig(t *testing.T, version string) http.HandlerFunc {
+	t.Helper()
+
+	body, err := json.Marshal(map[string]string{
+		"clusterName": "main", "defaultNamespace": "team-a", "sonarWebUrl": "", "dependencyTrackWebUrl": "",
+		"contractVersion": version,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return respondJSON(http.StatusOK, string(body))
+}
+
 func newStubAPI(t *testing.T, respond http.HandlerFunc) (*httptest.Server, *stubAPI) {
+	t.Helper()
+
+	return newPortalStub(t, respondConfig(t, krciapi.ContractVersion()), respond)
+}
+
+func newPortalStub(t *testing.T, config, respond http.HandlerFunc) (*httptest.Server, *stubAPI) {
 	t.Helper()
 
 	stub := &stubAPI{}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if req.Method == http.MethodGet && req.URL.Path == "/rest/v1/config" {
+			config(w, req)
+			return
+		}
+
 		body, _ := io.ReadAll(req.Body)
 
 		stub.mu.Lock()
@@ -605,6 +631,44 @@ func TestAnErrorOfTheServerIsAnIsErrorResultWithNoErrorCode(t *testing.T) {
 			t.Errorf("error = %q %q, want api_unreachable with no code", code, reason)
 		}
 	})
+}
+
+func TestAToolCallToAnAPIOfAnotherMajorVersionIsTheVersionErrorWithNoRequest(t *testing.T) {
+	t.Parallel()
+
+	own := krciapi.ContractVersion()
+	text, _, _ := strings.Cut(own, ".")
+
+	major, err := strconv.Atoi(text)
+	if err != nil || major < 1 {
+		t.Fatalf("contract version %q: want a major version of 1 or more", own)
+	}
+
+	portals := map[string]http.HandlerFunc{
+		"older major version": respondConfig(t, fmt.Sprintf("%d.4.0", major-1)),
+		"no contract version": respondJSON(http.StatusOK,
+			`{"clusterName":"main","defaultNamespace":"team-a","sonarWebUrl":"","dependencyTrackWebUrl":""}`),
+	}
+
+	for name, config := range portals {
+		for tool, arguments := range validCalls {
+			t.Run(name+" "+tool, func(t *testing.T) {
+				t.Parallel()
+
+				api, stub := newPortalStub(t, config, respondJSON(http.StatusOK, `{}`))
+				code, reason, message := serverError(t, callTool(t, connect(t, api.URL, staticSource(t)), tool, arguments))
+
+				if code != "" || reason != "api_version_mismatch" || !strings.Contains(message, own) {
+					t.Errorf("error = %q %q %q, want api_version_mismatch with no code, naming the contract version %s",
+						code, reason, message, own)
+				}
+
+				if got := len(stub.all()); got != 0 {
+					t.Errorf("the API got %d requests, want none", got)
+				}
+			})
+		}
+	}
 }
 
 func TestNoToolResultHoldsTheToken(t *testing.T) {

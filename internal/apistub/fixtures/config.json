@@ -1,0 +1,6 @@
+{
+  "clusterName": "main",
+  "defaultNamespace": "team-a",
+  "sonarWebUrl": "https://sonar.example.com",
+  "dependencyTrackWebUrl": "https://deptrack.example.com"
+}

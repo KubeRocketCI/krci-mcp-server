@@ -103,16 +103,16 @@ func (e SCAGetResponseStatus) Valid() bool {
 
 // Defines values for ScaBranchResolutionErrorReason.
 const (
-	CodebaseNotFound     ScaBranchResolutionErrorReason = "codebase_not_found"
 	DefaultBranchMissing ScaBranchResolutionErrorReason = "default_branch_missing"
+	ProjectNotFound      ScaBranchResolutionErrorReason = "project_not_found"
 )
 
 // Valid indicates whether the value is a known member of the ScaBranchResolutionErrorReason enum.
 func (e ScaBranchResolutionErrorReason) Valid() bool {
 	switch e {
-	case CodebaseNotFound:
-		return true
 	case DefaultBranchMissing:
+		return true
+	case ProjectNotFound:
 		return true
 	default:
 		return false
@@ -899,6 +899,33 @@ func (e PipelineRunLogs200JSONResponseBody4State) Valid() bool {
 	}
 }
 
+// Defines values for ProjectListParamsType.
+const (
+	Application    ProjectListParamsType = "application"
+	Autotest       ProjectListParamsType = "autotest"
+	Infrastructure ProjectListParamsType = "infrastructure"
+	Library        ProjectListParamsType = "library"
+	System         ProjectListParamsType = "system"
+)
+
+// Valid indicates whether the value is a known member of the ProjectListParamsType enum.
+func (e ProjectListParamsType) Valid() bool {
+	switch e {
+	case Application:
+		return true
+	case Autotest:
+		return true
+	case Infrastructure:
+		return true
+	case Library:
+		return true
+	case System:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ScaComponentsParamsOnlyOutdated.
 const (
 	ScaComponentsParamsOnlyOutdatedFalse ScaComponentsParamsOnlyOutdated = "false"
@@ -1618,6 +1645,42 @@ type ErrorUNAUTHORIZED struct {
 	} `json:"error"`
 }
 
+// DeploymentListParams defines parameters for DeploymentList.
+type DeploymentListParams struct {
+	// Namespace Default: the default namespace of the Portal.
+	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
+
+	// Limit The maximum number of items. Default 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor The `nextCursor` of the last answer, with the same filters.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// DeploymentGetParams defines parameters for DeploymentGet.
+type DeploymentGetParams struct {
+	// Namespace Default: the default namespace of the Portal.
+	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
+}
+
+// EnvironmentListParams defines parameters for EnvironmentList.
+type EnvironmentListParams struct {
+	// Namespace Default: the default namespace of the Portal.
+	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
+
+	// Limit The maximum number of items. Default 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor The `nextCursor` of the last answer, with the same filters.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// EnvironmentGetParams defines parameters for EnvironmentGet.
+type EnvironmentGetParams struct {
+	// Namespace Default: the default namespace of the Portal.
+	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
+}
+
 // TektonResultsGetPipelineRunResultsParams defines parameters for TektonResultsGetPipelineRunResults.
 type TektonResultsGetPipelineRunResultsParams struct {
 	Namespace string   `form:"namespace" json:"namespace"`
@@ -2001,6 +2064,51 @@ type PipelineRunLogs200JSONResponseBody4State string
 // PipelineRunLogs200JSONResponseBody defines the 200 response body for PipelineRunLogs for application/json ContentType.
 type PipelineRunLogs200JSONResponseBody struct {
 	union json.RawMessage
+}
+
+// ProjectListParams defines parameters for ProjectList.
+type ProjectListParams struct {
+	// Namespace Default: the default namespace of the Portal.
+	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
+
+	// Type The exact Project type.
+	Type *ProjectListParamsType `form:"type,omitempty" json:"type,omitempty"`
+
+	// Search A part of the Project name: letters, digits, hyphens and dots. Not case-sensitive.
+	Search *string `form:"search,omitempty" json:"search,omitempty"`
+
+	// Limit The maximum number of items. Default 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor The `nextCursor` of the last answer, with the same filters.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ProjectListParamsType defines parameters for ProjectList.
+type ProjectListParamsType string
+
+// ProjectGetParams defines parameters for ProjectGet.
+type ProjectGetParams struct {
+	// Namespace Default: the default namespace of the Portal.
+	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
+}
+
+// BranchListParams defines parameters for BranchList.
+type BranchListParams struct {
+	// Namespace Default: the default namespace of the Portal.
+	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
+
+	// Limit The maximum number of items. Default 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor The `nextCursor` of the last answer, with the same filters.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// BranchGetParams defines parameters for BranchGet.
+type BranchGetParams struct {
+	// Namespace Default: the default namespace of the Portal.
+	Namespace *string `form:"namespace,omitempty" json:"namespace,omitempty"`
 }
 
 // K8sGetJSONBody defines body for K8sGet for application/json ContentType.
@@ -3813,6 +3921,26 @@ type ClientInterface interface {
 	// ConfigOidc performs a GET /v1/config/oidc (the `ConfigOidc` operationId) request.
 	ConfigOidc(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// DeploymentList List the Deployments of a namespace, sorted by name
+	//
+	// Corresponds with GET /v1/deployments (the `DeploymentList` operationId).
+	DeploymentList(ctx context.Context, params *DeploymentListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeploymentGet Read one Deployment by its name
+	//
+	// Corresponds with GET /v1/deployments/{deployment} (the `DeploymentGet` operationId).
+	DeploymentGet(ctx context.Context, deployment string, params *DeploymentGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// EnvironmentList List the Environments of a Deployment, by the order of the Environment, then by name
+	//
+	// Corresponds with GET /v1/deployments/{deployment}/environments (the `EnvironmentList` operationId).
+	EnvironmentList(ctx context.Context, deployment string, params *EnvironmentListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// EnvironmentGet Read one Environment of a Deployment by its name
+	//
+	// Corresponds with GET /v1/deployments/{deployment}/environments/{environment} (the `EnvironmentGet` operationId).
+	EnvironmentGet(ctx context.Context, deployment string, environment string, params *EnvironmentGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// TektonResultsGetPipelineRunResults Deprecated: use GET /v1/pipelineruns
 	//
 	// Deprecated: `GET /v1/pipelineruns` finds PipelineRuns, live and archived.
@@ -3900,6 +4028,26 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/pipelineruns/{name}/logs (the `PipelineRunLogs` operationId).
 	PipelineRunLogs(ctx context.Context, name string, params *PipelineRunLogsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ProjectList List the Projects of a namespace, sorted by name
+	//
+	// Corresponds with GET /v1/projects (the `ProjectList` operationId).
+	ProjectList(ctx context.Context, params *ProjectListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ProjectGet Read one Project by its name
+	//
+	// Corresponds with GET /v1/projects/{project} (the `ProjectGet` operationId).
+	ProjectGet(ctx context.Context, project string, params *ProjectGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BranchList List the Branches of a Project, sorted by the Git branch name
+	//
+	// Corresponds with GET /v1/projects/{project}/branches (the `BranchList` operationId).
+	BranchList(ctx context.Context, project string, params *BranchListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BranchGet Read one Branch of a Project by its Git branch name
+	//
+	// Corresponds with GET /v1/projects/{project}/branches/{branch} (the `BranchGet` operationId).
+	BranchGet(ctx context.Context, project string, branch string, params *BranchGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// K8sGetWithBody performs a POST /v1/resources/get (the `K8sGet` operationId) request,
 	// with any type of body and a specified content type.
 	K8sGetWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3974,6 +4122,66 @@ func (c *Client) ConfigGet(ctx context.Context, reqEditors ...RequestEditorFn) (
 // ConfigOidc performs a GET /v1/config/oidc (the `ConfigOidc` operationId) request.
 func (c *Client) ConfigOidc(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewConfigOidcRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeploymentList List the Deployments of a namespace, sorted by name
+//
+// Corresponds with GET /v1/deployments (the `DeploymentList` operationId).
+func (c *Client) DeploymentList(ctx context.Context, params *DeploymentListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeploymentListRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeploymentGet Read one Deployment by its name
+//
+// Corresponds with GET /v1/deployments/{deployment} (the `DeploymentGet` operationId).
+func (c *Client) DeploymentGet(ctx context.Context, deployment string, params *DeploymentGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeploymentGetRequest(c.Server, deployment, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// EnvironmentList List the Environments of a Deployment, by the order of the Environment, then by name
+//
+// Corresponds with GET /v1/deployments/{deployment}/environments (the `EnvironmentList` operationId).
+func (c *Client) EnvironmentList(ctx context.Context, deployment string, params *EnvironmentListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewEnvironmentListRequest(c.Server, deployment, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// EnvironmentGet Read one Environment of a Deployment by its name
+//
+// Corresponds with GET /v1/deployments/{deployment}/environments/{environment} (the `EnvironmentGet` operationId).
+func (c *Client) EnvironmentGet(ctx context.Context, deployment string, environment string, params *EnvironmentGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewEnvironmentGetRequest(c.Server, deployment, environment, params)
 	if err != nil {
 		return nil, err
 	}
@@ -4188,6 +4396,66 @@ func (c *Client) PipelineRunGet(ctx context.Context, name string, params *Pipeli
 // Corresponds with GET /v1/pipelineruns/{name}/logs (the `PipelineRunLogs` operationId).
 func (c *Client) PipelineRunLogs(ctx context.Context, name string, params *PipelineRunLogsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPipelineRunLogsRequest(c.Server, name, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ProjectList List the Projects of a namespace, sorted by name
+//
+// Corresponds with GET /v1/projects (the `ProjectList` operationId).
+func (c *Client) ProjectList(ctx context.Context, params *ProjectListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProjectListRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ProjectGet Read one Project by its name
+//
+// Corresponds with GET /v1/projects/{project} (the `ProjectGet` operationId).
+func (c *Client) ProjectGet(ctx context.Context, project string, params *ProjectGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProjectGetRequest(c.Server, project, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// BranchList List the Branches of a Project, sorted by the Git branch name
+//
+// Corresponds with GET /v1/projects/{project}/branches (the `BranchList` operationId).
+func (c *Client) BranchList(ctx context.Context, project string, params *BranchListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBranchListRequest(c.Server, project, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// BranchGet Read one Branch of a Project by its Git branch name
+//
+// Corresponds with GET /v1/projects/{project}/branches/{branch} (the `BranchGet` operationId).
+func (c *Client) BranchGet(ctx context.Context, project string, branch string, params *BranchGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBranchGetRequest(c.Server, project, branch, params)
 	if err != nil {
 		return nil, err
 	}
@@ -4428,6 +4696,298 @@ func NewConfigOidcRequest(server string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeploymentListRequest constructs an http.Request for the DeploymentList method
+func NewDeploymentListRequest(server string, params *DeploymentListParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v1/deployments"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Namespace != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeploymentGetRequest constructs an http.Request for the DeploymentGet method
+func NewDeploymentGetRequest(server string, deployment string, params *DeploymentGetParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "deployment", deployment, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v1/deployments/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Namespace != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewEnvironmentListRequest constructs an http.Request for the EnvironmentList method
+func NewEnvironmentListRequest(server string, deployment string, params *EnvironmentListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "deployment", deployment, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v1/deployments/" + pathParam0 + "/environments"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Namespace != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewEnvironmentGetRequest constructs an http.Request for the EnvironmentGet method
+func NewEnvironmentGetRequest(server string, deployment string, environment string, params *EnvironmentGetParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "deployment", deployment, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "environment", environment, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v1/deployments/" + pathParam0 + "/environments/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Namespace != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -5152,6 +5712,322 @@ func NewPipelineRunLogsRequest(server string, name string, params *PipelineRunLo
 		if params.Contains != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "contains", *params.Contains, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewProjectListRequest constructs an http.Request for the ProjectList method
+func NewProjectListRequest(server string, params *ProjectListParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v1/projects"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Namespace != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Type != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "type", *params.Type, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Search != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "search", *params.Search, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewProjectGetRequest constructs an http.Request for the ProjectGet method
+func NewProjectGetRequest(server string, project string, params *ProjectGetParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project", project, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v1/projects/" + pathParam0
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Namespace != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewBranchListRequest constructs an http.Request for the BranchList method
+func NewBranchListRequest(server string, project string, params *BranchListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project", project, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v1/projects/" + pathParam0 + "/branches"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Namespace != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewBranchGetRequest constructs an http.Request for the BranchGet method
+func NewBranchGetRequest(server string, project string, branch string, params *BranchGetParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project", project, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "branch", branch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v1/projects/" + pathParam0 + "/branches/" + pathParam1
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Namespace != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "namespace", *params.Namespace, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -6166,6 +7042,34 @@ type ClientWithResponsesInterface interface {
 	// Returns a wrapper object for the known response body format(s).
 	ConfigOidcWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ConfigOidcResponse, error)
 
+	// DeploymentListWithResponse List the Deployments of a namespace, sorted by name
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/deployments (the `DeploymentList` operationId).
+	DeploymentListWithResponse(ctx context.Context, params *DeploymentListParams, reqEditors ...RequestEditorFn) (*DeploymentListResponse, error)
+
+	// DeploymentGetWithResponse Read one Deployment by its name
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/deployments/{deployment} (the `DeploymentGet` operationId).
+	DeploymentGetWithResponse(ctx context.Context, deployment string, params *DeploymentGetParams, reqEditors ...RequestEditorFn) (*DeploymentGetResponse, error)
+
+	// EnvironmentListWithResponse List the Environments of a Deployment, by the order of the Environment, then by name
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/deployments/{deployment}/environments (the `EnvironmentList` operationId).
+	EnvironmentListWithResponse(ctx context.Context, deployment string, params *EnvironmentListParams, reqEditors ...RequestEditorFn) (*EnvironmentListResponse, error)
+
+	// EnvironmentGetWithResponse Read one Environment of a Deployment by its name
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/deployments/{deployment}/environments/{environment} (the `EnvironmentGet` operationId).
+	EnvironmentGetWithResponse(ctx context.Context, deployment string, environment string, params *EnvironmentGetParams, reqEditors ...RequestEditorFn) (*EnvironmentGetResponse, error)
+
 	// TektonResultsGetPipelineRunResultsWithResponse Deprecated: use GET /v1/pipelineruns
 	//
 	// Deprecated: `GET /v1/pipelineruns` finds PipelineRuns, live and archived.
@@ -6267,6 +7171,34 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/pipelineruns/{name}/logs (the `PipelineRunLogs` operationId).
 	PipelineRunLogsWithResponse(ctx context.Context, name string, params *PipelineRunLogsParams, reqEditors ...RequestEditorFn) (*PipelineRunLogsResponse, error)
 
+	// ProjectListWithResponse List the Projects of a namespace, sorted by name
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/projects (the `ProjectList` operationId).
+	ProjectListWithResponse(ctx context.Context, params *ProjectListParams, reqEditors ...RequestEditorFn) (*ProjectListResponse, error)
+
+	// ProjectGetWithResponse Read one Project by its name
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/projects/{project} (the `ProjectGet` operationId).
+	ProjectGetWithResponse(ctx context.Context, project string, params *ProjectGetParams, reqEditors ...RequestEditorFn) (*ProjectGetResponse, error)
+
+	// BranchListWithResponse List the Branches of a Project, sorted by the Git branch name
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/projects/{project}/branches (the `BranchList` operationId).
+	BranchListWithResponse(ctx context.Context, project string, params *BranchListParams, reqEditors ...RequestEditorFn) (*BranchListResponse, error)
+
+	// BranchGetWithResponse Read one Branch of a Project by its Git branch name
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/projects/{project}/branches/{branch} (the `BranchGet` operationId).
+	BranchGetWithResponse(ctx context.Context, project string, branch string, params *BranchGetParams, reqEditors ...RequestEditorFn) (*BranchGetResponse, error)
+
 	// K8sGetWithBodyWithResponse performs a POST /v1/resources/get (the `K8sGet` operationId) request,
 	// with any type of body and a specified content type.
 	//
@@ -6352,7 +7284,10 @@ type ConfigGetResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
-		ClusterName           string `json:"clusterName"`
+		ClusterName string `json:"clusterName"`
+
+		// ContractVersion Contract version of this Portal, major.minor.patch: `info.version` of its contract document.
+		ContractVersion       string `json:"contractVersion"`
 		DefaultNamespace      string `json:"defaultNamespace"`
 		DependencyTrackWebUrl string `json:"dependencyTrackWebUrl"`
 		SonarWebUrl           string `json:"sonarWebUrl"`
@@ -6367,7 +7302,10 @@ type ConfigGetResponse struct {
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r ConfigGetResponse) GetJSON200() *struct {
-	ClusterName           string `json:"clusterName"`
+	ClusterName string `json:"clusterName"`
+
+	// ContractVersion Contract version of this Portal, major.minor.patch: `info.version` of its contract document.
+	ContractVersion       string `json:"contractVersion"`
 	DefaultNamespace      string `json:"defaultNamespace"`
 	DependencyTrackWebUrl string `json:"dependencyTrackWebUrl"`
 	SonarWebUrl           string `json:"sonarWebUrl"`
@@ -6467,6 +7405,587 @@ func (r ConfigOidcResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ConfigOidcResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeploymentListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Items []struct {
+			// Available False until the platform has set up the Deployment.
+			Available   bool    `json:"available"`
+			Description *string `json:"description"`
+
+			// Environments The Environment names in the Deployment, by the order of the Environment, then by name. The PipelineRun list filter `environment` finds the runs of an Environment whose resource name is `<deployment>-<name>`: the name that the Portal gives.
+			Environments []string `json:"environments"`
+
+			// Message The detailed message of the status.
+			Message   *string `json:"message"`
+			Name      string  `json:"name"`
+			Namespace string  `json:"namespace"`
+
+			// PortalUrl Link to the Deployment page. Null when the Portal has no cluster name.
+			PortalUrl *string `json:"portalUrl"`
+
+			// Projects The names of the Projects that the Deployment deploys.
+			Projects []string `json:"projects"`
+
+			// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+			Status *string `json:"status"`
+		} `json:"items"`
+
+		// NextCursor Null at the end of the list.
+		NextCursor *string `json:"nextCursor"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorBADREQUEST
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorUNAUTHORIZED
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorFORBIDDEN
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorINTERNALSERVERERROR
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeploymentListResponse) GetJSON200() *struct {
+	Items []struct {
+		// Available False until the platform has set up the Deployment.
+		Available   bool    `json:"available"`
+		Description *string `json:"description"`
+
+		// Environments The Environment names in the Deployment, by the order of the Environment, then by name. The PipelineRun list filter `environment` finds the runs of an Environment whose resource name is `<deployment>-<name>`: the name that the Portal gives.
+		Environments []string `json:"environments"`
+
+		// Message The detailed message of the status.
+		Message   *string `json:"message"`
+		Name      string  `json:"name"`
+		Namespace string  `json:"namespace"`
+
+		// PortalUrl Link to the Deployment page. Null when the Portal has no cluster name.
+		PortalUrl *string `json:"portalUrl"`
+
+		// Projects The names of the Projects that the Deployment deploys.
+		Projects []string `json:"projects"`
+
+		// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+		Status *string `json:"status"`
+	} `json:"items"`
+
+	// NextCursor Null at the end of the list.
+	NextCursor *string `json:"nextCursor"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeploymentListResponse) GetJSON400() *ErrorBADREQUEST {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeploymentListResponse) GetJSON401() *ErrorUNAUTHORIZED {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeploymentListResponse) GetJSON403() *ErrorFORBIDDEN {
+	return r.JSON403
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DeploymentListResponse) GetJSON500() *ErrorINTERNALSERVERERROR {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r DeploymentListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeploymentListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeploymentListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeploymentListResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeploymentGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Available False until the platform has set up the Deployment.
+		Available   bool    `json:"available"`
+		Description *string `json:"description"`
+
+		// Environments The Environment names in the Deployment, by the order of the Environment, then by name. The PipelineRun list filter `environment` finds the runs of an Environment whose resource name is `<deployment>-<name>`: the name that the Portal gives.
+		Environments []string `json:"environments"`
+
+		// Message The detailed message of the status.
+		Message   *string `json:"message"`
+		Name      string  `json:"name"`
+		Namespace string  `json:"namespace"`
+
+		// PortalUrl Link to the Deployment page. Null when the Portal has no cluster name.
+		PortalUrl *string `json:"portalUrl"`
+
+		// Projects The names of the Projects that the Deployment deploys.
+		Projects []string `json:"projects"`
+
+		// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+		Status *string `json:"status"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorBADREQUEST
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorUNAUTHORIZED
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorFORBIDDEN
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorNOTFOUND
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorINTERNALSERVERERROR
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DeploymentGetResponse) GetJSON200() *struct {
+	// Available False until the platform has set up the Deployment.
+	Available   bool    `json:"available"`
+	Description *string `json:"description"`
+
+	// Environments The Environment names in the Deployment, by the order of the Environment, then by name. The PipelineRun list filter `environment` finds the runs of an Environment whose resource name is `<deployment>-<name>`: the name that the Portal gives.
+	Environments []string `json:"environments"`
+
+	// Message The detailed message of the status.
+	Message   *string `json:"message"`
+	Name      string  `json:"name"`
+	Namespace string  `json:"namespace"`
+
+	// PortalUrl Link to the Deployment page. Null when the Portal has no cluster name.
+	PortalUrl *string `json:"portalUrl"`
+
+	// Projects The names of the Projects that the Deployment deploys.
+	Projects []string `json:"projects"`
+
+	// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+	Status *string `json:"status"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeploymentGetResponse) GetJSON400() *ErrorBADREQUEST {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeploymentGetResponse) GetJSON401() *ErrorUNAUTHORIZED {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeploymentGetResponse) GetJSON403() *ErrorFORBIDDEN {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeploymentGetResponse) GetJSON404() *ErrorNOTFOUND {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DeploymentGetResponse) GetJSON500() *ErrorINTERNALSERVERERROR {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r DeploymentGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeploymentGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeploymentGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeploymentGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type EnvironmentListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Items []struct {
+			// Available False until the platform has set up the Environment.
+			Available bool `json:"available"`
+
+			// CleanPipeline The Pipeline of a clean run. Null when the Environment has no clean run, or as for `deployPipeline`.
+			CleanPipeline *string `json:"cleanPipeline"`
+
+			// Cluster The target cluster of the deploy. `in-cluster`: the cluster of the platform.
+			Cluster *string `json:"cluster"`
+
+			// DeployPipeline The Pipeline of a deploy run. Null when the Pipeline cannot be determined.
+			DeployPipeline *string `json:"deployPipeline"`
+			Deployment     string  `json:"deployment"`
+
+			// Message The detailed message of the status.
+			Message *string `json:"message"`
+
+			// Name The Environment name in the Deployment.
+			Name string `json:"name"`
+
+			// Namespace The target namespace of the deploy, not the namespace of the Deployment.
+			Namespace *string `json:"namespace"`
+
+			// Order The place of the Environment in the Deployment.
+			Order int `json:"order"`
+
+			// PortalUrl Link to the Environment page. Null when the Portal has no cluster name or no page for the Environment.
+			PortalUrl    *string `json:"portalUrl"`
+			QualityGates []struct {
+				// AutotestBranch The Git branch name of the autotest Project. Null for a gate with no autotests.
+				AutotestBranch *string `json:"autotestBranch"`
+
+				// AutotestProject The Project of the autotests. Null for a gate with no autotests.
+				AutotestProject *string `json:"autotestProject"`
+				Name            string  `json:"name"`
+
+				// Type One of: `manual`, `autotests`.
+				Type string `json:"type"`
+			} `json:"qualityGates"`
+
+			// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+			Status *string `json:"status"`
+
+			// TriggerType One of: `Auto`, `Manual`, `Auto-stable`.
+			TriggerType *string `json:"triggerType"`
+		} `json:"items"`
+
+		// NextCursor Null at the end of the list.
+		NextCursor *string `json:"nextCursor"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorBADREQUEST
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorUNAUTHORIZED
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorFORBIDDEN
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorNOTFOUND
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorINTERNALSERVERERROR
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r EnvironmentListResponse) GetJSON200() *struct {
+	Items []struct {
+		// Available False until the platform has set up the Environment.
+		Available bool `json:"available"`
+
+		// CleanPipeline The Pipeline of a clean run. Null when the Environment has no clean run, or as for `deployPipeline`.
+		CleanPipeline *string `json:"cleanPipeline"`
+
+		// Cluster The target cluster of the deploy. `in-cluster`: the cluster of the platform.
+		Cluster *string `json:"cluster"`
+
+		// DeployPipeline The Pipeline of a deploy run. Null when the Pipeline cannot be determined.
+		DeployPipeline *string `json:"deployPipeline"`
+		Deployment     string  `json:"deployment"`
+
+		// Message The detailed message of the status.
+		Message *string `json:"message"`
+
+		// Name The Environment name in the Deployment.
+		Name string `json:"name"`
+
+		// Namespace The target namespace of the deploy, not the namespace of the Deployment.
+		Namespace *string `json:"namespace"`
+
+		// Order The place of the Environment in the Deployment.
+		Order int `json:"order"`
+
+		// PortalUrl Link to the Environment page. Null when the Portal has no cluster name or no page for the Environment.
+		PortalUrl    *string `json:"portalUrl"`
+		QualityGates []struct {
+			// AutotestBranch The Git branch name of the autotest Project. Null for a gate with no autotests.
+			AutotestBranch *string `json:"autotestBranch"`
+
+			// AutotestProject The Project of the autotests. Null for a gate with no autotests.
+			AutotestProject *string `json:"autotestProject"`
+			Name            string  `json:"name"`
+
+			// Type One of: `manual`, `autotests`.
+			Type string `json:"type"`
+		} `json:"qualityGates"`
+
+		// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+		Status *string `json:"status"`
+
+		// TriggerType One of: `Auto`, `Manual`, `Auto-stable`.
+		TriggerType *string `json:"triggerType"`
+	} `json:"items"`
+
+	// NextCursor Null at the end of the list.
+	NextCursor *string `json:"nextCursor"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r EnvironmentListResponse) GetJSON400() *ErrorBADREQUEST {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r EnvironmentListResponse) GetJSON401() *ErrorUNAUTHORIZED {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r EnvironmentListResponse) GetJSON403() *ErrorFORBIDDEN {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r EnvironmentListResponse) GetJSON404() *ErrorNOTFOUND {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r EnvironmentListResponse) GetJSON500() *ErrorINTERNALSERVERERROR {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r EnvironmentListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r EnvironmentListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r EnvironmentListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r EnvironmentListResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type EnvironmentGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Available False until the platform has set up the Environment.
+		Available bool `json:"available"`
+
+		// CleanPipeline The Pipeline of a clean run. Null when the Environment has no clean run, or as for `deployPipeline`.
+		CleanPipeline *string `json:"cleanPipeline"`
+
+		// Cluster The target cluster of the deploy. `in-cluster`: the cluster of the platform.
+		Cluster *string `json:"cluster"`
+
+		// DeployPipeline The Pipeline of a deploy run. Null when the Pipeline cannot be determined.
+		DeployPipeline *string `json:"deployPipeline"`
+		Deployment     string  `json:"deployment"`
+
+		// Message The detailed message of the status.
+		Message *string `json:"message"`
+
+		// Name The Environment name in the Deployment.
+		Name string `json:"name"`
+
+		// Namespace The target namespace of the deploy, not the namespace of the Deployment.
+		Namespace *string `json:"namespace"`
+
+		// Order The place of the Environment in the Deployment.
+		Order int `json:"order"`
+
+		// PortalUrl Link to the Environment page. Null when the Portal has no cluster name or no page for the Environment.
+		PortalUrl    *string `json:"portalUrl"`
+		QualityGates []struct {
+			// AutotestBranch The Git branch name of the autotest Project. Null for a gate with no autotests.
+			AutotestBranch *string `json:"autotestBranch"`
+
+			// AutotestProject The Project of the autotests. Null for a gate with no autotests.
+			AutotestProject *string `json:"autotestProject"`
+			Name            string  `json:"name"`
+
+			// Type One of: `manual`, `autotests`.
+			Type string `json:"type"`
+		} `json:"qualityGates"`
+
+		// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+		Status *string `json:"status"`
+
+		// TriggerType One of: `Auto`, `Manual`, `Auto-stable`.
+		TriggerType *string `json:"triggerType"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorBADREQUEST
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorUNAUTHORIZED
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorFORBIDDEN
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorNOTFOUND
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorINTERNALSERVERERROR
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r EnvironmentGetResponse) GetJSON200() *struct {
+	// Available False until the platform has set up the Environment.
+	Available bool `json:"available"`
+
+	// CleanPipeline The Pipeline of a clean run. Null when the Environment has no clean run, or as for `deployPipeline`.
+	CleanPipeline *string `json:"cleanPipeline"`
+
+	// Cluster The target cluster of the deploy. `in-cluster`: the cluster of the platform.
+	Cluster *string `json:"cluster"`
+
+	// DeployPipeline The Pipeline of a deploy run. Null when the Pipeline cannot be determined.
+	DeployPipeline *string `json:"deployPipeline"`
+	Deployment     string  `json:"deployment"`
+
+	// Message The detailed message of the status.
+	Message *string `json:"message"`
+
+	// Name The Environment name in the Deployment.
+	Name string `json:"name"`
+
+	// Namespace The target namespace of the deploy, not the namespace of the Deployment.
+	Namespace *string `json:"namespace"`
+
+	// Order The place of the Environment in the Deployment.
+	Order int `json:"order"`
+
+	// PortalUrl Link to the Environment page. Null when the Portal has no cluster name or no page for the Environment.
+	PortalUrl    *string `json:"portalUrl"`
+	QualityGates []struct {
+		// AutotestBranch The Git branch name of the autotest Project. Null for a gate with no autotests.
+		AutotestBranch *string `json:"autotestBranch"`
+
+		// AutotestProject The Project of the autotests. Null for a gate with no autotests.
+		AutotestProject *string `json:"autotestProject"`
+		Name            string  `json:"name"`
+
+		// Type One of: `manual`, `autotests`.
+		Type string `json:"type"`
+	} `json:"qualityGates"`
+
+	// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+	Status *string `json:"status"`
+
+	// TriggerType One of: `Auto`, `Manual`, `Auto-stable`.
+	TriggerType *string `json:"triggerType"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r EnvironmentGetResponse) GetJSON400() *ErrorBADREQUEST {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r EnvironmentGetResponse) GetJSON401() *ErrorUNAUTHORIZED {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r EnvironmentGetResponse) GetJSON403() *ErrorFORBIDDEN {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r EnvironmentGetResponse) GetJSON404() *ErrorNOTFOUND {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r EnvironmentGetResponse) GetJSON500() *ErrorINTERNALSERVERERROR {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r EnvironmentGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r EnvironmentGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r EnvironmentGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r EnvironmentGetResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -7539,6 +9058,570 @@ func (r PipelineRunLogsResponse) ContentType() string {
 	return ""
 }
 
+type ProjectListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Items []struct {
+			// Available False until the platform has set up the Project.
+			Available bool    `json:"available"`
+			BuildTool *string `json:"buildTool"`
+
+			// CiTool `tekton` or `gitlab`. The build call starts a build only for `tekton`.
+			CiTool *string `json:"ciTool"`
+
+			// DefaultBranch The Git branch name of the default Branch.
+			DefaultBranch *string `json:"defaultBranch"`
+			Framework     *string `json:"framework"`
+
+			// GitServer The name of the Git server that holds the repository.
+			GitServer *string `json:"gitServer"`
+
+			// GitUrl The web address of the repository. Null until the platform sets it.
+			GitUrl   *string `json:"gitUrl"`
+			Language *string `json:"language"`
+
+			// Message The detailed message of the status.
+			Message   *string `json:"message"`
+			Name      string  `json:"name"`
+			Namespace string  `json:"namespace"`
+			PortalUrl *string `json:"portalUrl"`
+
+			// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+			Status *string `json:"status"`
+
+			// Type The value that the list filter `type` takes.
+			Type           *string `json:"type"`
+			VersioningType *string `json:"versioningType"`
+		} `json:"items"`
+
+		// NextCursor Null at the end of the list.
+		NextCursor *string `json:"nextCursor"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorBADREQUEST
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorUNAUTHORIZED
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorFORBIDDEN
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorINTERNALSERVERERROR
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ProjectListResponse) GetJSON200() *struct {
+	Items []struct {
+		// Available False until the platform has set up the Project.
+		Available bool    `json:"available"`
+		BuildTool *string `json:"buildTool"`
+
+		// CiTool `tekton` or `gitlab`. The build call starts a build only for `tekton`.
+		CiTool *string `json:"ciTool"`
+
+		// DefaultBranch The Git branch name of the default Branch.
+		DefaultBranch *string `json:"defaultBranch"`
+		Framework     *string `json:"framework"`
+
+		// GitServer The name of the Git server that holds the repository.
+		GitServer *string `json:"gitServer"`
+
+		// GitUrl The web address of the repository. Null until the platform sets it.
+		GitUrl   *string `json:"gitUrl"`
+		Language *string `json:"language"`
+
+		// Message The detailed message of the status.
+		Message   *string `json:"message"`
+		Name      string  `json:"name"`
+		Namespace string  `json:"namespace"`
+		PortalUrl *string `json:"portalUrl"`
+
+		// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+		Status *string `json:"status"`
+
+		// Type The value that the list filter `type` takes.
+		Type           *string `json:"type"`
+		VersioningType *string `json:"versioningType"`
+	} `json:"items"`
+
+	// NextCursor Null at the end of the list.
+	NextCursor *string `json:"nextCursor"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ProjectListResponse) GetJSON400() *ErrorBADREQUEST {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ProjectListResponse) GetJSON401() *ErrorUNAUTHORIZED {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ProjectListResponse) GetJSON403() *ErrorFORBIDDEN {
+	return r.JSON403
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ProjectListResponse) GetJSON500() *ErrorINTERNALSERVERERROR {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ProjectListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ProjectListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ProjectListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ProjectListResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ProjectGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Available False until the platform has set up the Project.
+		Available bool    `json:"available"`
+		BuildTool *string `json:"buildTool"`
+
+		// CiTool `tekton` or `gitlab`. The build call starts a build only for `tekton`.
+		CiTool *string `json:"ciTool"`
+
+		// DefaultBranch The Git branch name of the default Branch.
+		DefaultBranch *string `json:"defaultBranch"`
+		Framework     *string `json:"framework"`
+
+		// GitServer The name of the Git server that holds the repository.
+		GitServer *string `json:"gitServer"`
+
+		// GitUrl The web address of the repository. Null until the platform sets it.
+		GitUrl   *string `json:"gitUrl"`
+		Language *string `json:"language"`
+
+		// Message The detailed message of the status.
+		Message   *string `json:"message"`
+		Name      string  `json:"name"`
+		Namespace string  `json:"namespace"`
+		PortalUrl *string `json:"portalUrl"`
+
+		// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+		Status *string `json:"status"`
+
+		// Type The value that the list filter `type` takes.
+		Type           *string `json:"type"`
+		VersioningType *string `json:"versioningType"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorBADREQUEST
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorUNAUTHORIZED
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorFORBIDDEN
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorNOTFOUND
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorINTERNALSERVERERROR
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ProjectGetResponse) GetJSON200() *struct {
+	// Available False until the platform has set up the Project.
+	Available bool    `json:"available"`
+	BuildTool *string `json:"buildTool"`
+
+	// CiTool `tekton` or `gitlab`. The build call starts a build only for `tekton`.
+	CiTool *string `json:"ciTool"`
+
+	// DefaultBranch The Git branch name of the default Branch.
+	DefaultBranch *string `json:"defaultBranch"`
+	Framework     *string `json:"framework"`
+
+	// GitServer The name of the Git server that holds the repository.
+	GitServer *string `json:"gitServer"`
+
+	// GitUrl The web address of the repository. Null until the platform sets it.
+	GitUrl   *string `json:"gitUrl"`
+	Language *string `json:"language"`
+
+	// Message The detailed message of the status.
+	Message   *string `json:"message"`
+	Name      string  `json:"name"`
+	Namespace string  `json:"namespace"`
+	PortalUrl *string `json:"portalUrl"`
+
+	// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+	Status *string `json:"status"`
+
+	// Type The value that the list filter `type` takes.
+	Type           *string `json:"type"`
+	VersioningType *string `json:"versioningType"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ProjectGetResponse) GetJSON400() *ErrorBADREQUEST {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ProjectGetResponse) GetJSON401() *ErrorUNAUTHORIZED {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ProjectGetResponse) GetJSON403() *ErrorFORBIDDEN {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ProjectGetResponse) GetJSON404() *ErrorNOTFOUND {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ProjectGetResponse) GetJSON500() *ErrorINTERNALSERVERERROR {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ProjectGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ProjectGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ProjectGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ProjectGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type BranchListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		Items []struct {
+			// Available True when the status is `created`. The build call starts a build only then.
+			Available     bool    `json:"available"`
+			BuildPipeline *string `json:"buildPipeline"`
+
+			// Default True when the name is equal to the `defaultBranch` of the Project.
+			Default bool `json:"default"`
+
+			// LastSuccessfulBuild Build number. Null before the first successful build.
+			LastSuccessfulBuild *string `json:"lastSuccessfulBuild"`
+
+			// Message The detailed message of the status.
+			Message *string `json:"message"`
+
+			// Name The Git branch name. It identifies the Branch in its Project.
+			Name string `json:"name"`
+
+			// PortalUrl Link to the Branches tab of the Project page. Null when the Portal has no cluster name.
+			PortalUrl        *string `json:"portalUrl"`
+			Project          string  `json:"project"`
+			Release          bool    `json:"release"`
+			ReviewPipeline   *string `json:"reviewPipeline"`
+			SecurityPipeline *string `json:"securityPipeline"`
+
+			// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+			Status *string `json:"status"`
+
+			// Version Null when the versioning type of the Project gives a Branch no version.
+			Version *string `json:"version"`
+		} `json:"items"`
+
+		// NextCursor Null at the end of the list.
+		NextCursor *string `json:"nextCursor"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorBADREQUEST
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorUNAUTHORIZED
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorFORBIDDEN
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorNOTFOUND
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorINTERNALSERVERERROR
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r BranchListResponse) GetJSON200() *struct {
+	Items []struct {
+		// Available True when the status is `created`. The build call starts a build only then.
+		Available     bool    `json:"available"`
+		BuildPipeline *string `json:"buildPipeline"`
+
+		// Default True when the name is equal to the `defaultBranch` of the Project.
+		Default bool `json:"default"`
+
+		// LastSuccessfulBuild Build number. Null before the first successful build.
+		LastSuccessfulBuild *string `json:"lastSuccessfulBuild"`
+
+		// Message The detailed message of the status.
+		Message *string `json:"message"`
+
+		// Name The Git branch name. It identifies the Branch in its Project.
+		Name string `json:"name"`
+
+		// PortalUrl Link to the Branches tab of the Project page. Null when the Portal has no cluster name.
+		PortalUrl        *string `json:"portalUrl"`
+		Project          string  `json:"project"`
+		Release          bool    `json:"release"`
+		ReviewPipeline   *string `json:"reviewPipeline"`
+		SecurityPipeline *string `json:"securityPipeline"`
+
+		// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+		Status *string `json:"status"`
+
+		// Version Null when the versioning type of the Project gives a Branch no version.
+		Version *string `json:"version"`
+	} `json:"items"`
+
+	// NextCursor Null at the end of the list.
+	NextCursor *string `json:"nextCursor"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r BranchListResponse) GetJSON400() *ErrorBADREQUEST {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r BranchListResponse) GetJSON401() *ErrorUNAUTHORIZED {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r BranchListResponse) GetJSON403() *ErrorFORBIDDEN {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r BranchListResponse) GetJSON404() *ErrorNOTFOUND {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r BranchListResponse) GetJSON500() *ErrorINTERNALSERVERERROR {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r BranchListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r BranchListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BranchListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r BranchListResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type BranchGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *struct {
+		// Available True when the status is `created`. The build call starts a build only then.
+		Available     bool    `json:"available"`
+		BuildPipeline *string `json:"buildPipeline"`
+
+		// Default True when the name is equal to the `defaultBranch` of the Project.
+		Default bool `json:"default"`
+
+		// LastSuccessfulBuild Build number. Null before the first successful build.
+		LastSuccessfulBuild *string `json:"lastSuccessfulBuild"`
+
+		// Message The detailed message of the status.
+		Message *string `json:"message"`
+
+		// Name The Git branch name. It identifies the Branch in its Project.
+		Name string `json:"name"`
+
+		// PortalUrl Link to the Branches tab of the Project page. Null when the Portal has no cluster name.
+		PortalUrl        *string `json:"portalUrl"`
+		Project          string  `json:"project"`
+		Release          bool    `json:"release"`
+		ReviewPipeline   *string `json:"reviewPipeline"`
+		SecurityPipeline *string `json:"securityPipeline"`
+
+		// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+		Status *string `json:"status"`
+
+		// Version Null when the versioning type of the Project gives a Branch no version.
+		Version *string `json:"version"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorBADREQUEST
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorUNAUTHORIZED
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorFORBIDDEN
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorNOTFOUND
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ErrorCONFLICT
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorINTERNALSERVERERROR
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r BranchGetResponse) GetJSON200() *struct {
+	// Available True when the status is `created`. The build call starts a build only then.
+	Available     bool    `json:"available"`
+	BuildPipeline *string `json:"buildPipeline"`
+
+	// Default True when the name is equal to the `defaultBranch` of the Project.
+	Default bool `json:"default"`
+
+	// LastSuccessfulBuild Build number. Null before the first successful build.
+	LastSuccessfulBuild *string `json:"lastSuccessfulBuild"`
+
+	// Message The detailed message of the status.
+	Message *string `json:"message"`
+
+	// Name The Git branch name. It identifies the Branch in its Project.
+	Name string `json:"name"`
+
+	// PortalUrl Link to the Branches tab of the Project page. Null when the Portal has no cluster name.
+	PortalUrl        *string `json:"portalUrl"`
+	Project          string  `json:"project"`
+	Release          bool    `json:"release"`
+	ReviewPipeline   *string `json:"reviewPipeline"`
+	SecurityPipeline *string `json:"securityPipeline"`
+
+	// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+	Status *string `json:"status"`
+
+	// Version Null when the versioning type of the Project gives a Branch no version.
+	Version *string `json:"version"`
+} {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r BranchGetResponse) GetJSON400() *ErrorBADREQUEST {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r BranchGetResponse) GetJSON401() *ErrorUNAUTHORIZED {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r BranchGetResponse) GetJSON403() *ErrorFORBIDDEN {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r BranchGetResponse) GetJSON404() *ErrorNOTFOUND {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r BranchGetResponse) GetJSON409() *ErrorCONFLICT {
+	return r.JSON409
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r BranchGetResponse) GetJSON500() *ErrorINTERNALSERVERERROR {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r BranchGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r BranchGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BranchGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r BranchGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type K8sGetResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -8559,6 +10642,58 @@ func (c *ClientWithResponses) ConfigOidcWithResponse(ctx context.Context, reqEdi
 	return ParseConfigOidcResponse(rsp)
 }
 
+// DeploymentListWithResponse List the Deployments of a namespace, sorted by name
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/deployments (the `DeploymentList` operationId).
+func (c *ClientWithResponses) DeploymentListWithResponse(ctx context.Context, params *DeploymentListParams, reqEditors ...RequestEditorFn) (*DeploymentListResponse, error) {
+	rsp, err := c.DeploymentList(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeploymentListResponse(rsp)
+}
+
+// DeploymentGetWithResponse Read one Deployment by its name
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/deployments/{deployment} (the `DeploymentGet` operationId).
+func (c *ClientWithResponses) DeploymentGetWithResponse(ctx context.Context, deployment string, params *DeploymentGetParams, reqEditors ...RequestEditorFn) (*DeploymentGetResponse, error) {
+	rsp, err := c.DeploymentGet(ctx, deployment, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeploymentGetResponse(rsp)
+}
+
+// EnvironmentListWithResponse List the Environments of a Deployment, by the order of the Environment, then by name
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/deployments/{deployment}/environments (the `EnvironmentList` operationId).
+func (c *ClientWithResponses) EnvironmentListWithResponse(ctx context.Context, deployment string, params *EnvironmentListParams, reqEditors ...RequestEditorFn) (*EnvironmentListResponse, error) {
+	rsp, err := c.EnvironmentList(ctx, deployment, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseEnvironmentListResponse(rsp)
+}
+
+// EnvironmentGetWithResponse Read one Environment of a Deployment by its name
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/deployments/{deployment}/environments/{environment} (the `EnvironmentGet` operationId).
+func (c *ClientWithResponses) EnvironmentGetWithResponse(ctx context.Context, deployment string, environment string, params *EnvironmentGetParams, reqEditors ...RequestEditorFn) (*EnvironmentGetResponse, error) {
+	rsp, err := c.EnvironmentGet(ctx, deployment, environment, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseEnvironmentGetResponse(rsp)
+}
+
 // TektonResultsGetPipelineRunResultsWithResponse Deprecated: use GET /v1/pipelineruns
 //
 // Deprecated: `GET /v1/pipelineruns` finds PipelineRuns, live and archived.
@@ -8738,6 +10873,58 @@ func (c *ClientWithResponses) PipelineRunLogsWithResponse(ctx context.Context, n
 	return ParsePipelineRunLogsResponse(rsp)
 }
 
+// ProjectListWithResponse List the Projects of a namespace, sorted by name
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/projects (the `ProjectList` operationId).
+func (c *ClientWithResponses) ProjectListWithResponse(ctx context.Context, params *ProjectListParams, reqEditors ...RequestEditorFn) (*ProjectListResponse, error) {
+	rsp, err := c.ProjectList(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProjectListResponse(rsp)
+}
+
+// ProjectGetWithResponse Read one Project by its name
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/projects/{project} (the `ProjectGet` operationId).
+func (c *ClientWithResponses) ProjectGetWithResponse(ctx context.Context, project string, params *ProjectGetParams, reqEditors ...RequestEditorFn) (*ProjectGetResponse, error) {
+	rsp, err := c.ProjectGet(ctx, project, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProjectGetResponse(rsp)
+}
+
+// BranchListWithResponse List the Branches of a Project, sorted by the Git branch name
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/projects/{project}/branches (the `BranchList` operationId).
+func (c *ClientWithResponses) BranchListWithResponse(ctx context.Context, project string, params *BranchListParams, reqEditors ...RequestEditorFn) (*BranchListResponse, error) {
+	rsp, err := c.BranchList(ctx, project, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBranchListResponse(rsp)
+}
+
+// BranchGetWithResponse Read one Branch of a Project by its Git branch name
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/projects/{project}/branches/{branch} (the `BranchGet` operationId).
+func (c *ClientWithResponses) BranchGetWithResponse(ctx context.Context, project string, branch string, params *BranchGetParams, reqEditors ...RequestEditorFn) (*BranchGetResponse, error) {
+	rsp, err := c.BranchGet(ctx, project, branch, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBranchGetResponse(rsp)
+}
+
 // K8sGetWithBodyWithResponse performs a POST /v1/resources/get (the `K8sGet` operationId) request,
 // with any type of body and a specified content type.
 //
@@ -8911,7 +11098,10 @@ func ParseConfigGetResponse(rsp *http.Response) (*ConfigGetResponse, error) {
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
-			ClusterName           string `json:"clusterName"`
+			ClusterName string `json:"clusterName"`
+
+			// ContractVersion Contract version of this Portal, major.minor.patch: `info.version` of its contract document.
+			ContractVersion       string `json:"contractVersion"`
 			DefaultNamespace      string `json:"defaultNamespace"`
 			DependencyTrackWebUrl string `json:"dependencyTrackWebUrl"`
 			SonarWebUrl           string `json:"sonarWebUrl"`
@@ -8970,6 +11160,385 @@ func ParseConfigOidcResponse(rsp *http.Response) (*ConfigOidcResponse, error) {
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorINTERNALSERVERERROR
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeploymentListResponse parses an HTTP response from a DeploymentListWithResponse call
+func ParseDeploymentListResponse(rsp *http.Response) (*DeploymentListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeploymentListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Items []struct {
+				// Available False until the platform has set up the Deployment.
+				Available   bool    `json:"available"`
+				Description *string `json:"description"`
+
+				// Environments The Environment names in the Deployment, by the order of the Environment, then by name. The PipelineRun list filter `environment` finds the runs of an Environment whose resource name is `<deployment>-<name>`: the name that the Portal gives.
+				Environments []string `json:"environments"`
+
+				// Message The detailed message of the status.
+				Message   *string `json:"message"`
+				Name      string  `json:"name"`
+				Namespace string  `json:"namespace"`
+
+				// PortalUrl Link to the Deployment page. Null when the Portal has no cluster name.
+				PortalUrl *string `json:"portalUrl"`
+
+				// Projects The names of the Projects that the Deployment deploys.
+				Projects []string `json:"projects"`
+
+				// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+				Status *string `json:"status"`
+			} `json:"items"`
+
+			// NextCursor Null at the end of the list.
+			NextCursor *string `json:"nextCursor"`
+		}
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorBADREQUEST
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorUNAUTHORIZED
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorFORBIDDEN
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorINTERNALSERVERERROR
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeploymentGetResponse parses an HTTP response from a DeploymentGetWithResponse call
+func ParseDeploymentGetResponse(rsp *http.Response) (*DeploymentGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeploymentGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Available False until the platform has set up the Deployment.
+			Available   bool    `json:"available"`
+			Description *string `json:"description"`
+
+			// Environments The Environment names in the Deployment, by the order of the Environment, then by name. The PipelineRun list filter `environment` finds the runs of an Environment whose resource name is `<deployment>-<name>`: the name that the Portal gives.
+			Environments []string `json:"environments"`
+
+			// Message The detailed message of the status.
+			Message   *string `json:"message"`
+			Name      string  `json:"name"`
+			Namespace string  `json:"namespace"`
+
+			// PortalUrl Link to the Deployment page. Null when the Portal has no cluster name.
+			PortalUrl *string `json:"portalUrl"`
+
+			// Projects The names of the Projects that the Deployment deploys.
+			Projects []string `json:"projects"`
+
+			// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+			Status *string `json:"status"`
+		}
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorBADREQUEST
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorUNAUTHORIZED
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorFORBIDDEN
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorNOTFOUND
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorINTERNALSERVERERROR
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseEnvironmentListResponse parses an HTTP response from a EnvironmentListWithResponse call
+func ParseEnvironmentListResponse(rsp *http.Response) (*EnvironmentListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &EnvironmentListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Items []struct {
+				// Available False until the platform has set up the Environment.
+				Available bool `json:"available"`
+
+				// CleanPipeline The Pipeline of a clean run. Null when the Environment has no clean run, or as for `deployPipeline`.
+				CleanPipeline *string `json:"cleanPipeline"`
+
+				// Cluster The target cluster of the deploy. `in-cluster`: the cluster of the platform.
+				Cluster *string `json:"cluster"`
+
+				// DeployPipeline The Pipeline of a deploy run. Null when the Pipeline cannot be determined.
+				DeployPipeline *string `json:"deployPipeline"`
+				Deployment     string  `json:"deployment"`
+
+				// Message The detailed message of the status.
+				Message *string `json:"message"`
+
+				// Name The Environment name in the Deployment.
+				Name string `json:"name"`
+
+				// Namespace The target namespace of the deploy, not the namespace of the Deployment.
+				Namespace *string `json:"namespace"`
+
+				// Order The place of the Environment in the Deployment.
+				Order int `json:"order"`
+
+				// PortalUrl Link to the Environment page. Null when the Portal has no cluster name or no page for the Environment.
+				PortalUrl    *string `json:"portalUrl"`
+				QualityGates []struct {
+					// AutotestBranch The Git branch name of the autotest Project. Null for a gate with no autotests.
+					AutotestBranch *string `json:"autotestBranch"`
+
+					// AutotestProject The Project of the autotests. Null for a gate with no autotests.
+					AutotestProject *string `json:"autotestProject"`
+					Name            string  `json:"name"`
+
+					// Type One of: `manual`, `autotests`.
+					Type string `json:"type"`
+				} `json:"qualityGates"`
+
+				// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+				Status *string `json:"status"`
+
+				// TriggerType One of: `Auto`, `Manual`, `Auto-stable`.
+				TriggerType *string `json:"triggerType"`
+			} `json:"items"`
+
+			// NextCursor Null at the end of the list.
+			NextCursor *string `json:"nextCursor"`
+		}
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorBADREQUEST
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorUNAUTHORIZED
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorFORBIDDEN
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorNOTFOUND
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorINTERNALSERVERERROR
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseEnvironmentGetResponse parses an HTTP response from a EnvironmentGetWithResponse call
+func ParseEnvironmentGetResponse(rsp *http.Response) (*EnvironmentGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &EnvironmentGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Available False until the platform has set up the Environment.
+			Available bool `json:"available"`
+
+			// CleanPipeline The Pipeline of a clean run. Null when the Environment has no clean run, or as for `deployPipeline`.
+			CleanPipeline *string `json:"cleanPipeline"`
+
+			// Cluster The target cluster of the deploy. `in-cluster`: the cluster of the platform.
+			Cluster *string `json:"cluster"`
+
+			// DeployPipeline The Pipeline of a deploy run. Null when the Pipeline cannot be determined.
+			DeployPipeline *string `json:"deployPipeline"`
+			Deployment     string  `json:"deployment"`
+
+			// Message The detailed message of the status.
+			Message *string `json:"message"`
+
+			// Name The Environment name in the Deployment.
+			Name string `json:"name"`
+
+			// Namespace The target namespace of the deploy, not the namespace of the Deployment.
+			Namespace *string `json:"namespace"`
+
+			// Order The place of the Environment in the Deployment.
+			Order int `json:"order"`
+
+			// PortalUrl Link to the Environment page. Null when the Portal has no cluster name or no page for the Environment.
+			PortalUrl    *string `json:"portalUrl"`
+			QualityGates []struct {
+				// AutotestBranch The Git branch name of the autotest Project. Null for a gate with no autotests.
+				AutotestBranch *string `json:"autotestBranch"`
+
+				// AutotestProject The Project of the autotests. Null for a gate with no autotests.
+				AutotestProject *string `json:"autotestProject"`
+				Name            string  `json:"name"`
+
+				// Type One of: `manual`, `autotests`.
+				Type string `json:"type"`
+			} `json:"qualityGates"`
+
+			// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+			Status *string `json:"status"`
+
+			// TriggerType One of: `Auto`, `Manual`, `Auto-stable`.
+			TriggerType *string `json:"triggerType"`
+		}
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorBADREQUEST
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorUNAUTHORIZED
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorFORBIDDEN
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorNOTFOUND
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorINTERNALSERVERERROR
@@ -9747,6 +12316,380 @@ func ParsePipelineRunLogsResponse(rsp *http.Response) (*PipelineRunLogsResponse,
 			return nil, err
 		}
 		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseProjectListResponse parses an HTTP response from a ProjectListWithResponse call
+func ParseProjectListResponse(rsp *http.Response) (*ProjectListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ProjectListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Items []struct {
+				// Available False until the platform has set up the Project.
+				Available bool    `json:"available"`
+				BuildTool *string `json:"buildTool"`
+
+				// CiTool `tekton` or `gitlab`. The build call starts a build only for `tekton`.
+				CiTool *string `json:"ciTool"`
+
+				// DefaultBranch The Git branch name of the default Branch.
+				DefaultBranch *string `json:"defaultBranch"`
+				Framework     *string `json:"framework"`
+
+				// GitServer The name of the Git server that holds the repository.
+				GitServer *string `json:"gitServer"`
+
+				// GitUrl The web address of the repository. Null until the platform sets it.
+				GitUrl   *string `json:"gitUrl"`
+				Language *string `json:"language"`
+
+				// Message The detailed message of the status.
+				Message   *string `json:"message"`
+				Name      string  `json:"name"`
+				Namespace string  `json:"namespace"`
+				PortalUrl *string `json:"portalUrl"`
+
+				// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+				Status *string `json:"status"`
+
+				// Type The value that the list filter `type` takes.
+				Type           *string `json:"type"`
+				VersioningType *string `json:"versioningType"`
+			} `json:"items"`
+
+			// NextCursor Null at the end of the list.
+			NextCursor *string `json:"nextCursor"`
+		}
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorBADREQUEST
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorUNAUTHORIZED
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorFORBIDDEN
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorINTERNALSERVERERROR
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseProjectGetResponse parses an HTTP response from a ProjectGetWithResponse call
+func ParseProjectGetResponse(rsp *http.Response) (*ProjectGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ProjectGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Available False until the platform has set up the Project.
+			Available bool    `json:"available"`
+			BuildTool *string `json:"buildTool"`
+
+			// CiTool `tekton` or `gitlab`. The build call starts a build only for `tekton`.
+			CiTool *string `json:"ciTool"`
+
+			// DefaultBranch The Git branch name of the default Branch.
+			DefaultBranch *string `json:"defaultBranch"`
+			Framework     *string `json:"framework"`
+
+			// GitServer The name of the Git server that holds the repository.
+			GitServer *string `json:"gitServer"`
+
+			// GitUrl The web address of the repository. Null until the platform sets it.
+			GitUrl   *string `json:"gitUrl"`
+			Language *string `json:"language"`
+
+			// Message The detailed message of the status.
+			Message   *string `json:"message"`
+			Name      string  `json:"name"`
+			Namespace string  `json:"namespace"`
+			PortalUrl *string `json:"portalUrl"`
+
+			// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+			Status *string `json:"status"`
+
+			// Type The value that the list filter `type` takes.
+			Type           *string `json:"type"`
+			VersioningType *string `json:"versioningType"`
+		}
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorBADREQUEST
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorUNAUTHORIZED
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorFORBIDDEN
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorNOTFOUND
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorINTERNALSERVERERROR
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBranchListResponse parses an HTTP response from a BranchListWithResponse call
+func ParseBranchListResponse(rsp *http.Response) (*BranchListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BranchListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Items []struct {
+				// Available True when the status is `created`. The build call starts a build only then.
+				Available     bool    `json:"available"`
+				BuildPipeline *string `json:"buildPipeline"`
+
+				// Default True when the name is equal to the `defaultBranch` of the Project.
+				Default bool `json:"default"`
+
+				// LastSuccessfulBuild Build number. Null before the first successful build.
+				LastSuccessfulBuild *string `json:"lastSuccessfulBuild"`
+
+				// Message The detailed message of the status.
+				Message *string `json:"message"`
+
+				// Name The Git branch name. It identifies the Branch in its Project.
+				Name string `json:"name"`
+
+				// PortalUrl Link to the Branches tab of the Project page. Null when the Portal has no cluster name.
+				PortalUrl        *string `json:"portalUrl"`
+				Project          string  `json:"project"`
+				Release          bool    `json:"release"`
+				ReviewPipeline   *string `json:"reviewPipeline"`
+				SecurityPipeline *string `json:"securityPipeline"`
+
+				// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+				Status *string `json:"status"`
+
+				// Version Null when the versioning type of the Project gives a Branch no version.
+				Version *string `json:"version"`
+			} `json:"items"`
+
+			// NextCursor Null at the end of the list.
+			NextCursor *string `json:"nextCursor"`
+		}
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorBADREQUEST
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorUNAUTHORIZED
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorFORBIDDEN
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorNOTFOUND
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorINTERNALSERVERERROR
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBranchGetResponse parses an HTTP response from a BranchGetWithResponse call
+func ParseBranchGetResponse(rsp *http.Response) (*BranchGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BranchGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Available True when the status is `created`. The build call starts a build only then.
+			Available     bool    `json:"available"`
+			BuildPipeline *string `json:"buildPipeline"`
+
+			// Default True when the name is equal to the `defaultBranch` of the Project.
+			Default bool `json:"default"`
+
+			// LastSuccessfulBuild Build number. Null before the first successful build.
+			LastSuccessfulBuild *string `json:"lastSuccessfulBuild"`
+
+			// Message The detailed message of the status.
+			Message *string `json:"message"`
+
+			// Name The Git branch name. It identifies the Branch in its Project.
+			Name string `json:"name"`
+
+			// PortalUrl Link to the Branches tab of the Project page. Null when the Portal has no cluster name.
+			PortalUrl        *string `json:"portalUrl"`
+			Project          string  `json:"project"`
+			Release          bool    `json:"release"`
+			ReviewPipeline   *string `json:"reviewPipeline"`
+			SecurityPipeline *string `json:"securityPipeline"`
+
+			// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+			Status *string `json:"status"`
+
+			// Version Null when the versioning type of the Project gives a Branch no version.
+			Version *string `json:"version"`
+		}
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorBADREQUEST
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorUNAUTHORIZED
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorFORBIDDEN
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorNOTFOUND
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorCONFLICT
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorINTERNALSERVERERROR
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
 
 	}
 
