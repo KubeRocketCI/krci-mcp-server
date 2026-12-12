@@ -292,17 +292,32 @@ func fixedFiles(t *testing.T) *apistub.Stub {
 	return stub
 }
 
+const configScenario = "(root)"
+
+func fixedScenarios(t *testing.T) []apistub.Scenario {
+	t.Helper()
+
+	stub := fixedFiles(t)
+
+	scenarios := stub.Scenarios()
+	if len(scenarios) == 0 {
+		t.Fatal("no scenario in the fixed files")
+	}
+
+	config, ok := stub.Config()
+	if !ok {
+		t.Fatal("the fixed files have no config.json")
+	}
+
+	return append(scenarios, apistub.Scenario{Name: configScenario, Routes: []apistub.Route{config}})
+}
+
 func TestEachFixedFileIsAnAnswerOfItsCallInTheContractCopy(t *testing.T) {
 	t.Parallel()
 
 	spec := contractCopy(t)
 
-	scenarios := fixedFiles(t).Scenarios()
-	if len(scenarios) == 0 {
-		t.Fatal("no scenario in the fixed files")
-	}
-
-	for _, scenario := range scenarios {
+	for _, scenario := range fixedScenarios(t) {
 		for _, route := range scenario.Routes {
 			for i, body := range route.Bodies() {
 				if err := spec.check(route.Method, route.Path, route.Status, body); err != nil {
@@ -368,6 +383,88 @@ func TestEachRouteBodyHoldsRequestFieldsOfItsCallInTheContractCopy(t *testing.T)
 	}
 }
 
+func errorTags(t *testing.T) map[string]bool {
+	t.Helper()
+
+	raw, err := os.ReadFile(filepath.Join("..", "krciapi", "openapi", "spec.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var spec any
+	if err := json.Unmarshal(raw, &spec); err != nil {
+		t.Fatal(err)
+	}
+
+	tags := map[string]bool{}
+
+	var walk func(node any)
+	walk = func(node any) {
+		switch node := node.(type) {
+		case map[string]any:
+			list, _ := node["x-krci-reasons"].([]any)
+			for _, value := range list {
+				if tag, ok := value.(string); ok {
+					tags[tag] = true
+				}
+			}
+
+			for _, child := range node {
+				walk(child)
+			}
+		case []any:
+			for _, child := range node {
+				walk(child)
+			}
+		}
+	}
+	walk(spec)
+
+	return tags
+}
+
+func TestEachErrorReasonOfAFixedFileIsATagOfTheContractCopy(t *testing.T) {
+	t.Parallel()
+
+	tags := errorTags(t)
+	if !tags["unauthenticated"] {
+		t.Fatal("the contract copy has no tag unauthenticated: the tag search is wrong")
+	}
+
+	checked := 0
+
+	for _, scenario := range fixedFiles(t).Scenarios() {
+		for _, route := range scenario.Routes {
+			if route.Status < 400 {
+				continue
+			}
+
+			for i, body := range route.Bodies() {
+				var envelope struct {
+					Error struct {
+						Reason string `json:"reason"`
+					} `json:"error"`
+				}
+				if err := json.Unmarshal(body, &envelope); err != nil {
+					t.Fatalf("%s/%s: %v", scenario.Name, route.Files[i], err)
+				}
+
+				if reason := envelope.Error.Reason; reason != "" {
+					checked++
+
+					if !tags[reason] {
+						t.Errorf("%s/%s: the reason %q is not a tag of the contract copy", scenario.Name, route.Files[i], reason)
+					}
+				}
+			}
+		}
+	}
+
+	if checked == 0 {
+		t.Error("no fixed file holds an error reason")
+	}
+}
+
 // The log states that the tests of the tools take from the fixed files.
 var logStates = []string{"available", "noMatch", "notReady runInProgress", "unavailable taskNotRun"}
 
@@ -409,7 +506,7 @@ var realNames = []string{"nip.io", "127.0.0.1", "test-go-app", "krci-ci", `"krci
 func TestNoFixedFileHoldsARealNameOrAddress(t *testing.T) {
 	t.Parallel()
 
-	for _, scenario := range fixedFiles(t).Scenarios() {
+	for _, scenario := range fixedScenarios(t) {
 		for _, route := range scenario.Routes {
 			// A map of JSON values always marshals.
 			body, _ := json.Marshal(route.Body)

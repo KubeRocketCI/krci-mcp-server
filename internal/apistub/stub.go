@@ -17,10 +17,15 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+
+	"github.com/KubeRocketCI/krci-mcp-server/internal/krciapi"
 )
 
 const (
 	routesFile = "routes.json"
+
+	configFile = "config.json"
+	configPath = "/rest/v1/config"
 
 	// scenarioPath + name selects a scenario with POST.
 	scenarioPath = "/stub/scenario/"
@@ -111,6 +116,8 @@ type Unmatched struct {
 // Stub is an http.Handler that serves one scenario at a time.
 type Stub struct {
 	scenarios map[string]Scenario
+	config    *Route
+	configKey string
 
 	mu        sync.Mutex
 	selected  string
@@ -129,6 +136,12 @@ func New(fsys fs.FS) (*Stub, error) {
 
 	for _, entry := range entries {
 		if !entry.IsDir() {
+			if entry.Name() == configFile {
+				if err := stub.loadConfig(fsys); err != nil {
+					return nil, err
+				}
+			}
+
 			continue
 		}
 
@@ -141,6 +154,41 @@ func New(fsys fs.FS) (*Stub, error) {
 	}
 
 	return stub, nil
+}
+
+func (s *Stub) loadConfig(fsys fs.FS) error {
+	raw, err := fs.ReadFile(fsys, configFile)
+	if err != nil {
+		return err
+	}
+
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil || fields == nil {
+		return fmt.Errorf("%s is not a JSON object", configFile)
+	}
+
+	// A string always marshals.
+	fields["contractVersion"], _ = json.Marshal(krciapi.ContractVersion())
+
+	// A map of JSON values always marshals.
+	body, _ := json.Marshal(fields)
+
+	key, err := requestKey(http.MethodGet, configPath, "")
+	if err != nil {
+		return err
+	}
+
+	s.configKey = key
+	s.config = &Route{
+		Method:  http.MethodGet,
+		Path:    configPath,
+		Queries: []string{""},
+		Status:  http.StatusOK,
+		Files:   []string{configFile},
+		bodies:  [][]byte{body},
+	}
+
+	return nil
 }
 
 func load(fsys fs.FS, name string) (Scenario, error) {
@@ -231,6 +279,14 @@ func requestKey(method, requestPath, rawQuery string) (string, error) {
 	return key, nil
 }
 
+func (s *Stub) Config() (Route, bool) {
+	if s.config == nil {
+		return Route{}, false
+	}
+
+	return *s.config, true
+}
+
 func (s *Stub) Scenarios() []Scenario {
 	scenarios := make([]Scenario, 0, len(s.scenarios))
 	for _, name := range slices.Sorted(maps.Keys(s.scenarios)) {
@@ -305,6 +361,10 @@ func (s *Stub) answer(req *http.Request) (status int, body []byte, err error) {
 	defer s.mu.Unlock()
 
 	if s.selected == "" {
+		if body, ok := s.configAnswer(key); ok {
+			return http.StatusOK, body, nil
+		}
+
 		s.unmatched = append(s.unmatched, Unmatched{Request: key})
 
 		return 0, nil, fmt.Errorf("the stub has no fixed file for the request %s: no scenario is selected", key)
@@ -314,6 +374,10 @@ func (s *Stub) answer(req *http.Request) (status int, body []byte, err error) {
 
 	index, ok := scenario.byRequest[key]
 	if !ok {
+		if body, ok := s.configAnswer(key); ok {
+			return http.StatusOK, body, nil
+		}
+
 		return 0, nil, s.noFile(key, "")
 	}
 
@@ -330,6 +394,14 @@ func (s *Stub) answer(req *http.Request) (status int, body []byte, err error) {
 	s.served[index]++
 
 	return route.Status, route.bodies[next], nil
+}
+
+func (s *Stub) configAnswer(key string) ([]byte, bool) {
+	if s.config == nil || key != s.configKey {
+		return nil, false
+	}
+
+	return s.config.bodies[0], true
 }
 
 // The caller holds mu. detail goes to the record only: the error reaches the model.

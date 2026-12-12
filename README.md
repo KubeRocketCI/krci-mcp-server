@@ -161,8 +161,10 @@ volumes:
 
 - Success: one text block, the API response as compact JSON.
 - API error: `isError`, the API error object unchanged.
-- Error of the server: `isError`, `reason` and `message`, no error code: `token_unavailable`, `api_unreachable`, `api_timeout`, `api_response_invalid`.
-- One request for each tool call. Time limit: 45 seconds. No retry.
+- Error of the server: `isError`, `reason` and `message`, no error code: `token_unavailable`, `api_unreachable`, `api_timeout`, `api_response_invalid`, `api_version_mismatch`.
+- One tool request for each tool call; the contract version read can precede it. Time limit: 45 seconds, for the read and the tool request together. No retry.
+- Contract version read: `contractVersion` of `GET /rest/v1/config`, before a tool request when no match is kept. A match is kept 5 minutes; a mismatch or a failed read is not kept. Calls that start together with no kept match each send a read: N such calls send N reads.
+- Contract version of the server: `info.version` of `internal/krciapi/openapi/spec.json`. A KubeRocketCI API of another major version, with no `contractVersion`, or with a `contractVersion` that is not major.minor.patch gives the tool call `api_version_mismatch` and no tool request. The message names the version of the server, the version of the API when it is major.minor.patch, and the action: update the KubeRocketCI Portal (older or no version), update the MCP server (newer version), or bring the two to one major version (a version that is not major.minor.patch). A failed read gives its error: the API error object, or an error of the server.
 
 ## Development
 

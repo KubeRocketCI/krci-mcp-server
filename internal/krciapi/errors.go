@@ -15,6 +15,7 @@ const (
 	reasonAPIUnreachable     = "api_unreachable"
 	reasonAPITimeout         = "api_timeout"
 	reasonAPIResponseInvalid = "api_response_invalid"
+	reasonAPIVersionMismatch = "api_version_mismatch"
 )
 
 // Object is compact JSON: the error object of the API, unchanged, or an error of the server
@@ -62,6 +63,44 @@ func apiTimeout(limit time.Duration) *Error {
 		"The KubeRocketCI API gave no answer in %g seconds.",
 		limit.Seconds(),
 	))
+}
+
+// value is the JSON value of contractVersion; empty when the field is absent.
+// The message holds the version of the API only when it is major.minor.patch.
+func contractMismatch(address string, value json.RawMessage) *Error {
+	var parsed any
+	_ = json.Unmarshal(value, &parsed)
+
+	portal, isText := parsed.(string)
+
+	major, ok := majorVersion(portal)
+	if ok && major == contractMajor {
+		return nil
+	}
+
+	need := fmt.Sprintf("This MCP server uses contract version %s and needs a KubeRocketCI API of contract version %d.",
+		contractVersion, contractMajor)
+
+	var message string
+
+	switch {
+	case parsed == nil || (isText && portal == ""):
+		message = fmt.Sprintf("The KubeRocketCI API at %s gives no contract version. %s Update the KubeRocketCI Portal.",
+			address, need)
+	case !ok:
+		message = fmt.Sprintf("The KubeRocketCI API at %s gives a contract version that is not in the form "+
+			"major.minor.patch. %s Update the KubeRocketCI Portal or the MCP server to one major contract version.",
+			address, need)
+	case major < contractMajor:
+		message = fmt.Sprintf("The KubeRocketCI API at %s serves contract version %s. %s "+
+			"Update the KubeRocketCI Portal, or use a release of the MCP server for contract version %d.",
+			address, portal, need, major)
+	default:
+		message = fmt.Sprintf("The KubeRocketCI API at %s serves contract version %s. %s Update the MCP server.",
+			address, portal, need)
+	}
+
+	return ownError(reasonAPIVersionMismatch, message)
 }
 
 func apiResponseInvalid(address string, status int) *Error {

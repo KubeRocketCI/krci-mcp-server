@@ -22,6 +22,8 @@ import (
 
 const tokenValue = "api-client-test-token-7d2e4b"
 
+const configPath = "/rest/v1/config"
+
 type recorder struct {
 	mu       sync.Mutex
 	requests []*http.Request
@@ -34,24 +36,68 @@ func (r *recorder) record(req *http.Request) {
 	r.requests = append(r.requests, req)
 }
 
-func (r *recorder) all() []*http.Request {
+func (r *recorder) every() []*http.Request {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
 	return append([]*http.Request(nil), r.requests...)
 }
 
-func newAPI(t *testing.T, respond http.HandlerFunc) (*httptest.Server, *recorder) {
+func (r *recorder) all() []*http.Request {
+	var requests []*http.Request
+
+	for _, req := range r.every() {
+		if !isConfigRead(req) {
+			requests = append(requests, req)
+		}
+	}
+
+	return requests
+}
+
+func (r *recorder) configReads() int {
+	return len(r.every()) - len(r.all())
+}
+
+func isConfigRead(req *http.Request) bool {
+	return req.Method == http.MethodGet && strings.HasSuffix(req.URL.Path, configPath)
+}
+
+func newPortal(t *testing.T, config, respond http.HandlerFunc) (*httptest.Server, *recorder) {
 	t.Helper()
 
 	rec := &recorder{}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		rec.record(req)
+
+		if isConfigRead(req) {
+			config(w, req)
+			return
+		}
+
 		respond(w, req)
 	}))
 	t.Cleanup(server.Close)
 
 	return server, rec
+}
+
+func newAPI(t *testing.T, respond http.HandlerFunc) (*httptest.Server, *recorder) {
+	t.Helper()
+
+	return newPortal(t, respondConfig(krciapi.ContractVersion()), respond)
+}
+
+func respondConfig(contractVersion string) http.HandlerFunc {
+	body, err := json.Marshal(map[string]string{
+		"clusterName": "main", "defaultNamespace": "team-a", "sonarWebUrl": "", "dependencyTrackWebUrl": "",
+		"contractVersion": contractVersion,
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	return respondJSON(http.StatusOK, string(body))
 }
 
 func respondJSON(status int, body string) http.HandlerFunc {
@@ -343,7 +389,7 @@ func TestATokenSourceThatTheCallerCancelsReturnsTheContextError(t *testing.T) {
 func TestA3xxResponseWithAnAPIErrorBodyGivesAPIResponseInvalid(t *testing.T) {
 	t.Parallel()
 
-	const envelope = `{"error":{"code":"codebase_not_found","message":"page-of-an-ingress"}}`
+	const envelope = `{"error":{"code":"NOT_FOUND","reason":"project_not_found","message":"page-of-an-ingress"}}`
 
 	tests := map[string]struct {
 		status   int
@@ -1055,13 +1101,15 @@ func TestNoTagOfTheServerIsATagOfTheContractCopy(t *testing.T) {
 	t.Parallel()
 
 	contract := reasonTags(t)
-	for _, known := range []string{"unauthenticated", "permission_denied", "build_in_progress", "codebase_not_found"} {
+	for _, known := range []string{"unauthenticated", "permission_denied", "build_in_progress", "project_not_found"} {
 		if !contract[known] {
 			t.Fatalf("the contract copy has no tag %q: the tag search is wrong", known)
 		}
 	}
 
-	for _, tag := range []string{"token_unavailable", "api_unreachable", "api_timeout", "api_response_invalid"} {
+	for _, tag := range []string{
+		"token_unavailable", "api_unreachable", "api_timeout", "api_response_invalid", "api_version_mismatch",
+	} {
 		if contract[tag] {
 			t.Errorf("the server tag %q is a tag of the contract copy", tag)
 		}

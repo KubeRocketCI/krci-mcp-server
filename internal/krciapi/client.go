@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"path"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/KubeRocketCI/krci-mcp-server/internal/krciapi/restapi"
@@ -19,9 +20,10 @@ import (
 )
 
 const (
-	timeout          = 45 * time.Second
-	maxResponseBytes = 8 << 20
-	maxRedirects     = 10
+	timeout               = 45 * time.Second
+	contractCheckInterval = 5 * time.Minute
+	maxResponseBytes      = 8 << 20
+	maxRedirects          = 10
 )
 
 type Request func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error)
@@ -33,6 +35,9 @@ type Client struct {
 	routes    string
 	tokens    token.Source
 	timeLimit time.Duration
+	now       func() time.Time
+
+	contractMatchUntil atomic.Pointer[time.Time]
 }
 
 // New takes the base address of the KubeRocketCI API with no /rest path.
@@ -50,6 +55,7 @@ func New(address string, tokens token.Source) (*Client, error) {
 		routes:    origin.Path + "/rest/v1/",
 		tokens:    tokens,
 		timeLimit: timeout,
+		now:       time.Now,
 	}, nil
 }
 
@@ -60,7 +66,7 @@ func New(address string, tokens token.Source) (*Client, error) {
 //
 // The sonar and sca routes send error bodies with no error envelope: api_response_invalid.
 func (c *Client) Call(ctx context.Context, request Request) (json.RawMessage, error) {
-	// The time limit includes the token read.
+	// The time limit includes the token read and the contract version read.
 	deadline := time.Now().Add(c.timeLimit)
 
 	callCtx, cancel := context.WithDeadline(ctx, deadline)
@@ -75,7 +81,50 @@ func (c *Client) Call(ctx context.Context, request Request) (json.RawMessage, er
 		return nil, tokenUnavailable(err)
 	}
 
-	resp, err := request(callCtx, c.api(callCtx, bearer))
+	api := c.api(callCtx, bearer)
+
+	if err := c.checkContract(ctx, callCtx, deadline, api); err != nil {
+		return nil, err
+	}
+
+	return c.send(ctx, callCtx, deadline, api, request)
+}
+
+func (c *Client) checkContract(ctx, callCtx context.Context, deadline time.Time, api *restapi.Client) error {
+	if until := c.contractMatchUntil.Load(); until != nil && c.now().Before(*until) {
+		return nil
+	}
+
+	config, err := c.send(ctx, callCtx, deadline, api, readConfig)
+	if err != nil {
+		return err
+	}
+
+	var fields struct {
+		ContractVersion json.RawMessage `json:"contractVersion"`
+	}
+
+	// config is a JSON object: send returns no other success.
+	_ = json.Unmarshal(config, &fields)
+
+	if mismatch := contractMismatch(c.address, fields.ContractVersion); mismatch != nil {
+		return mismatch
+	}
+
+	until := c.now().Add(contractCheckInterval)
+	c.contractMatchUntil.Store(&until)
+
+	return nil
+}
+
+func readConfig(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+	return api.ConfigGet(ctx)
+}
+
+func (c *Client) send(
+	ctx, callCtx context.Context, deadline time.Time, api *restapi.Client, request Request,
+) (json.RawMessage, error) {
+	resp, err := request(callCtx, api)
 	if err != nil {
 		if _, ok := errors.AsType[*url.Error](err); !ok {
 			return nil, fmt.Errorf("build the API request: %w", err)

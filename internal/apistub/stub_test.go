@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -12,6 +13,7 @@ import (
 	"testing/fstest"
 
 	"github.com/KubeRocketCI/krci-mcp-server/internal/apistub"
+	"github.com/KubeRocketCI/krci-mcp-server/internal/krciapi"
 )
 
 func files(entries map[string]string) fstest.MapFS {
@@ -359,6 +361,103 @@ func TestTheReadyCallGivesTheProcessOfTheStub(t *testing.T) {
 	}
 }
 
+func withConfig(entries map[string]string, config string) map[string]string {
+	all := map[string]string{"config.json": config}
+	maps.Copy(all, entries)
+
+	return all
+}
+
+func TestTheConfigAnswerHoldsTheContractVersionOfTheContractCopy(t *testing.T) {
+	t.Parallel()
+
+	want := `{"clusterName":"main","contractVersion":"` + krciapi.ContractVersion() + `"}`
+
+	for name, config := range map[string]string{
+		"no contract version":      `{"clusterName": "main"}`,
+		"another contract version": `{"clusterName": "main", "contractVersion": "1.0.0"}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			server := serve(t, withConfig(twoScenarios, config), "review")
+
+			if status, body := call(t, http.MethodGet, server.URL+"/rest/v1/config"); status != http.StatusOK || body != want {
+				t.Errorf("config = %d %s, want 200 %s", status, body, want)
+			}
+		})
+	}
+}
+
+func TestTheConfigFileAnswersTheConfigCallInEachScenarioAndWithNoSelection(t *testing.T) {
+	t.Parallel()
+
+	want := `{"clusterName":"main","contractVersion":"` + krciapi.ContractVersion() + `"}`
+
+	for _, scenario := range []string{"", "review", "build"} {
+		t.Run(scenario, func(t *testing.T) {
+			t.Parallel()
+
+			server := serve(t, withConfig(twoScenarios, `{"clusterName": "main"}`), scenario)
+
+			for range 2 {
+				if status, body := call(t, http.MethodGet, server.URL+"/rest/v1/config"); status != http.StatusOK || body != want {
+					t.Errorf("config = %d %s, want 200 %s", status, body, want)
+				}
+			}
+
+			if _, body := call(t, http.MethodPost, server.URL+"/stub/unmatched"); body != `[]` {
+				t.Errorf("unmatched = %s, want []", body)
+			}
+		})
+	}
+}
+
+func TestAScenarioRouteOfTheConfigCallComesBeforeTheConfigFile(t *testing.T) {
+	t.Parallel()
+
+	server := serve(t, withConfig(map[string]string{
+		"old-api/routes.json":   `[{"method": "GET", "path": "/rest/v1/config", "status": 200, "files": ["config-1.json"]}]`,
+		"old-api/config-1.json": `{"clusterName": "main"}`,
+	}, `{"clusterName": "main"}`), "old-api")
+
+	if status, body := call(t, http.MethodGet, server.URL+"/rest/v1/config"); status != http.StatusOK ||
+		body != `{"clusterName": "main"}` {
+		t.Errorf("config = %d %s, want 200 with the file of the scenario, unchanged", status, body)
+	}
+}
+
+func TestTheConfigRouteIsTheConfigAnswer(t *testing.T) {
+	t.Parallel()
+
+	stub, err := apistub.New(files(withConfig(twoScenarios, `{"clusterName": "main"}`)))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	route, ok := stub.Config()
+	if !ok {
+		t.Fatal("Config() = false, want the route of config.json")
+	}
+
+	want := `{"clusterName":"main","contractVersion":"` + krciapi.ContractVersion() + `"}`
+
+	bodies := route.Bodies()
+	if route.Method != http.MethodGet || route.Path != "/rest/v1/config" || route.Status != http.StatusOK ||
+		len(bodies) != 1 || string(bodies[0]) != want {
+		t.Errorf("route = %+v %q, want GET /rest/v1/config 200 %s", route, bodies, want)
+	}
+
+	stub, err = apistub.New(files(twoScenarios))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, ok := stub.Config(); ok {
+		t.Error("Config() with no config.json = true, want false")
+	}
+}
+
 func TestAScenarioThatCannotBeServedFailsTheLoad(t *testing.T) {
 	t.Parallel()
 
@@ -417,6 +516,12 @@ func TestAScenarioThatCannotBeServedFailsTheLoad(t *testing.T) {
 			"a/routes.json": `[{"method": "GET", "path": "x", "status": 200, "files": ["f.json"]}]`,
 			"a/f.json":      `{}`,
 		}, "path x"},
+		{"a config file that is not JSON", map[string]string{
+			"config.json": `{"clusterName": `,
+		}, "config.json"},
+		{"a config file that is not a JSON object", map[string]string{
+			"config.json": `["main"]`,
+		}, "config.json"},
 	}
 
 	for _, tt := range tests {
