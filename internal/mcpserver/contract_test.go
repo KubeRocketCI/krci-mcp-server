@@ -2,6 +2,8 @@ package mcpserver_test
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
 	"maps"
 	"net/http"
 	"os"
@@ -10,16 +12,26 @@ import (
 	"testing"
 )
 
-var operations = map[string]struct{ method, path string }{
-	"krci_list_pipeline_runs":    {"get", "/v1/pipelineruns"},
-	"krci_get_pipeline_run":      {"get", "/v1/pipelineruns/{name}"},
-	"krci_get_pipeline_run_logs": {"get", "/v1/pipelineruns/{name}/logs"},
-	"krci_start_build":           {"post", "/v1/pipelineruns/build"},
+// list: the request field that holds a list of objects; the tool input fields are the fields of one item.
+// Default: the tool input fields are the request fields.
+var operations = map[string]struct{ method, path, list string }{
+	"krci_list_pipeline_runs":    {method: "get", path: "/v1/pipelineruns"},
+	"krci_get_pipeline_run":      {method: "get", path: "/v1/pipelineruns/{name}"},
+	"krci_get_pipeline_run_logs": {method: "get", path: "/v1/pipelineruns/{name}/logs"},
+	"krci_start_build":           {method: "post", path: "/v1/pipelineruns/build"},
+	"krci_start_pipeline_run":    {method: "post", path: "/v1/pipelineruns/start"},
+	"krci_stop_pipeline_run":     {method: "post", path: "/v1/pipelineruns/stop", list: "runs"},
 }
 
 type fieldSchema struct {
-	Type string `json:"type"`
-	Enum []any  `json:"enum"`
+	Type  string        `json:"type"`
+	Enum  []any         `json:"enum"`
+	Items *objectSchema `json:"items"`
+}
+
+type objectSchema struct {
+	Properties map[string]fieldSchema `json:"properties"`
+	Required   []string               `json:"required"`
 }
 
 type contractOperation struct {
@@ -31,15 +43,25 @@ type contractOperation struct {
 	} `json:"parameters"`
 	RequestBody *struct {
 		Content map[string]struct {
-			Schema struct {
-				Properties map[string]fieldSchema `json:"properties"`
-				Required   []string               `json:"required"`
-			} `json:"schema"`
+			Schema objectSchema `json:"schema"`
 		} `json:"content"`
 	} `json:"requestBody"`
 }
 
-func (o contractOperation) requestFields() (fields map[string]fieldSchema, required []string) {
+func (o contractOperation) requestFields(list string) (fields map[string]fieldSchema, required []string, err error) {
+	if list != "" {
+		if o.RequestBody == nil {
+			return nil, nil, errors.New("no request body")
+		}
+
+		items := o.RequestBody.Content["application/json"].Schema.Properties[list].Items
+		if items == nil {
+			return nil, nil, fmt.Errorf("the request field %s is no list of objects", list)
+		}
+
+		return items.Properties, items.Required, nil
+	}
+
 	fields = map[string]fieldSchema{}
 
 	for _, parameter := range o.Parameters {
@@ -56,7 +78,7 @@ func (o contractOperation) requestFields() (fields map[string]fieldSchema, requi
 		required = append(required, body.Required...)
 	}
 
-	return fields, required
+	return fields, required, nil
 }
 
 func contractOperations(t *testing.T) map[string]map[string]contractOperation {
@@ -97,7 +119,11 @@ func TestEachToolInputFieldIsARequestFieldOfItsCallInTheContractCopy(t *testing.
 			continue
 		}
 
-		fields, contractRequired := operation.requestFields()
+		fields, contractRequired, err := operation.requestFields(call.list)
+		if err != nil {
+			t.Errorf("tool %s: %s %s: %v", name, call.method, call.path, err)
+			continue
+		}
 
 		raw, err := json.Marshal(tool.InputSchema)
 		if err != nil {

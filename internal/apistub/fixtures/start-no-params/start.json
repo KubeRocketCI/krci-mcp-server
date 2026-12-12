@@ -1,0 +1,34 @@
+{
+  "kind": "created",
+  "row": {
+    "name": "gitlab-run-autotests-run-cgbhq",
+    "status": "Pending",
+    "project": "",
+    "pr": "",
+    "author": "",
+    "type": "tests",
+    "started": "2026-12-12T13:10:23Z",
+    "duration": ""
+  },
+  "pipelineRun": {
+    "name": "gitlab-run-autotests-run-cgbhq",
+    "namespace": "team-a",
+    "project": null,
+    "branch": null,
+    "sourceBranch": null,
+    "changeNumber": null,
+    "changeUrl": null,
+    "author": null,
+    "type": "tests",
+    "pipeline": "gitlab-run-autotests",
+    "deployment": null,
+    "environment": null,
+    "status": "Pending",
+    "message": null,
+    "startTime": null,
+    "completionTime": null,
+    "commitSha": null,
+    "origin": "live",
+    "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/gitlab-run-autotests-run-cgbhq"
+  }
+}

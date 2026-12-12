@@ -530,6 +530,60 @@ func (e PipelineRunStart200JSONResponseBody0Kind) Valid() bool {
 	}
 }
 
+// Defines values for PipelineRunStart200JSONResponseBody0PipelineRunOrigin.
+const (
+	PipelineRunStart200JSONResponseBody0PipelineRunOriginArchived PipelineRunStart200JSONResponseBody0PipelineRunOrigin = "archived"
+	PipelineRunStart200JSONResponseBody0PipelineRunOriginLive     PipelineRunStart200JSONResponseBody0PipelineRunOrigin = "live"
+)
+
+// Valid indicates whether the value is a known member of the PipelineRunStart200JSONResponseBody0PipelineRunOrigin enum.
+func (e PipelineRunStart200JSONResponseBody0PipelineRunOrigin) Valid() bool {
+	switch e {
+	case PipelineRunStart200JSONResponseBody0PipelineRunOriginArchived:
+		return true
+	case PipelineRunStart200JSONResponseBody0PipelineRunOriginLive:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PipelineRunStart200JSONResponseBody0PipelineRunStatus.
+const (
+	PipelineRunStart200JSONResponseBody0PipelineRunStatusCancelled  PipelineRunStart200JSONResponseBody0PipelineRunStatus = "Cancelled"
+	PipelineRunStart200JSONResponseBody0PipelineRunStatusCancelling PipelineRunStart200JSONResponseBody0PipelineRunStatus = "Cancelling"
+	PipelineRunStart200JSONResponseBody0PipelineRunStatusFailed     PipelineRunStart200JSONResponseBody0PipelineRunStatus = "Failed"
+	PipelineRunStart200JSONResponseBody0PipelineRunStatusPending    PipelineRunStart200JSONResponseBody0PipelineRunStatus = "Pending"
+	PipelineRunStart200JSONResponseBody0PipelineRunStatusRunning    PipelineRunStart200JSONResponseBody0PipelineRunStatus = "Running"
+	PipelineRunStart200JSONResponseBody0PipelineRunStatusSucceeded  PipelineRunStart200JSONResponseBody0PipelineRunStatus = "Succeeded"
+	PipelineRunStart200JSONResponseBody0PipelineRunStatusTimeout    PipelineRunStart200JSONResponseBody0PipelineRunStatus = "Timeout"
+	PipelineRunStart200JSONResponseBody0PipelineRunStatusUnknown    PipelineRunStart200JSONResponseBody0PipelineRunStatus = "Unknown"
+)
+
+// Valid indicates whether the value is a known member of the PipelineRunStart200JSONResponseBody0PipelineRunStatus enum.
+func (e PipelineRunStart200JSONResponseBody0PipelineRunStatus) Valid() bool {
+	switch e {
+	case PipelineRunStart200JSONResponseBody0PipelineRunStatusCancelled:
+		return true
+	case PipelineRunStart200JSONResponseBody0PipelineRunStatusCancelling:
+		return true
+	case PipelineRunStart200JSONResponseBody0PipelineRunStatusFailed:
+		return true
+	case PipelineRunStart200JSONResponseBody0PipelineRunStatusPending:
+		return true
+	case PipelineRunStart200JSONResponseBody0PipelineRunStatusRunning:
+		return true
+	case PipelineRunStart200JSONResponseBody0PipelineRunStatusSucceeded:
+		return true
+	case PipelineRunStart200JSONResponseBody0PipelineRunStatusTimeout:
+		return true
+	case PipelineRunStart200JSONResponseBody0PipelineRunStatusUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PipelineRunStart200JSONResponseBody1Kind.
 const (
 	PipelineRunStart200JSONResponseBody1KindDryRun PipelineRunStart200JSONResponseBody1Kind = "dryRun"
@@ -1733,17 +1787,57 @@ type PipelineRunBuild200JSONResponseBody struct {
 
 // PipelineRunStartJSONBody defines body for PipelineRunStart for application/json ContentType.
 type PipelineRunStartJSONBody struct {
-	DryRun    *bool              `json:"dryRun,omitempty"`
-	Labels    *map[string]string `json:"labels,omitempty"`
-	Namespace string             `json:"namespace"`
+	DryRun *bool              `json:"dryRun,omitempty"`
+	Labels *map[string]string `json:"labels,omitempty"`
+
+	// Namespace Default: the default namespace of the Portal.
+	Namespace *string            `json:"namespace,omitempty"`
 	Params    *map[string]string `json:"params,omitempty"`
 	Pipeline  string             `json:"pipeline"`
 }
 
 // PipelineRunStart200JSONResponseBody0 defines model for PipelineRunStart200JSONResponseBody.0.
 type PipelineRunStart200JSONResponseBody0 struct {
-	Kind PipelineRunStart200JSONResponseBody0Kind `json:"kind"`
-	Row  struct {
+	Kind        PipelineRunStart200JSONResponseBody0Kind `json:"kind"`
+	PipelineRun struct {
+		Author *string `json:"author"`
+
+		// Branch Git branch name. For a Review run, the target Branch of the change.
+		Branch       *string `json:"branch"`
+		ChangeNumber *string `json:"changeNumber"`
+		ChangeUrl    *string `json:"changeUrl"`
+
+		// CommitSha A full commit SHA of 40 hexadecimal characters, or null.
+		CommitSha      *string `json:"commitSha"`
+		CompletionTime *string `json:"completionTime"`
+
+		// Deployment The Deployment of a deploy or clean run.
+		Deployment *string `json:"deployment"`
+
+		// Environment The Environment name in the Deployment: the value that the list filter `environment` takes.
+		Environment *string `json:"environment"`
+		Message     *string `json:"message"`
+		Name        string  `json:"name"`
+		Namespace   string  `json:"namespace"`
+
+		// Origin `live`: the cluster copy of the run. `archived`: the run history copy. An ended run that both stores hold is `live` in a list and `archived` in a read.
+		Origin    PipelineRunStart200JSONResponseBody0PipelineRunOrigin `json:"origin"`
+		Pipeline  *string                                               `json:"pipeline"`
+		PortalUrl *string                                               `json:"portalUrl"`
+		Project   *string                                               `json:"project"`
+
+		// SourceBranch The Git branch that the change comes from, for a run with a change number: a Review run, and a Build run that Git starts after the merge. Null for a run with no change number, and for a Gerrit change.
+		SourceBranch *string `json:"sourceBranch"`
+		StartTime    *string `json:"startTime"`
+
+		// Status `Pending`, `Running` and `Cancelling` mean in progress; the other values are end statuses.
+		Status PipelineRunStart200JSONResponseBody0PipelineRunStatus `json:"status"`
+		Type   *string                                               `json:"type"`
+	} `json:"pipelineRun"`
+
+	// Row Deprecated: `pipelineRun` holds the new run.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	Row struct {
 		Author   string `json:"author"`
 		Duration string `json:"duration"`
 		Name     string `json:"name"`
@@ -1757,6 +1851,12 @@ type PipelineRunStart200JSONResponseBody0 struct {
 
 // PipelineRunStart200JSONResponseBody0Kind defines model for PipelineRunStart200JSONResponseBody.0.Kind.
 type PipelineRunStart200JSONResponseBody0Kind string
+
+// PipelineRunStart200JSONResponseBody0PipelineRunOrigin defines model for PipelineRunStart200JSONResponseBody.0.PipelineRun.Origin.
+type PipelineRunStart200JSONResponseBody0PipelineRunOrigin string
+
+// PipelineRunStart200JSONResponseBody0PipelineRunStatus defines model for PipelineRunStart200JSONResponseBody.0.PipelineRun.Status.
+type PipelineRunStart200JSONResponseBody0PipelineRunStatus string
 
 // PipelineRunStart200JSONResponseBody1 defines model for PipelineRunStart200JSONResponseBody.1.
 type PipelineRunStart200JSONResponseBody1 struct {
@@ -1775,8 +1875,10 @@ type PipelineRunStart200JSONResponseBody struct {
 // PipelineRunStopJSONBody defines body for PipelineRunStop for application/json ContentType.
 type PipelineRunStopJSONBody struct {
 	Runs []struct {
-		Name      string `json:"name"`
-		Namespace string `json:"namespace"`
+		Name string `json:"name"`
+
+		// Namespace Default: the default namespace of the Portal.
+		Namespace *string `json:"namespace,omitempty"`
 	} `json:"runs"`
 }
 
@@ -3760,20 +3862,32 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/pipelineruns/build (the `PipelineRunBuild` operationId).
 	PipelineRunBuild(ctx context.Context, body PipelineRunBuildJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PipelineRunStartWithBody performs a POST /v1/pipelineruns/start (the `PipelineRunStart` operationId) request,
-	// with any type of body and a specified content type.
+	// PipelineRunStartWithBody Start a PipelineRun of a Pipeline
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/pipelineruns/start (the `PipelineRunStart` operationId).
 	PipelineRunStartWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PipelineRunStart performs a POST /v1/pipelineruns/start (the `PipelineRunStart` operationId) request.
+	// PipelineRunStart Start a PipelineRun of a Pipeline
+	//
 	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/pipelineruns/start (the `PipelineRunStart` operationId).
 	PipelineRunStart(ctx context.Context, body PipelineRunStartJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PipelineRunStopWithBody performs a POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId) request,
-	// with any type of body and a specified content type.
+	// PipelineRunStopWithBody Stop PipelineRuns that are in progress
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId).
 	PipelineRunStopWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PipelineRunStop performs a POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId) request.
+	// PipelineRunStop Stop PipelineRuns that are in progress
+	//
 	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId).
 	PipelineRunStop(ctx context.Context, body PipelineRunStopJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PipelineRunGet Read one PipelineRun with its Tasks, Steps, results and failure cause
@@ -3986,8 +4100,11 @@ func (c *Client) PipelineRunBuild(ctx context.Context, body PipelineRunBuildJSON
 	return c.Client.Do(req)
 }
 
-// PipelineRunStartWithBody performs a POST /v1/pipelineruns/start (the `PipelineRunStart` operationId) request,
-// with any type of body and a specified content type.
+// PipelineRunStartWithBody Start a PipelineRun of a Pipeline
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/pipelineruns/start (the `PipelineRunStart` operationId).
 func (c *Client) PipelineRunStartWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPipelineRunStartRequestWithBody(c.Server, contentType, body)
 	if err != nil {
@@ -4000,8 +4117,11 @@ func (c *Client) PipelineRunStartWithBody(ctx context.Context, contentType strin
 	return c.Client.Do(req)
 }
 
-// PipelineRunStart performs a POST /v1/pipelineruns/start (the `PipelineRunStart` operationId) request.
+// PipelineRunStart Start a PipelineRun of a Pipeline
+//
 // Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/pipelineruns/start (the `PipelineRunStart` operationId).
 func (c *Client) PipelineRunStart(ctx context.Context, body PipelineRunStartJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPipelineRunStartRequest(c.Server, body)
 	if err != nil {
@@ -4014,8 +4134,11 @@ func (c *Client) PipelineRunStart(ctx context.Context, body PipelineRunStartJSON
 	return c.Client.Do(req)
 }
 
-// PipelineRunStopWithBody performs a POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId) request,
-// with any type of body and a specified content type.
+// PipelineRunStopWithBody Stop PipelineRuns that are in progress
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId).
 func (c *Client) PipelineRunStopWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPipelineRunStopRequestWithBody(c.Server, contentType, body)
 	if err != nil {
@@ -4028,8 +4151,11 @@ func (c *Client) PipelineRunStopWithBody(ctx context.Context, contentType string
 	return c.Client.Do(req)
 }
 
-// PipelineRunStop performs a POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId) request.
+// PipelineRunStop Stop PipelineRuns that are in progress
+//
 // Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId).
 func (c *Client) PipelineRunStop(ctx context.Context, body PipelineRunStopJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPipelineRunStopRequest(c.Server, body)
 	if err != nil {
@@ -6099,24 +6225,32 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/pipelineruns/build (the `PipelineRunBuild` operationId).
 	PipelineRunBuildWithResponse(ctx context.Context, body PipelineRunBuildJSONRequestBody, reqEditors ...RequestEditorFn) (*PipelineRunBuildResponse, error)
 
-	// PipelineRunStartWithBodyWithResponse performs a POST /v1/pipelineruns/start (the `PipelineRunStart` operationId) request,
-	// with any type of body and a specified content type.
+	// PipelineRunStartWithBodyWithResponse Start a PipelineRun of a Pipeline
 	//
-	// Returns a wrapper object for the known response body format(s).
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/pipelineruns/start (the `PipelineRunStart` operationId).
 	PipelineRunStartWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PipelineRunStartResponse, error)
 
-	// PipelineRunStartWithResponse performs a POST /v1/pipelineruns/start (the `PipelineRunStart` operationId) request.
+	// PipelineRunStartWithResponse Start a PipelineRun of a Pipeline
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/pipelineruns/start (the `PipelineRunStart` operationId).
 	PipelineRunStartWithResponse(ctx context.Context, body PipelineRunStartJSONRequestBody, reqEditors ...RequestEditorFn) (*PipelineRunStartResponse, error)
 
-	// PipelineRunStopWithBodyWithResponse performs a POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId) request,
-	// with any type of body and a specified content type.
+	// PipelineRunStopWithBodyWithResponse Stop PipelineRuns that are in progress
 	//
-	// Returns a wrapper object for the known response body format(s).
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId).
 	PipelineRunStopWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PipelineRunStopResponse, error)
 
-	// PipelineRunStopWithResponse performs a POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId) request.
+	// PipelineRunStopWithResponse Stop PipelineRuns that are in progress
+	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId).
 	PipelineRunStopWithResponse(ctx context.Context, body PipelineRunStopJSONRequestBody, reqEditors ...RequestEditorFn) (*PipelineRunStopResponse, error)
 
 	// PipelineRunGetWithResponse Read one PipelineRun with its Tasks, Steps, results and failure cause
@@ -8526,10 +8660,11 @@ func (c *ClientWithResponses) PipelineRunBuildWithResponse(ctx context.Context, 
 	return ParsePipelineRunBuildResponse(rsp)
 }
 
-// PipelineRunStartWithBodyWithResponse performs a POST /v1/pipelineruns/start (the `PipelineRunStart` operationId) request,
-// with any type of body and a specified content type.
+// PipelineRunStartWithBodyWithResponse Start a PipelineRun of a Pipeline
 //
-// Returns a wrapper object for the known response body format(s).
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/pipelineruns/start (the `PipelineRunStart` operationId).
 func (c *ClientWithResponses) PipelineRunStartWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PipelineRunStartResponse, error) {
 	rsp, err := c.PipelineRunStartWithBody(ctx, contentType, body, reqEditors...)
 	if err != nil {
@@ -8538,8 +8673,11 @@ func (c *ClientWithResponses) PipelineRunStartWithBodyWithResponse(ctx context.C
 	return ParsePipelineRunStartResponse(rsp)
 }
 
-// PipelineRunStartWithResponse performs a POST /v1/pipelineruns/start (the `PipelineRunStart` operationId) request.
+// PipelineRunStartWithResponse Start a PipelineRun of a Pipeline
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/pipelineruns/start (the `PipelineRunStart` operationId).
 func (c *ClientWithResponses) PipelineRunStartWithResponse(ctx context.Context, body PipelineRunStartJSONRequestBody, reqEditors ...RequestEditorFn) (*PipelineRunStartResponse, error) {
 	rsp, err := c.PipelineRunStart(ctx, body, reqEditors...)
 	if err != nil {
@@ -8548,10 +8686,11 @@ func (c *ClientWithResponses) PipelineRunStartWithResponse(ctx context.Context, 
 	return ParsePipelineRunStartResponse(rsp)
 }
 
-// PipelineRunStopWithBodyWithResponse performs a POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId) request,
-// with any type of body and a specified content type.
+// PipelineRunStopWithBodyWithResponse Stop PipelineRuns that are in progress
 //
-// Returns a wrapper object for the known response body format(s).
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId).
 func (c *ClientWithResponses) PipelineRunStopWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PipelineRunStopResponse, error) {
 	rsp, err := c.PipelineRunStopWithBody(ctx, contentType, body, reqEditors...)
 	if err != nil {
@@ -8560,8 +8699,11 @@ func (c *ClientWithResponses) PipelineRunStopWithBodyWithResponse(ctx context.Co
 	return ParsePipelineRunStopResponse(rsp)
 }
 
-// PipelineRunStopWithResponse performs a POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId) request.
+// PipelineRunStopWithResponse Stop PipelineRuns that are in progress
+//
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/pipelineruns/stop (the `PipelineRunStop` operationId).
 func (c *ClientWithResponses) PipelineRunStopWithResponse(ctx context.Context, body PipelineRunStopJSONRequestBody, reqEditors ...RequestEditorFn) (*PipelineRunStopResponse, error) {
 	rsp, err := c.PipelineRunStop(ctx, body, reqEditors...)
 	if err != nil {

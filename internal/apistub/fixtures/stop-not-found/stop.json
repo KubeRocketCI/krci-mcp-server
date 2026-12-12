@@ -1,0 +1,15 @@
+{
+  "results": [
+    {
+      "namespace": "team-a",
+      "name": "gitlab-run-autotests-run-zzzzz",
+      "result": "skipped",
+      "reason": "not_found"
+    }
+  ],
+  "summary": {
+    "stopping": 0,
+    "skipped": 1,
+    "failed": 0
+  }
+}

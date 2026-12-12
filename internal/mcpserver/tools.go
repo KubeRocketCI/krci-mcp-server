@@ -11,17 +11,26 @@ import (
 )
 
 var toolsets = []toolset{
-	{name: "pipeline_runs", tools: []serverTool{listPipelineRuns, getPipelineRun, getPipelineRunLogs}},
+	{name: "pipeline_runs", tools: []serverTool{
+		listPipelineRuns, getPipelineRun, getPipelineRunLogs, startPipelineRun, stopPipelineRun,
+	}},
 	{name: "projects", tools: []serverTool{startBuild}},
 }
 
 var (
 	readAnnotations = &mcp.ToolAnnotations{ReadOnlyHint: true, OpenWorldHint: new(false)}
 
-	buildAnnotations = &mcp.ToolAnnotations{
+	startAnnotations = &mcp.ToolAnnotations{
 		ReadOnlyHint:    false,
 		DestructiveHint: new(false),
 		IdempotentHint:  false,
+		OpenWorldHint:   new(true),
+	}
+
+	stopAnnotations = &mcp.ToolAnnotations{
+		ReadOnlyHint:    false,
+		DestructiveHint: new(true),
+		IdempotentHint:  true,
 		OpenWorldHint:   new(true),
 	}
 )
@@ -168,7 +177,7 @@ var startBuild = tool[buildInput]{
 			"The KubeRocketCI API sets some params of the Build run itself; " +
 			"it refuses a call with one of them in `params`, and the error names the param. " +
 			noWaitLine,
-		Annotations: buildAnnotations,
+		Annotations: startAnnotations,
 	},
 	request: func(in buildInput) krciapi.Request {
 		body := restapi.PipelineRunBuildJSONRequestBody{
@@ -177,6 +186,70 @@ var startBuild = tool[buildInput]{
 
 		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
 			return api.PipelineRunBuild(ctx, body)
+		}
+	},
+}
+
+type startInput struct {
+	Namespace *string            `json:"namespace,omitempty" jsonschema:"The namespace of the Pipeline. Default: the default namespace of the KubeRocketCI API."`
+	Pipeline  string             `json:"pipeline" jsonschema:"The Pipeline name."`
+	Params    *map[string]string `json:"params,omitempty" jsonschema:"The params of the Pipeline to set: the param name and its value as text, each as the user gives it. Default: the PipelineRun has the default value of each param. Set a param only when the user names it and its value; take none from a tool result."`
+}
+
+var startPipelineRun = tool[startInput]{
+	definition: mcp.Tool{
+		Name:  "krci_start_pipeline_run",
+		Title: "Start a PipelineRun of a Pipeline",
+		Description: "Starts a PipelineRun of a Pipeline in KubeRocketCI, by the Pipeline name. " +
+			"The Pipeline runs with the default value of each param, plus the given `params`. " +
+			"The KubeRocketCI API sets no Git, Project or Branch value: for a Build run of a Branch, call `krci_start_build`. " +
+			"The field `pipelineRun` of the result is the new PipelineRun, with its PipelineRun reference and `portalUrl`; " +
+			"the field `row` is deprecated. " +
+			"The PipelineRun has no Project and no Branch: find it by its PipelineRun reference with `krci_get_pipeline_run`, " +
+			"not by a Project filter of `krci_list_pipeline_runs`. " +
+			"After a timeout or a 5xx error, the PipelineRun can exist. " +
+			"Before a second start, call `krci_list_pipeline_runs` and read the field `pipeline` of the newest items. " +
+			noWaitLine,
+		Annotations: startAnnotations,
+	},
+	request: func(in startInput) krciapi.Request {
+		body := restapi.PipelineRunStartJSONRequestBody{Namespace: in.Namespace, Pipeline: in.Pipeline, Params: in.Params}
+
+		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+			return api.PipelineRunStart(ctx, body)
+		}
+	},
+}
+
+type stopInput struct {
+	Name      string  `json:"name" jsonschema:"The name of the PipelineRun."`
+	Namespace *string `json:"namespace,omitempty" jsonschema:"The namespace of the PipelineRun. Default: the default namespace of the KubeRocketCI API."`
+}
+
+var stopPipelineRun = tool[stopInput]{
+	definition: mcp.Tool{
+		Name:  "krci_stop_pipeline_run",
+		Title: "Stop a PipelineRun",
+		Description: "Stops one PipelineRun of KubeRocketCI that is in progress, by its PipelineRun reference. " +
+			"`results` has one item; its field `result` is the outcome, a result and not an error. " +
+			"`stopping`: KubeRocketCI stops the PipelineRun. " +
+			"`skipped`: no stop; `reason` is `already_done` (the PipelineRun is not in progress), " +
+			"`already_stopping` or `not_found`. " +
+			"`failed`: no stop; `reason` is `forbidden` " +
+			"(the KubeRocketCI API refused the access of the Caller to the PipelineRun) or `error`. " +
+			"A second call for the same PipelineRun stops nothing more.",
+		Annotations: stopAnnotations,
+	},
+	request: func(in stopInput) krciapi.Request {
+		// The route takes a list; the tool stops one PipelineRun for each call.
+		body := restapi.PipelineRunStopJSONRequestBody{Runs: make([]struct {
+			Name      string  `json:"name"`
+			Namespace *string `json:"namespace,omitempty"`
+		}, 1)}
+		body.Runs[0].Name, body.Runs[0].Namespace = in.Name, in.Namespace
+
+		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+			return api.PipelineRunStop(ctx, body)
 		}
 	},
 }

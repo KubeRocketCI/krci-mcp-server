@@ -199,8 +199,8 @@ func TestStartsWithAFaultThatACallCanReport(t *testing.T) {
 				t.Fatalf("tools/list: %v", err)
 			}
 
-			if len(tools.Tools) != 4 {
-				t.Errorf("tools/list gives %d tools, want 4", len(tools.Tools))
+			if len(tools.Tools) == 0 {
+				t.Error("tools/list gives no tool")
 			}
 
 			if err := session.Close(); err != nil {

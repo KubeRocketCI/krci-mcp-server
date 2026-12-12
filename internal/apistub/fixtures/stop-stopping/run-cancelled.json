@@ -1,0 +1,42 @@
+{
+  "name": "gitlab-run-autotests-run-tscs8",
+  "namespace": "team-a",
+  "project": null,
+  "branch": null,
+  "sourceBranch": null,
+  "changeNumber": null,
+  "changeUrl": null,
+  "author": null,
+  "type": "tests",
+  "pipeline": "gitlab-run-autotests",
+  "deployment": null,
+  "environment": null,
+  "status": "Cancelled",
+  "message": "PipelineRun \"gitlab-run-autotests-run-tscs8\" was cancelled",
+  "startTime": "2026-12-12T13:10:22Z",
+  "completionTime": "2026-12-12T13:10:22Z",
+  "commitSha": null,
+  "origin": "live",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/gitlab-run-autotests-run-tscs8",
+  "results": [],
+  "tasks": [
+    {
+      "name": "fetch-repository",
+      "status": "Cancelled",
+      "message": "TaskRun \"gitlab-run-autotests-run-tscs8-fetch-repository\" was cancelled. TaskRun cancelled as the PipelineRun it belongs to has been cancelled.",
+      "startTime": "2026-12-12T13:10:22Z",
+      "completionTime": "2026-12-12T13:10:22Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "clone",
+          "status": "Unknown",
+          "exitCode": null,
+          "startTime": null,
+          "completionTime": null
+        }
+      ]
+    }
+  ],
+  "failureCause": null
+}

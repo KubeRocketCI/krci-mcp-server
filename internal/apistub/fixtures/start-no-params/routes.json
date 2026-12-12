@@ -1,0 +1,13 @@
+[
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/start",
+    "body": {
+      "pipeline": "gitlab-run-autotests"
+    },
+    "status": 200,
+    "files": [
+      "start.json"
+    ]
+  }
+]

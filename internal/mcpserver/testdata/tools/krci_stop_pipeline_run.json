@@ -1,0 +1,29 @@
+{
+  "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": true,
+    "readOnlyHint": false,
+    "title": "Stop a PipelineRun"
+  },
+  "description": "Stops one PipelineRun of KubeRocketCI that is in progress, by its PipelineRun reference. `results` has one item; its field `result` is the outcome, a result and not an error. `stopping`: KubeRocketCI stops the PipelineRun. `skipped`: no stop; `reason` is `already_done` (the PipelineRun is not in progress), `already_stopping` or `not_found`. `failed`: no stop; `reason` is `forbidden` (the KubeRocketCI API refused the access of the Caller to the PipelineRun) or `error`. A second call for the same PipelineRun stops nothing more.",
+  "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "description": "The name of the PipelineRun.",
+        "type": "string"
+      },
+      "namespace": {
+        "description": "The namespace of the PipelineRun. Default: the default namespace of the KubeRocketCI API.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "type": "object"
+  },
+  "name": "krci_stop_pipeline_run",
+  "title": "Stop a PipelineRun"
+}
