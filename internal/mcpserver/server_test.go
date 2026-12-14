@@ -187,6 +187,8 @@ func TestToolsListGivesEachToolWithItsAnnotations(t *testing.T) {
 		"krci_list_pipeline_runs":    read,
 		"krci_get_pipeline_run":      read,
 		"krci_get_pipeline_run_logs": read,
+		"krci_list_projects":         read,
+		"krci_get_project":           read,
 		"krci_start_build":           start,
 		"krci_start_pipeline_run":    start,
 		"krci_stop_pipeline_run": {
@@ -250,6 +252,29 @@ func text(t *testing.T, result *mcp.CallToolResult) string {
 	}
 
 	return block.Text
+}
+
+func decodeResult[T any](t *testing.T, result *mcp.CallToolResult) T {
+	t.Helper()
+
+	if result.IsError {
+		t.Fatalf("isError result: %s", text(t, result))
+	}
+
+	var value T
+	if err := json.Unmarshal([]byte(text(t, result)), &value); err != nil {
+		t.Fatalf("text %q: %v", text(t, result), err)
+	}
+
+	return value
+}
+
+func cursorText(cursor *string) string {
+	if cursor == nil {
+		return "null"
+	}
+
+	return *cursor
 }
 
 func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
@@ -419,6 +444,42 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 				body:   `{"runs":[{"name":"gitlab-run-autotests-run-tscs8"}]}`,
 			},
 		},
+		{
+			name: "each field",
+			tool: "krci_list_projects",
+			arguments: map[string]any{
+				"namespace": "team-a", "type": "library", "search": "App", "limit": 2, "cursor": "c-2",
+			},
+			want: request{
+				method: http.MethodGet,
+				path:   "/rest/v1/projects",
+				query:  "cursor=c-2&limit=2&namespace=team-a&search=App&type=library",
+			},
+		},
+		{
+			name:      "mandatory fields only",
+			tool:      "krci_list_projects",
+			arguments: map[string]any{},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects"},
+		},
+		{
+			name:      "each field",
+			tool:      "krci_get_project",
+			arguments: map[string]any{"project": "my-app", "namespace": "team-a"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app", query: "namespace=team-a"},
+		},
+		{
+			name:      "mandatory fields only",
+			tool:      "krci_get_project",
+			arguments: map[string]any{"project": "my-app"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app"},
+		},
+		{
+			name:      "Project name with dots of 253 characters",
+			tool:      "krci_get_project",
+			arguments: map[string]any{"project": "my.app-" + strings.Repeat("a", 246)},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my.app-" + strings.Repeat("a", 246)},
+		},
 	}
 
 	for _, tt := range tests {
@@ -516,6 +577,8 @@ var validCalls = map[string]map[string]any{
 	"krci_start_build":           {"project": "my-app", "branch": "main"},
 	"krci_start_pipeline_run":    {"pipeline": "gitlab-run-autotests"},
 	"krci_stop_pipeline_run":     {"name": "gitlab-run-autotests-run-tscs8"},
+	"krci_list_projects":         {},
+	"krci_get_project":           {"project": "my-app"},
 }
 
 func TestAnAPIErrorIsAnIsErrorResultWithTheErrorObjectUnchanged(t *testing.T) {
@@ -748,6 +811,11 @@ func TestInputThatFailsTheInputSchemaIsAnIsErrorResultWithNoRequest(t *testing.T
 		{"dryRun", "krci_stop_pipeline_run", map[string]any{"name": "gitlab-run-autotests-run-tscs8", "dryRun": true}},
 		{"status not in the list", "krci_list_pipeline_runs", map[string]any{"status": "Broken"}},
 		{"limit as text", "krci_list_pipeline_runs", map[string]any{"limit": "5"}},
+		{"Project type not in the list", "krci_list_projects", map[string]any{"type": "service"}},
+		{"Project list limit as text", "krci_list_projects", map[string]any{"limit": "2"}},
+		{"Project list with a project", "krci_list_projects", map[string]any{"project": "my-app"}},
+		{"no project", "krci_get_project", map[string]any{"namespace": "team-a"}},
+		{"null project", "krci_get_project", map[string]any{"project": nil}},
 	}
 
 	for _, tt := range tests {

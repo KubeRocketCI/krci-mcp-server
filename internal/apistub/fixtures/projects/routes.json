@@ -1,0 +1,143 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects",
+    "queries": [
+      "",
+      "namespace=team-a",
+      "limit=50",
+      "limit=50&namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "projects.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects",
+    "queries": [
+      "type=library",
+      "namespace=team-a&type=library"
+    ],
+    "status": 200,
+    "files": [
+      "projects-type-library.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects",
+    "queries": [
+      "search=app",
+      "namespace=team-a&search=app",
+      "search=APP"
+    ],
+    "status": 200,
+    "files": [
+      "projects-search-app.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects",
+    "queries": [
+      "search=payment"
+    ],
+    "status": 200,
+    "files": [
+      "projects-search-payment.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects",
+    "queries": [
+      "namespace=no-such-ns"
+    ],
+    "status": 200,
+    "files": [
+      "projects-namespace-no-such-ns.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects",
+    "queries": [
+      "limit=2",
+      "limit=2&namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "projects-limit-2.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects",
+    "queries": [
+      "cursor=eyJ2IjoxLCJxIjoiRUJVUnFjWE1aSXhHcnpIaVhvS2lMNyIsImsiOltdLCJuIjoibXktYXBwIn0&limit=2"
+    ],
+    "status": 200,
+    "files": [
+      "projects-limit-2-page-2.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects",
+    "queries": [
+      "cursor=eyJ2IjoxLCJxIjoiRUJVUnFjWE1aSXhHcnpIaVhvS2lMNyIsImsiOltdLCJuIjoibXktYXBwIn0&limit=2&type=library"
+    ],
+    "status": 400,
+    "files": [
+      "projects-limit-2-type-library-cursor-400.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects",
+    "queries": [
+      "limit=101"
+    ],
+    "status": 400,
+    "files": [
+      "projects-limit-101-400.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects",
+    "queries": [
+      "limit=0"
+    ],
+    "status": 400,
+    "files": [
+      "projects-limit-0-400.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "project-my-app.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-ap",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 404,
+    "files": [
+      "project-my-ap-404.json"
+    ]
+  }
+]

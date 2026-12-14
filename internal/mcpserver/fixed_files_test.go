@@ -14,7 +14,10 @@ import (
 	"github.com/KubeRocketCI/krci-mcp-server/internal/apistub"
 )
 
-const pipelineRunsPath = "/rest/v1/pipelineruns"
+const (
+	pipelineRunsPath = "/rest/v1/pipelineruns"
+	projectsPath     = "/rest/v1/projects"
+)
 
 // numberFields are the tool input fields that the API takes as numbers in the query.
 var numberFields = map[string]bool{"limit": true, "lines": true}
@@ -66,6 +69,20 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 		}
 
 		arguments[field] = number
+	}
+
+	if route.Method == http.MethodGet && route.Path == projectsPath {
+		return "krci_list_projects", arguments
+	}
+
+	if project, ok := strings.CutPrefix(route.Path, projectsPath+"/"); ok {
+		if route.Method != http.MethodGet || project == "" || strings.Contains(project, "/") {
+			t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
+		}
+
+		arguments["project"] = project
+
+		return "krci_get_project", arguments
 	}
 
 	rest := strings.TrimPrefix(route.Path, pipelineRunsPath)
@@ -340,6 +357,9 @@ func TestAWrongProjectBranchOrPipelineNameIsAnErrorThatNamesIt(t *testing.T) {
 		{"start of a wrong Pipeline", "wrong-pipeline", "krci_start_pipeline_run",
 			map[string]any{"pipeline": "gitlab-run-autotest"},
 			"pipeline_not_found", "The namespace team-a has no Pipeline gitlab-run-autotest."},
+		{"read of a wrong Project", "projects", "krci_get_project",
+			map[string]any{"project": "my-ap"},
+			"project_not_found", "The namespace team-a has no Project my-ap."},
 	}
 
 	for _, tt := range tests {

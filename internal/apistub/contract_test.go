@@ -501,7 +501,10 @@ func TestTheFixedFilesHoldEachLogState(t *testing.T) {
 }
 
 // The names and addresses of the cluster that gave the answers.
-var realNames = []string{"nip.io", "127.0.0.1", "test-go-app", "krci-ci", `"krci"`, "namespace krci", "/krci/", "krci%2F", "%2Fkrci"}
+var realNames = []string{
+	"nip.io", "127.0.0.1", "test-go-app", "test-java-lib", "krci-gitops", "krci-ci", `"krci"`, "namespace krci",
+	"/krci/", "krci%2F", "%2Fkrci", "/c/core/",
+}
 
 func TestNoFixedFileHoldsARealNameOrAddress(t *testing.T) {
 	t.Parallel()

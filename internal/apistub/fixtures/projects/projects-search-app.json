@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "name": "my-app",
+      "namespace": "team-a",
+      "type": "application",
+      "language": "go",
+      "buildTool": "go",
+      "framework": "gin",
+      "gitServer": "gitlab",
+      "gitUrl": "https://gitlab.example.com/team-a/my-app",
+      "defaultBranch": "main",
+      "ciTool": "tekton",
+      "versioningType": "default",
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/projects/team-a/my-app"
+    }
+  ],
+  "nextCursor": null
+}

@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "name": "my-lib",
+      "namespace": "team-a",
+      "type": "library",
+      "language": "java",
+      "buildTool": "maven",
+      "framework": "java17",
+      "gitServer": "gitlab",
+      "gitUrl": "https://gitlab.example.com/team-a/my-lib",
+      "defaultBranch": "main",
+      "ciTool": "tekton",
+      "versioningType": "default",
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/projects/team-a/my-lib"
+    }
+  ],
+  "nextCursor": null
+}
