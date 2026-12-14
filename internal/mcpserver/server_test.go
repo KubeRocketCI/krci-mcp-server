@@ -283,6 +283,30 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			want:      request{method: http.MethodGet, path: "/rest/v1/pipelineruns"},
 		},
 		{
+			name:      "deployment and environment of one character",
+			tool:      "krci_list_pipeline_runs",
+			arguments: map[string]any{"deployment": "a", "environment": "0"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/pipelineruns", query: "deployment=a&environment=0"},
+		},
+		{
+			name:      "deployment and environment of two characters",
+			tool:      "krci_list_pipeline_runs",
+			arguments: map[string]any{"deployment": "1a", "environment": "q1"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/pipelineruns", query: "deployment=1a&environment=q1"},
+		},
+		{
+			name: "deployment and environment of 63 characters",
+			tool: "krci_list_pipeline_runs",
+			arguments: map[string]any{
+				"deployment": "shop-" + strings.Repeat("a", 58), "environment": "qa-" + strings.Repeat("1", 60),
+			},
+			want: request{
+				method: http.MethodGet,
+				path:   "/rest/v1/pipelineruns",
+				query:  "deployment=shop-" + strings.Repeat("a", 58) + "&environment=qa-" + strings.Repeat("1", 60),
+			},
+		},
+		{
 			name:      "each field",
 			tool:      "krci_get_pipeline_run",
 			arguments: map[string]any{"name": "review-my-app-x7k2p", "namespace": "team-a"},
@@ -735,6 +759,47 @@ func TestInputThatFailsTheInputSchemaIsAnIsErrorResultWithNoRequest(t *testing.T
 
 			if !result.IsError {
 				t.Errorf("result has no isError: %s", text(t, result))
+			}
+
+			if got := len(stub.all()); got != 0 {
+				t.Errorf("the API got %d requests, want none", got)
+			}
+		})
+	}
+}
+
+func TestANameThatBreaksTheNameRuleIsAnIsErrorResultThatNamesTheField(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name      string
+		field     string
+		arguments map[string]any
+	}{
+		{"deployment with a dot", "deployment", map[string]any{"deployment": "demo.v2"}},
+		{"deployment with uppercase", "deployment", map[string]any{"deployment": "Shop"}},
+		{"deployment of 64 characters", "deployment", map[string]any{"deployment": strings.Repeat("a", 64)}},
+		{"empty deployment", "deployment", map[string]any{"deployment": ""}},
+		{"environment with a dot", "environment", map[string]any{"deployment": "shop", "environment": "qa.1"}},
+		{"environment with an underscore", "environment", map[string]any{"deployment": "shop", "environment": "qa_1"}},
+		{"environment that ends with a dash", "environment", map[string]any{"deployment": "shop", "environment": "qa-"}},
+		{"environment of 64 characters", "environment",
+			map[string]any{"deployment": "shop", "environment": strings.Repeat("a", 64)}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			api, stub := newStubAPI(t, respondJSON(http.StatusOK, `{}`))
+			result := callTool(t, connect(t, api.URL, staticSource(t)), "krci_list_pipeline_runs", tt.arguments)
+
+			if !result.IsError {
+				t.Errorf("result has no isError: %s", text(t, result))
+			}
+
+			if got := text(t, result); !strings.Contains(got, "/properties/"+tt.field) {
+				t.Errorf("result %q does not name the field %s", got, tt.field)
 			}
 
 			if got := len(stub.all()); got != 0 {
