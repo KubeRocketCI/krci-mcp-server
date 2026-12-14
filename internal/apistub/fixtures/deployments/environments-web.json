@@ -1,0 +1,27 @@
+{
+  "items": [
+    {
+      "name": "dev",
+      "deployment": "web",
+      "order": 0,
+      "cluster": "in-cluster",
+      "namespace": "team-a-web-dev",
+      "triggerType": "Auto",
+      "deployPipeline": "deploy",
+      "cleanPipeline": null,
+      "qualityGates": [
+        {
+          "type": "manual",
+          "name": "manual",
+          "autotestProject": null,
+          "autotestBranch": null
+        }
+      ],
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/cdpipelines/team-a/web/stages/dev"
+    }
+  ],
+  "nextCursor": null
+}

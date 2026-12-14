@@ -1,0 +1,49 @@
+{
+  "items": [
+    {
+      "name": "qa",
+      "deployment": "shop",
+      "order": 0,
+      "cluster": "in-cluster",
+      "namespace": "team-a-shop-qa",
+      "triggerType": "Manual",
+      "deployPipeline": "deploy",
+      "cleanPipeline": null,
+      "qualityGates": [
+        {
+          "type": "manual",
+          "name": "manual",
+          "autotestProject": null,
+          "autotestBranch": null
+        }
+      ],
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/cdpipelines/team-a/shop/stages/qa"
+    },
+    {
+      "name": "uat",
+      "deployment": "shop",
+      "order": 1,
+      "cluster": "in-cluster",
+      "namespace": "team-a-shop-uat",
+      "triggerType": "Manual",
+      "deployPipeline": "deploy",
+      "cleanPipeline": null,
+      "qualityGates": [
+        {
+          "type": "manual",
+          "name": "manual",
+          "autotestProject": null,
+          "autotestBranch": null
+        }
+      ],
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/cdpipelines/team-a/shop/stages/uat"
+    }
+  ],
+  "nextCursor": "eyJ2IjoxLCJxIjoiTU9ocTFCRGZIb0c3RnpDZHBXYUxpdCIsImsiOlsxLCJ1YXQiXSwibiI6InNob3AtdWF0In0"
+}

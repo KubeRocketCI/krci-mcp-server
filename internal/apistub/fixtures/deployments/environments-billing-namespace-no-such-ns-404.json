@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "reason": "deployment_not_found",
+    "message": "The namespace no-such-ns has no Deployment billing."
+  }
+}

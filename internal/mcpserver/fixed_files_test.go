@@ -17,6 +17,7 @@ import (
 const (
 	pipelineRunsPath = "/rest/v1/pipelineruns"
 	projectsPath     = "/rest/v1/projects"
+	deploymentsPath  = "/rest/v1/deployments"
 )
 
 // numberFields are the tool input fields that the API takes as numbers in the query.
@@ -69,6 +70,21 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 		}
 
 		arguments[field] = number
+	}
+
+	if route.Method == http.MethodGet && route.Path == deploymentsPath {
+		return "krci_list_deployments", arguments
+	}
+
+	if rest, ok := strings.CutPrefix(route.Path, deploymentsPath+"/"); ok {
+		deployment, ok := strings.CutSuffix(rest, "/environments")
+		if route.Method != http.MethodGet || !ok || deployment == "" || strings.Contains(deployment, "/") {
+			t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
+		}
+
+		arguments["deployment"] = deployment
+
+		return "krci_list_environments", arguments
 	}
 
 	if route.Method == http.MethodGet && route.Path == projectsPath {

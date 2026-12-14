@@ -504,6 +504,7 @@ func TestTheFixedFilesHoldEachLogState(t *testing.T) {
 var realNames = []string{
 	"nip.io", "127.0.0.1", "test-go-app", "test-java-lib", "krci-gitops", "krci-ci", `"krci"`, "namespace krci",
 	"/krci/", "krci%2F", "%2Fkrci", "/c/core/",
+	"a4other", "a4test", `"demo"`, "/demo", "-demo-",
 }
 
 func TestNoFixedFileHoldsARealNameOrAddress(t *testing.T) {

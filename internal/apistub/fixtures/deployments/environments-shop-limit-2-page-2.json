@@ -1,0 +1,49 @@
+{
+  "items": [
+    {
+      "name": "qa",
+      "deployment": "shop",
+      "order": 2,
+      "cluster": "in-cluster",
+      "namespace": "team-a-shop-dup",
+      "triggerType": "Manual",
+      "deployPipeline": "deploy",
+      "cleanPipeline": null,
+      "qualityGates": [
+        {
+          "type": "manual",
+          "name": "manual",
+          "autotestProject": null,
+          "autotestBranch": null
+        }
+      ],
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": null
+    },
+    {
+      "name": "perf",
+      "deployment": "shop",
+      "order": 5,
+      "cluster": "in-cluster",
+      "namespace": "team-a-shop-perf2",
+      "triggerType": "Manual",
+      "deployPipeline": "deploy",
+      "cleanPipeline": null,
+      "qualityGates": [
+        {
+          "type": "manual",
+          "name": "manual",
+          "autotestProject": null,
+          "autotestBranch": null
+        }
+      ],
+      "status": "failed",
+      "message": "failed to serve handler: failed to set environment status: failed to previous stage name: previous stage not found",
+      "available": false,
+      "portalUrl": null
+    }
+  ],
+  "nextCursor": null
+}

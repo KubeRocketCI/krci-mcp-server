@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "name": "billing",
+      "namespace": "team-a",
+      "description": null,
+      "projects": [
+        "my-app"
+      ],
+      "environments": [
+        "qa",
+        "uat"
+      ],
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/cdpipelines/team-a/billing"
+    },
+    {
+      "name": "shop",
+      "namespace": "team-a",
+      "description": null,
+      "projects": [
+        "my-app"
+      ],
+      "environments": [
+        "qa",
+        "uat",
+        "qa",
+        "perf"
+      ],
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/cdpipelines/team-a/shop"
+    }
+  ],
+  "nextCursor": "eyJ2IjoxLCJxIjoiWVpkR0N1Q3JQZTZqZ2E4WUFJVzBjWCIsImsiOltdLCJuIjoic2hvcCJ9"
+}

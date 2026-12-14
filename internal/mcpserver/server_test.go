@@ -189,6 +189,8 @@ func TestToolsListGivesEachToolWithItsAnnotations(t *testing.T) {
 		"krci_get_pipeline_run_logs": read,
 		"krci_list_projects":         read,
 		"krci_get_project":           read,
+		"krci_list_deployments":      read,
+		"krci_list_environments":     read,
 		"krci_start_build":           start,
 		"krci_start_pipeline_run":    start,
 		"krci_stop_pipeline_run": {
@@ -480,6 +482,47 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			arguments: map[string]any{"project": "my.app-" + strings.Repeat("a", 246)},
 			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my.app-" + strings.Repeat("a", 246)},
 		},
+		{
+			name:      "each field",
+			tool:      "krci_list_deployments",
+			arguments: map[string]any{"namespace": "team-a", "limit": 2, "cursor": "c-2"},
+			want: request{
+				method: http.MethodGet,
+				path:   "/rest/v1/deployments",
+				query:  "cursor=c-2&limit=2&namespace=team-a",
+			},
+		},
+		{
+			name:      "mandatory fields only",
+			tool:      "krci_list_deployments",
+			arguments: map[string]any{},
+			want:      request{method: http.MethodGet, path: "/rest/v1/deployments"},
+		},
+		{
+			name:      "each field",
+			tool:      "krci_list_environments",
+			arguments: map[string]any{"deployment": "billing", "namespace": "team-a", "limit": 2, "cursor": "c-2"},
+			want: request{
+				method: http.MethodGet,
+				path:   "/rest/v1/deployments/billing/environments",
+				query:  "cursor=c-2&limit=2&namespace=team-a",
+			},
+		},
+		{
+			name:      "mandatory fields only",
+			tool:      "krci_list_environments",
+			arguments: map[string]any{"deployment": "billing"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/deployments/billing/environments"},
+		},
+		{
+			name:      "Deployment name with dots of 253 characters",
+			tool:      "krci_list_environments",
+			arguments: map[string]any{"deployment": "shop.v2-" + strings.Repeat("a", 245)},
+			want: request{
+				method: http.MethodGet,
+				path:   "/rest/v1/deployments/shop.v2-" + strings.Repeat("a", 245) + "/environments",
+			},
+		},
 	}
 
 	for _, tt := range tests {
@@ -579,6 +622,8 @@ var validCalls = map[string]map[string]any{
 	"krci_stop_pipeline_run":     {"name": "gitlab-run-autotests-run-tscs8"},
 	"krci_list_projects":         {},
 	"krci_get_project":           {"project": "my-app"},
+	"krci_list_deployments":      {},
+	"krci_list_environments":     {"deployment": "billing"},
 }
 
 func TestAnAPIErrorIsAnIsErrorResultWithTheErrorObjectUnchanged(t *testing.T) {
@@ -816,6 +861,12 @@ func TestInputThatFailsTheInputSchemaIsAnIsErrorResultWithNoRequest(t *testing.T
 		{"Project list with a project", "krci_list_projects", map[string]any{"project": "my-app"}},
 		{"no project", "krci_get_project", map[string]any{"namespace": "team-a"}},
 		{"null project", "krci_get_project", map[string]any{"project": nil}},
+		{"Deployment list limit as text", "krci_list_deployments", map[string]any{"limit": "2"}},
+		{"Deployment list with a deployment", "krci_list_deployments", map[string]any{"deployment": "billing"}},
+		{"no deployment", "krci_list_environments", map[string]any{"namespace": "team-a"}},
+		{"null deployment", "krci_list_environments", map[string]any{"deployment": nil}},
+		{"Environment list with an environment", "krci_list_environments",
+			map[string]any{"deployment": "billing", "environment": "qa"}},
 	}
 
 	for _, tt := range tests {

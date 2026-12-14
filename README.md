@@ -12,9 +12,12 @@ The MCP server of KubeRocketCI. It exposes KubeRocketCI operations to AI assista
 |---|---|
 | `pipeline_runs` | `krci_list_pipeline_runs`, `krci_get_pipeline_run`, `krci_get_pipeline_run_logs`, `krci_start_pipeline_run`, `krci_stop_pipeline_run` |
 | `projects` | `krci_list_projects`, `krci_get_project`, `krci_start_build` |
+| `deployments` | `krci_list_deployments`, `krci_list_environments` |
 
 - `krci_list_projects` inputs: `namespace`, `type`, `search`, `limit`, `cursor`. Sorted by name; `search` is a part of the name, not case sensitive. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace`, `type` and `search`. An empty first page: no Project of the namespace matches the filters.
 - `krci_get_project` inputs: `project`, `namespace`. A wrong name gives `project_not_found`.
+- `krci_list_deployments` inputs: `namespace`, `limit`, `cursor`. Sorted by name; an item has its Projects and its Environment names by order, then by name. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace`. An empty first page: the namespace has no Deployment.
+- `krci_list_environments` inputs: `deployment`, `namespace`, `limit`, `cursor`. Sorted by order, then by name; `namespace` and `cluster` of an Environment are the deploy target, not the namespace of the request. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace` and `deployment`. An empty first page: the Deployment has no Environment. A wrong Deployment gives `deployment_not_found`.
 - `krci_start_build` inputs: `project`, `branch`, `namespace`, `params`.
 - `krci_start_pipeline_run` inputs: `pipeline`, `namespace`, `params`. The Pipeline runs with its default values plus `params`; the API sets no Git, Project or Branch value. The new PipelineRun has no Project and no Branch: read it by its PipelineRun reference.
 - `krci_stop_pipeline_run` inputs: `name`, `namespace`. One PipelineRun for each call. The outcome is a result, not an error: `stopping`; `skipped` with the reason `already_done`, `already_stopping` or `not_found`; `failed` with the reason `forbidden` or `error`.
@@ -125,7 +128,7 @@ Start of a session:
 - Set `KRCI_TOKEN_FILE` to the file of a Kubernetes ServiceAccount token, for example a projected token volume. Do not set `KRCI_TOKEN`.
 - The server reads the file before each call, with the whitespace at the two ends removed. A replaced file needs no restart.
 - An empty file or a file that cannot be read gives the tool error `token_unavailable`; the server sends no request.
-- Rights of the ServiceAccount in the namespace for the eight tools:
+- Rights of the ServiceAccount in the namespace for the ten tools:
 
 | API group | Resource | Verbs |
 |---|---|---|
@@ -136,8 +139,10 @@ Start of a session:
 | `v2.edp.epam.com` | `codebases` | `get`, `list` |
 | `v2.edp.epam.com` | `codebasebranches` | `list` |
 | `v2.edp.epam.com` | `gitservers` | `get` |
+| `v2.edp.epam.com` | `cdpipelines` | `get`, `list` |
+| `v2.edp.epam.com` | `stages` | `list` |
 
-- A missing right on PipelineRuns, TaskRuns or Projects gives the error `permission_denied` with the namespace and the verb. A missing right on a different resource gives `FORBIDDEN` with no `reason`.
+- A missing right on PipelineRuns, TaskRuns, Projects, Deployments (`cdpipelines`) or Environments (`stages`), or on TriggerTemplates in `krci_list_environments`, gives the error `permission_denied` with the namespace and the verb. A missing right on a different resource gives `FORBIDDEN` with no `reason`.
 
 Pod of the headless host:
 
