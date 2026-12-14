@@ -14,7 +14,7 @@ var toolsets = []toolset{
 	{name: "pipeline_runs", tools: []serverTool{
 		listPipelineRuns, getPipelineRun, getPipelineRunLogs, startPipelineRun, stopPipelineRun,
 	}},
-	{name: "projects", tools: []serverTool{listProjects, getProject, startBuild}},
+	{name: "projects", tools: []serverTool{listProjects, getProject, listBranches, getBranch, startBuild}},
 	{name: "deployments", tools: []serverTool{listDeployments, listEnvironments}},
 }
 
@@ -73,8 +73,10 @@ var subdomainName = propertyRule{
 	maxLength: 253,
 }
 
-// listInput, getQuery, logsQuery, listProjectsInput, projectQuery, listDeploymentsInput and environmentsQuery
-// convert to the generated parameters of their call:
+const projectField = "project"
+
+// listInput, getQuery, logsQuery, listProjectsInput, projectQuery, listDeploymentsInput, environmentsQuery
+// and branchListQuery convert to the generated parameters of their call:
 // a field change in the contract copy fails the build.
 type listInput struct {
 	Namespace    *string                              `json:"namespace,omitempty" jsonschema:"The namespace of the PipelineRuns. Default: the default namespace of the KubeRocketCI API."`
@@ -236,7 +238,7 @@ var getProject = tool[getProjectInput]{
 			ciToolLine,
 		Annotations: readAnnotations,
 	},
-	rules: map[string]propertyRule{"project": subdomainName},
+	rules: map[string]propertyRule{projectField: subdomainName},
 	request: func(in getProjectInput) krciapi.Request {
 		params := restapi.ProjectGetParams(in.projectQuery)
 
@@ -314,6 +316,79 @@ var listEnvironments = tool[listEnvironmentsInput]{
 
 		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
 			return api.EnvironmentList(ctx, in.Deployment, &params)
+		}
+	},
+}
+
+const branchLines = "The identity of a Branch is its Git branch name in its Project. " +
+	"`status` is the status that the platform reports, for example `created`, `in_progress`, `failed`. " +
+	"`available` is true when `status` is `created` and the Branch is not stale; " +
+	"`krci_start_build` starts a build only then. " +
+	"`stale` is true when the codebase operator did not find the Git branch in the Git repository at its last check; " +
+	"it is false for the default Branch of the Project."
+
+// Contract rule plus no "." or "..": the client resolves both as dot segments to another route.
+var gitBranchName = propertyRule{minLength: 1, maxLength: 253, notEnum: []any{".", ".."}}
+
+type branchListQuery struct {
+	Namespace *string `json:"namespace,omitempty" jsonschema:"The namespace of the Project. Default: the default namespace of the KubeRocketCI API."`
+	Limit     *int    `json:"limit,omitempty" jsonschema:"The maximum number of items, 1 to 100. Default 50."`
+	Cursor    *string `json:"cursor,omitempty" jsonschema:"The nextCursor of the last result, with the same namespace and project."`
+}
+
+type listBranchesInput struct {
+	Project string `json:"project" jsonschema:"The Project name: lowercase letters, digits, dashes and dots, at most 253 characters."`
+	branchListQuery
+}
+
+var listBranches = tool[listBranchesInput]{
+	definition: mcp.Tool{
+		Name:  "krci_list_branches",
+		Title: "List the Branches of a Project",
+		Description: "Lists the Branches of a Project in KubeRocketCI, sorted by the Git branch name. " +
+			"An item is the object that `krci_get_branch` gives for the Branch. " +
+			pageLine + " A cursor is valid only with the same `namespace` and `project`. " +
+			"An empty first page: the Project has no Branch. A wrong Project name gives the error `project_not_found`. " +
+			projectNamespaceLine + " " +
+			branchLines,
+		Annotations: readAnnotations,
+	},
+	rules: map[string]propertyRule{projectField: subdomainName},
+	request: func(in listBranchesInput) krciapi.Request {
+		params := restapi.BranchListParams(in.branchListQuery)
+
+		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+			return api.BranchList(ctx, in.Project, &params)
+		}
+	},
+}
+
+type getBranchInput struct {
+	Project string `json:"project" jsonschema:"The Project name: lowercase letters, digits, dashes and dots, at most 253 characters."`
+	Branch  string `json:"branch" jsonschema:"The Git branch name, as the Git server names it, with each slash as it is. At most 253 characters."`
+	projectQuery
+}
+
+var getBranch = tool[getBranchInput]{
+	definition: mcp.Tool{
+		Name:  "krci_get_branch",
+		Title: "Get a Branch",
+		Description: "Reads one Branch of a Project in KubeRocketCI by its Git branch name: " +
+			"`default`, `release`, Build, Review and Security Pipeline, version, last successful build, status, " +
+			"`message`, `available`, `stale` and `portalUrl`. " +
+			"`message` is the detail of `status`; for a stale Branch with the status `created`, the reason it is stale. " +
+			branchLines + " " +
+			"A wrong Branch name gives the error `branch_not_found`; a wrong Project name gives `project_not_found`. " +
+			"A Git branch name that two Branches of the Project hold gives the error `branch_ambiguous`. " +
+			projectNamespaceLine,
+		Annotations: readAnnotations,
+	},
+	rules: map[string]propertyRule{projectField: subdomainName, "branch": gitBranchName},
+	request: func(in getBranchInput) krciapi.Request {
+		params := restapi.BranchGetParams(in.projectQuery)
+
+		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+			return api.BranchGet(ctx, in.Project, in.Branch, &params)
 		}
 	},
 }

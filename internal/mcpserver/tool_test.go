@@ -11,6 +11,7 @@ func TestAnInputRuleThatCannotApplyPanics(t *testing.T) {
 	}{
 		{"rule for no input property", map[string]propertyRule{"deployement": dnsLabel}},
 		{"negative maxLength", map[string]propertyRule{"deployment": {maxLength: -1}}},
+		{"negative minLength", map[string]propertyRule{"deployment": {minLength: -1}}},
 	}
 
 	for _, tt := range tests {

@@ -1,0 +1,30 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches",
+    "status": 200,
+    "files": [
+      "branches.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/patch%2Fretries",
+    "status": 200,
+    "files": [
+      "branch-patch-retries.json"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/build",
+    "body": {
+      "project": "my-app",
+      "branch": "patch/retries"
+    },
+    "status": 409,
+    "files": [
+      "build-patch-retries-409.json"
+    ]
+  }
+]

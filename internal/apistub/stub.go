@@ -42,7 +42,7 @@ var bodyMethods = []string{http.MethodPost, http.MethodPut, http.MethodPatch}
 // Route is the answer to one request of a scenario.
 type Route struct {
 	Method string `json:"method"`
-	// Path has the /rest prefix.
+	// Path has the /rest prefix. It is the path as sent: a slash in a path parameter is %2F.
 	Path string `json:"path"`
 	// Queries are the accepted query strings, in any field order. Default: the empty query.
 	Queries []string `json:"queries"`
@@ -347,7 +347,7 @@ func (s *Stub) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 }
 
 func (s *Stub) answer(req *http.Request) (status int, body []byte, err error) {
-	key, err := requestKey(req.Method, req.URL.Path, req.URL.RawQuery)
+	key, err := requestKey(req.Method, req.URL.EscapedPath(), req.URL.RawQuery)
 	if err != nil {
 		return 0, nil, err
 	}

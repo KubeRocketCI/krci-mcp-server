@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "reason": "project_not_found",
+    "message": "The namespace team-a has no Project my-ap."
+  }
+}

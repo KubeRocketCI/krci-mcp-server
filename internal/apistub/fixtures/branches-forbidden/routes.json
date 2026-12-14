@@ -1,0 +1,30 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 403,
+    "files": [
+      "branches-403.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main",
+    "status": 403,
+    "files": [
+      "branch-main-403.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/release%2F1.0",
+    "status": 403,
+    "files": [
+      "branch-release-1.0-403.json"
+    ]
+  }
+]

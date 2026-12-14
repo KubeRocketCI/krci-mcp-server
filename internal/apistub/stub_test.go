@@ -148,6 +148,28 @@ func TestARequestMatchesByMethodPathAndQuery(t *testing.T) {
 	}
 }
 
+func TestARoutePathMatchesTheRequestPathAsSent(t *testing.T) {
+	t.Parallel()
+
+	entries := map[string]string{
+		"branches/routes.json": `[
+		  {"method": "GET", "path": "/rest/v1/projects/my-app/branches/release%2F1.0", "status": 200, "files": ["release.json"]}
+		]`,
+		"branches/release.json": `{"name": "release/1.0"}`,
+	}
+
+	server := serve(t, entries, "branches")
+
+	if status, body := call(t, http.MethodGet, server.URL+"/rest/v1/projects/my-app/branches/release%2F1.0"); status != http.StatusOK ||
+		body != `{"name": "release/1.0"}` {
+		t.Errorf("the path with %%2F = %d %s, want 200 and the file", status, body)
+	}
+
+	if status, _ := call(t, http.MethodGet, server.URL+"/rest/v1/projects/my-app/branches/release/1.0"); status != http.StatusNotImplemented {
+		t.Errorf("the path with a slash = %d, want 501: it is another path", status)
+	}
+}
+
 func TestARequestWithNoFileGivesAnErrorThatNamesTheRequest(t *testing.T) {
 	t.Parallel()
 

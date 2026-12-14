@@ -91,6 +91,11 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 		return "krci_list_projects", arguments
 	}
 
+	// Before the Project read: a Branch route starts with the path of its Project.
+	if tool, ok := branchToolCall(t, route, arguments); ok {
+		return tool, arguments
+	}
+
 	if project, ok := strings.CutPrefix(route.Path, projectsPath+"/"); ok {
 		if route.Method != http.MethodGet || project == "" || strings.Contains(project, "/") {
 			t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
@@ -132,6 +137,46 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 	arguments["name"] = strings.TrimPrefix(rest, "/")
 
 	return "krci_get_pipeline_run", arguments
+}
+
+// branchToolCall adds the path parameters of a Branch route to arguments. The route path holds a slash of
+// the Git branch name as %2F.
+func branchToolCall(t *testing.T, route apistub.Route, arguments map[string]any) (tool string, ok bool) {
+	t.Helper()
+
+	rest, ok := strings.CutPrefix(route.Path, projectsPath+"/")
+	if !ok {
+		return "", false
+	}
+
+	project, branch, ok := strings.Cut(rest, "/branches")
+	if !ok {
+		return "", false
+	}
+
+	if route.Method != http.MethodGet || project == "" || strings.Contains(project, "/") {
+		t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
+	}
+
+	arguments["project"] = project
+
+	if branch == "" {
+		return "krci_list_branches", true
+	}
+
+	escaped, ok := strings.CutPrefix(branch, "/")
+	if !ok || escaped == "" || strings.Contains(escaped, "/") {
+		t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
+	}
+
+	name, err := url.PathUnescape(escaped)
+	if err != nil {
+		t.Fatalf("the route %s %s: %v", route.Method, route.Path, err)
+	}
+
+	arguments["branch"] = name
+
+	return "krci_get_branch", true
 }
 
 // The tool input fields are the fields of the one run in the body of the route.
@@ -376,6 +421,15 @@ func TestAWrongProjectBranchOrPipelineNameIsAnErrorThatNamesIt(t *testing.T) {
 		{"read of a wrong Project", "projects", "krci_get_project",
 			map[string]any{"project": "my-ap"},
 			"project_not_found", "The namespace team-a has no Project my-ap."},
+		{"Branch list of a wrong Project", "branches", "krci_list_branches",
+			map[string]any{"project": "my-ap"},
+			"project_not_found", "The namespace team-a has no Project my-ap."},
+		{"read of a Branch of a wrong Project", "branches", "krci_get_branch",
+			map[string]any{"project": "my-ap", "branch": "main"},
+			"project_not_found", "The namespace team-a has no Project my-ap."},
+		{"read of a wrong Branch", "branches", "krci_get_branch",
+			map[string]any{"project": "my-app", "branch": "mian"},
+			"branch_not_found", "The Project my-app has no Branch mian."},
 	}
 
 	for _, tt := range tests {

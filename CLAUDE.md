@@ -1,6 +1,6 @@
 # krci-mcp-server
 
-`github.com/KubeRocketCI/krci-mcp-server`: the MCP server of KubeRocketCI. It exposes pipeline run operations to AI assistants as MCP tools.
+`github.com/KubeRocketCI/krci-mcp-server`: the MCP server of KubeRocketCI. It exposes pipeline run operations and reads of Projects, Branches, Deployments and Environments to AI assistants as MCP tools.
 
 Terms: `GLOSSARY.md`. Decisions: `docs/adr/`.
 
