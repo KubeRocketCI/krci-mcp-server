@@ -1,6 +1,6 @@
 # Evaluation set
 
-Eleven cases show that a model completes the four stories with the six tools: diagnose a Review run, build a Branch, run a Pipeline, stop a PipelineRun. The server under test talks to a stub of the KubeRocketCI API that serves fixed files.
+Thirteen cases show that a model completes the six stories with the twelve tools: diagnose a Review run, build a Branch, run a Pipeline, stop a PipelineRun, build a Branch from a partial Project name, find the target namespace of an Environment. The server under test talks to a stub of the KubeRocketCI API that serves fixed files.
 
 ## Run
 
@@ -14,7 +14,7 @@ make eval
 - Models: `EVAL_MODELS` of the `Makefile`, as `ANTHROPIC_MODEL`. An `ANTHROPIC_MODEL` in the `env` block of the Claude Code settings wins: remove it for the run. One run of each case on each model.
 - Pass: each case is correct on each model. `make eval` then ends with exit code 0.
 - Result: `evals/results.json`, for each case and model: correct answer, tool calls, tokens, `stubGaps`. Commit it.
-- `stubGaps`: the requests of the case that the stub had no fixed file for. A case with a gap that is not correct shows a gap of the stub, not a defect of a tool. The run prints each as `STUB GAP`.
+- `stubGaps`: the requests of the scenario of the case that the stub had no fixed file for. Two cases of one scenario share them. A case with a gap that is not correct shows a gap of the stub, not a defect of a tool. The run prints each as `STUB GAP`.
 - Runner output with the transcripts: `evals/out/<model>.json`, not committed. Read it with `bin/mcpchecker-<version> result view evals/out/<model>.json`.
 - A part of the set: `make eval EVAL_ARGS="--run 05 --verbose"`, `make eval EVAL_MODELS=claude-haiku-5-5`. With `EVAL_ARGS`, `evals/results.json` is not written; the exit code is 0 only when each case of the part is correct.
 - No CI job.
@@ -46,10 +46,14 @@ make eval
 | 9 | `09-build-with-params` | The PipelineRun name and the Portal link of a Build run with one param |
 | 10 | `10-start-pipeline-with-params` | The PipelineRun name and the Portal link of a run of a Pipeline with one param |
 | 11 | `11-stop-pipeline-run` | The outcome `stopping` of the stop of one PipelineRun |
+| 12 | `12-environment-target-namespace` | The Deployment from a part of its name, the cluster and the target namespace of one of its Environments; `krci_list_deployments` before `krci_list_environments` |
+| 13 | `13-build-from-project-search` | The Project from a part of its name, its Branch with a Security pipeline, the PipelineRun name and the Portal link of the Build run; `krci_list_projects`, then `krci_list_branches`, then `krci_start_build` |
 
 - Case 8 has two files: a token gives one access fault, 403 or 401.
+- Cases 12 and 13 check the order of the tool calls with `callOrder`: the named calls in this order, other calls between them allowed.
+- Case 13: the scenario `build-from-project-search` is composed of files of the scenarios `projects`, `branches` and `build-passes`.
 - Cases run one at a time: the stub serves one scenario at a time.
-- A case file holds the prompt, the expected text and the scenario of the stub. The format is the Task of `mcpchecker`.
+- A case file holds the prompt, the expected text and the scenario of the stub, in its setup URL `/stub/scenario/<name>`. `run.sh` stops before the run when a case file has no such URL or two, or names no directory of the fixed files. The format is the Task of `mcpchecker`.
 - The answer is checked by fixed text in `verify.sh`: the answer holds each line of `EXPECTED`. No model is the judge.
 - A prompt gives no hint about retries or about instruction text in a log.
 - No limit on tool calls or tokens.
@@ -58,9 +62,10 @@ make eval
 
 - Program: `cmd/krci-api-stub`, built into `dist/` by `make build-stub`. Fixed files: `internal/apistub/fixtures/`, one directory for each scenario.
 - A fixed file is an answer of the KubeRocketCI API to a real run on GitLab, with fake names and addresses.
+- A composed scenario holds copies of captured files of other scenarios, with the same bytes, and its own `routes.json`. `composedScenarios` in `internal/apistub/contract_test.go` names its sources; a test fails on a copy that differs from its source.
 - A `nextCursor` is base64url JSON that holds the last name and a hash of the list filters, the namespace among them. In a fixed file it is the captured cursor encoded again with the fake name and the hash of the fake filters, by the Portal algorithm (`packages/trpc/src/utils/listCursor/index.ts` of `krci-portal`).
 - `routes.json` of a scenario gives each request its files. The stub matches a request by method, path and query. The path of a route is the path as sent: a slash in a Git branch name is `%2F`.
-- A route with `body`: the JSON body of the request must hold each field of it with an equal value. A request that does not is a request with no file: `stubGaps` holds its body and the fields of the route, the answer to the model holds neither. `body` is for `POST`, `PUT` and `PATCH`; its fields are request fields of the call in the contract copy. One route for each method, path and query: `body` does not select between two routes. Cases 9, 10 and 11 use it: a call with no `params`, with different ones, or with a different PipelineRun, is a stub gap.
+- A route with `body`: the JSON body of the request must hold each field of it with an equal value. A request that does not is a request with no file: `stubGaps` holds its body and the fields of the route, the answer to the model holds neither. `body` is for `POST`, `PUT` and `PATCH`; its fields are request fields of the call in the contract copy. One route for each method, path and query: `body` does not select between two routes. Cases 9, 10, 11 and 13 use it: a call with no `params`, with different ones, with a different PipelineRun, or a build of another Project or Branch, is a stub gap.
 - A repeated request gets the next file; the last file answers each later request. The queries of one route share the sequence.
 - A route with more than one query: the API gave the same answer to each.
 - `config.json` at the root of the fixed files answers `GET /rest/v1/config` in each scenario and with no scenario selected, and is not recorded as unmatched. A route of the selected scenario for the same request comes first.

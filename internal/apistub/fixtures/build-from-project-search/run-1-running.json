@@ -1,0 +1,42 @@
+{
+  "name": "build-my-app-main-dcgvr",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "sourceBranch": null,
+  "changeNumber": null,
+  "changeUrl": null,
+  "author": null,
+  "type": "build",
+  "pipeline": "gitlab-go-gin-app-build-default",
+  "deployment": null,
+  "environment": null,
+  "status": "Running",
+  "message": "Tasks Completed: 0 (Failed: 0, Cancelled 0), Incomplete: 12, Skipped: 0",
+  "startTime": "2026-12-11T15:56:08Z",
+  "completionTime": null,
+  "commitSha": null,
+  "origin": "live",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-dcgvr",
+  "results": [],
+  "tasks": [
+    {
+      "name": "fetch-repository",
+      "status": "Running",
+      "message": "Not all Steps in the Task have finished executing",
+      "startTime": "2026-12-11T15:56:08Z",
+      "completionTime": null,
+      "retries": 0,
+      "steps": [
+        {
+          "name": "clone",
+          "status": "Running",
+          "exitCode": null,
+          "startTime": "2026-12-11T15:56:14Z",
+          "completionTime": null
+        }
+      ]
+    }
+  ],
+  "failureCause": null
+}

@@ -1,0 +1,105 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects",
+    "queries": [
+      "",
+      "namespace=team-a",
+      "limit=50",
+      "limit=50&namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "projects.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects",
+    "queries": [
+      "search=app",
+      "namespace=team-a&search=app",
+      "search=APP"
+    ],
+    "status": 200,
+    "files": [
+      "projects-search-app.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "project-my-app.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches",
+    "queries": [
+      "",
+      "namespace=team-a",
+      "limit=50",
+      "limit=50&namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "branches.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "branch-main.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/release%2F1.0",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "branch-release-1.0.json"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/build",
+    "body": {
+      "project": "my-app",
+      "branch": "main"
+    },
+    "status": 200,
+    "files": [
+      "build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "run-1-running.json",
+      "run-2-running.json",
+      "run-3-succeeded.json"
+    ]
+  }
+]
