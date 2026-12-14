@@ -14,7 +14,7 @@ var toolsets = []toolset{
 	{name: "pipeline_runs", tools: []serverTool{
 		listPipelineRuns, getPipelineRun, getPipelineRunLogs, startPipelineRun, stopPipelineRun,
 	}},
-	{name: "projects", tools: []serverTool{startBuild}},
+	{name: "projects", tools: []serverTool{listProjects, getProject, startBuild}},
 }
 
 var (
@@ -50,7 +50,29 @@ var statuses = []any{
 	restapi.PipelineRunListParamsStatusUnknown,
 }
 
-// listInput, getQuery and logsQuery convert to the generated parameters of their call:
+// In the order of the contract: the contract test compares the values as a list.
+var projectTypes = []any{
+	restapi.Application,
+	restapi.Autotest,
+	restapi.Library,
+	restapi.Infrastructure,
+	restapi.System,
+}
+
+const ciToolLine = "`krci_start_build` refuses a Project with the `ciTool` `gitlab`, " +
+	"with the error `gitlab_ci_not_supported`."
+
+const pageLine = "`nextCursor` is null on the last page; a page after a cursor can be empty."
+
+const projectNamespaceLine = "A namespace that does not exist gives `project_not_found` to a Caller " +
+	"with a cluster-wide right to get Projects, and `permission_denied` to a Caller with no right in that namespace."
+
+var subdomainName = propertyRule{
+	pattern:   `^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$`,
+	maxLength: 253,
+}
+
+// listInput, getQuery, logsQuery, listProjectsInput and projectQuery convert to the generated parameters of their call:
 // a field change in the contract copy fails the build.
 type listInput struct {
 	Namespace    *string                              `json:"namespace,omitempty" jsonschema:"The namespace of the PipelineRuns. Default: the default namespace of the KubeRocketCI API."`
@@ -155,6 +177,69 @@ var getPipelineRunLogs = tool[logsInput]{
 
 		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
 			return api.PipelineRunLogs(ctx, in.Name, &params)
+		}
+	},
+}
+
+type listProjectsInput struct {
+	Namespace *string                        `json:"namespace,omitempty" jsonschema:"The namespace of the Projects. Default: the default namespace of the KubeRocketCI API."`
+	Type      *restapi.ProjectListParamsType `json:"type,omitempty" jsonschema:"The exact Project type."`
+	Search    *string                        `json:"search,omitempty" jsonschema:"A part of the Project name: letters, digits, dashes and dots. Not case sensitive."`
+	Limit     *int                           `json:"limit,omitempty" jsonschema:"The maximum number of items, 1 to 100. Default 50."`
+	Cursor    *string                        `json:"cursor,omitempty" jsonschema:"The nextCursor of the last result, with the same namespace, type and search."`
+}
+
+var listProjects = tool[listProjectsInput]{
+	definition: mcp.Tool{
+		Name:  "krci_list_projects",
+		Title: "List Projects",
+		Description: "Lists the Projects of a namespace in KubeRocketCI, sorted by name. " +
+			"An item is the object that `krci_get_project` gives for the Project. " +
+			"`search` matches a part of the name and is not case sensitive. " +
+			pageLine + " A cursor is valid only with the same `namespace`, `type` and `search`. " +
+			"An empty first page: no Project of the namespace matches the filters. " +
+			"A namespace that does not exist gives an empty list to a Caller with a cluster-wide right to list Projects, " +
+			"and `permission_denied` to a Caller with no right in that namespace. " +
+			ciToolLine,
+		Annotations: readAnnotations,
+	},
+	rules: map[string]propertyRule{"type": {enum: projectTypes}},
+	request: func(in listProjectsInput) krciapi.Request {
+		params := restapi.ProjectListParams(in)
+
+		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+			return api.ProjectList(ctx, &params)
+		}
+	},
+}
+
+type projectQuery struct {
+	Namespace *string `json:"namespace,omitempty" jsonschema:"The namespace of the Project. Default: the default namespace of the KubeRocketCI API."`
+}
+
+type getProjectInput struct {
+	Project string `json:"project" jsonschema:"The Project name: lowercase letters, digits, dashes and dots, at most 253 characters."`
+	projectQuery
+}
+
+var getProject = tool[getProjectInput]{
+	definition: mcp.Tool{
+		Name:  "krci_get_project",
+		Title: "Get a Project",
+		Description: "Reads one Project of KubeRocketCI by its name: type, language, build tool, framework, " +
+			"Git server, repository address, default Branch, CI tool, versioning type, status and `portalUrl`. " +
+			"`available` is false until the platform has set up the Project. " +
+			"A wrong name gives the error `project_not_found`. " +
+			projectNamespaceLine + " " +
+			ciToolLine,
+		Annotations: readAnnotations,
+	},
+	rules: map[string]propertyRule{"project": subdomainName},
+	request: func(in getProjectInput) krciapi.Request {
+		params := restapi.ProjectGetParams(in.projectQuery)
+
+		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+			return api.ProjectGet(ctx, in.Project, &params)
 		}
 	},
 }

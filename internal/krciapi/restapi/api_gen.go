@@ -9343,7 +9343,7 @@ type BranchListResponse struct {
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
 		Items []struct {
-			// Available True when the status is `created`. The build call starts a build only then.
+			// Available True when the status is `created` and the Branch is not stale. The build call starts a build only then.
 			Available     bool    `json:"available"`
 			BuildPipeline *string `json:"buildPipeline"`
 
@@ -9353,7 +9353,7 @@ type BranchListResponse struct {
 			// LastSuccessfulBuild Build number. Null before the first successful build.
 			LastSuccessfulBuild *string `json:"lastSuccessfulBuild"`
 
-			// Message The detailed message of the status.
+			// Message The detailed message of the status. For a stale Branch with the status `created`: the message of the `Stale` condition, null with no `Stale` condition.
 			Message *string `json:"message"`
 
 			// Name The Git branch name. It identifies the Branch in its Project.
@@ -9365,6 +9365,9 @@ type BranchListResponse struct {
 			Release          bool    `json:"release"`
 			ReviewPipeline   *string `json:"reviewPipeline"`
 			SecurityPipeline *string `json:"securityPipeline"`
+
+			// Stale True when the codebase operator did not find the Git branch in the Git repository at its last check. False for the default Branch of the Project: the operator does not check it.
+			Stale bool `json:"stale"`
 
 			// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
 			Status *string `json:"status"`
@@ -9391,7 +9394,7 @@ type BranchListResponse struct {
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r BranchListResponse) GetJSON200() *struct {
 	Items []struct {
-		// Available True when the status is `created`. The build call starts a build only then.
+		// Available True when the status is `created` and the Branch is not stale. The build call starts a build only then.
 		Available     bool    `json:"available"`
 		BuildPipeline *string `json:"buildPipeline"`
 
@@ -9401,7 +9404,7 @@ func (r BranchListResponse) GetJSON200() *struct {
 		// LastSuccessfulBuild Build number. Null before the first successful build.
 		LastSuccessfulBuild *string `json:"lastSuccessfulBuild"`
 
-		// Message The detailed message of the status.
+		// Message The detailed message of the status. For a stale Branch with the status `created`: the message of the `Stale` condition, null with no `Stale` condition.
 		Message *string `json:"message"`
 
 		// Name The Git branch name. It identifies the Branch in its Project.
@@ -9413,6 +9416,9 @@ func (r BranchListResponse) GetJSON200() *struct {
 		Release          bool    `json:"release"`
 		ReviewPipeline   *string `json:"reviewPipeline"`
 		SecurityPipeline *string `json:"securityPipeline"`
+
+		// Stale True when the codebase operator did not find the Git branch in the Git repository at its last check. False for the default Branch of the Project: the operator does not check it.
+		Stale bool `json:"stale"`
 
 		// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
 		Status *string `json:"status"`
@@ -9486,7 +9492,7 @@ type BranchGetResponse struct {
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
 	JSON200 *struct {
-		// Available True when the status is `created`. The build call starts a build only then.
+		// Available True when the status is `created` and the Branch is not stale. The build call starts a build only then.
 		Available     bool    `json:"available"`
 		BuildPipeline *string `json:"buildPipeline"`
 
@@ -9496,7 +9502,7 @@ type BranchGetResponse struct {
 		// LastSuccessfulBuild Build number. Null before the first successful build.
 		LastSuccessfulBuild *string `json:"lastSuccessfulBuild"`
 
-		// Message The detailed message of the status.
+		// Message The detailed message of the status. For a stale Branch with the status `created`: the message of the `Stale` condition, null with no `Stale` condition.
 		Message *string `json:"message"`
 
 		// Name The Git branch name. It identifies the Branch in its Project.
@@ -9508,6 +9514,9 @@ type BranchGetResponse struct {
 		Release          bool    `json:"release"`
 		ReviewPipeline   *string `json:"reviewPipeline"`
 		SecurityPipeline *string `json:"securityPipeline"`
+
+		// Stale True when the codebase operator did not find the Git branch in the Git repository at its last check. False for the default Branch of the Project: the operator does not check it.
+		Stale bool `json:"stale"`
 
 		// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
 		Status *string `json:"status"`
@@ -9531,7 +9540,7 @@ type BranchGetResponse struct {
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
 func (r BranchGetResponse) GetJSON200() *struct {
-	// Available True when the status is `created`. The build call starts a build only then.
+	// Available True when the status is `created` and the Branch is not stale. The build call starts a build only then.
 	Available     bool    `json:"available"`
 	BuildPipeline *string `json:"buildPipeline"`
 
@@ -9541,7 +9550,7 @@ func (r BranchGetResponse) GetJSON200() *struct {
 	// LastSuccessfulBuild Build number. Null before the first successful build.
 	LastSuccessfulBuild *string `json:"lastSuccessfulBuild"`
 
-	// Message The detailed message of the status.
+	// Message The detailed message of the status. For a stale Branch with the status `created`: the message of the `Stale` condition, null with no `Stale` condition.
 	Message *string `json:"message"`
 
 	// Name The Git branch name. It identifies the Branch in its Project.
@@ -9553,6 +9562,9 @@ func (r BranchGetResponse) GetJSON200() *struct {
 	Release          bool    `json:"release"`
 	ReviewPipeline   *string `json:"reviewPipeline"`
 	SecurityPipeline *string `json:"securityPipeline"`
+
+	// Stale True when the codebase operator did not find the Git branch in the Git repository at its last check. False for the default Branch of the Project: the operator does not check it.
+	Stale bool `json:"stale"`
 
 	// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
 	Status *string `json:"status"`
@@ -12521,7 +12533,7 @@ func ParseBranchListResponse(rsp *http.Response) (*BranchListResponse, error) {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
 			Items []struct {
-				// Available True when the status is `created`. The build call starts a build only then.
+				// Available True when the status is `created` and the Branch is not stale. The build call starts a build only then.
 				Available     bool    `json:"available"`
 				BuildPipeline *string `json:"buildPipeline"`
 
@@ -12531,7 +12543,7 @@ func ParseBranchListResponse(rsp *http.Response) (*BranchListResponse, error) {
 				// LastSuccessfulBuild Build number. Null before the first successful build.
 				LastSuccessfulBuild *string `json:"lastSuccessfulBuild"`
 
-				// Message The detailed message of the status.
+				// Message The detailed message of the status. For a stale Branch with the status `created`: the message of the `Stale` condition, null with no `Stale` condition.
 				Message *string `json:"message"`
 
 				// Name The Git branch name. It identifies the Branch in its Project.
@@ -12543,6 +12555,9 @@ func ParseBranchListResponse(rsp *http.Response) (*BranchListResponse, error) {
 				Release          bool    `json:"release"`
 				ReviewPipeline   *string `json:"reviewPipeline"`
 				SecurityPipeline *string `json:"securityPipeline"`
+
+				// Stale True when the codebase operator did not find the Git branch in the Git repository at its last check. False for the default Branch of the Project: the operator does not check it.
+				Stale bool `json:"stale"`
 
 				// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
 				Status *string `json:"status"`
@@ -12615,7 +12630,7 @@ func ParseBranchGetResponse(rsp *http.Response) (*BranchGetResponse, error) {
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
-			// Available True when the status is `created`. The build call starts a build only then.
+			// Available True when the status is `created` and the Branch is not stale. The build call starts a build only then.
 			Available     bool    `json:"available"`
 			BuildPipeline *string `json:"buildPipeline"`
 
@@ -12625,7 +12640,7 @@ func ParseBranchGetResponse(rsp *http.Response) (*BranchGetResponse, error) {
 			// LastSuccessfulBuild Build number. Null before the first successful build.
 			LastSuccessfulBuild *string `json:"lastSuccessfulBuild"`
 
-			// Message The detailed message of the status.
+			// Message The detailed message of the status. For a stale Branch with the status `created`: the message of the `Stale` condition, null with no `Stale` condition.
 			Message *string `json:"message"`
 
 			// Name The Git branch name. It identifies the Branch in its Project.
@@ -12637,6 +12652,9 @@ func ParseBranchGetResponse(rsp *http.Response) (*BranchGetResponse, error) {
 			Release          bool    `json:"release"`
 			ReviewPipeline   *string `json:"reviewPipeline"`
 			SecurityPipeline *string `json:"securityPipeline"`
+
+			// Stale True when the codebase operator did not find the Git branch in the Git repository at its last check. False for the default Branch of the Project: the operator does not check it.
+			Stale bool `json:"stale"`
 
 			// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
 			Status *string `json:"status"`

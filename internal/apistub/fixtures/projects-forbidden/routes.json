@@ -1,0 +1,37 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 403,
+    "files": [
+      "projects-403.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects",
+    "queries": [
+      "namespace=no-such-ns"
+    ],
+    "status": 403,
+    "files": [
+      "projects-namespace-no-such-ns-403.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 403,
+    "files": [
+      "project-my-app-403.json"
+    ]
+  }
+]
