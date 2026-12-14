@@ -1,0 +1,199 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments",
+    "queries": [
+      "",
+      "namespace=team-a",
+      "limit=50",
+      "limit=50&namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "deployments.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments",
+    "queries": [
+      "limit=2",
+      "limit=2&namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "deployments-limit-2.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments",
+    "queries": [
+      "cursor=eyJ2IjoxLCJxIjoiWVpkR0N1Q3JQZTZqZ2E4WUFJVzBjWCIsImsiOltdLCJuIjoic2hvcCJ9&limit=2"
+    ],
+    "status": 200,
+    "files": [
+      "deployments-limit-2-page-2.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments",
+    "queries": [
+      "namespace=no-such-ns"
+    ],
+    "status": 200,
+    "files": [
+      "deployments-namespace-no-such-ns.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments",
+    "queries": [
+      "limit=101"
+    ],
+    "status": 400,
+    "files": [
+      "deployments-limit-101-400.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments",
+    "queries": [
+      "limit=0"
+    ],
+    "status": 400,
+    "files": [
+      "deployments-limit-0-400.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/billing/environments",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "environments-billing.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/shop/environments",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "environments-shop.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/web/environments",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "environments-web.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/wiki/environments",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "environments-wiki.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/shop/environments",
+    "queries": [
+      "limit=2",
+      "limit=2&namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "environments-shop-limit-2.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/shop/environments",
+    "queries": [
+      "cursor=eyJ2IjoxLCJxIjoiTU9ocTFCRGZIb0c3RnpDZHBXYUxpdCIsImsiOlsxLCJ1YXQiXSwibiI6InNob3AtdWF0In0&limit=2"
+    ],
+    "status": 200,
+    "files": [
+      "environments-shop-limit-2-page-2.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/billing/environments",
+    "queries": [
+      "cursor=eyJ2IjoxLCJxIjoiTU9ocTFCRGZIb0c3RnpDZHBXYUxpdCIsImsiOlsxLCJ1YXQiXSwibiI6InNob3AtdWF0In0&limit=2"
+    ],
+    "status": 400,
+    "files": [
+      "environments-billing-limit-2-cursor-400.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/billing/environments",
+    "queries": [
+      "limit=101"
+    ],
+    "status": 400,
+    "files": [
+      "environments-billing-limit-101-400.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/billing/environments",
+    "queries": [
+      "limit=0"
+    ],
+    "status": 400,
+    "files": [
+      "environments-billing-limit-0-400.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/billing/environments",
+    "queries": [
+      "namespace=no-such-ns"
+    ],
+    "status": 404,
+    "files": [
+      "environments-billing-namespace-no-such-ns-404.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/payments/environments",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 404,
+    "files": [
+      "environments-payments-404.json"
+    ]
+  }
+]

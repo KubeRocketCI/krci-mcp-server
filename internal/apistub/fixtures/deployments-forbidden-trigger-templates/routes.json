@@ -1,0 +1,14 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/billing/environments",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 403,
+    "files": [
+      "environments-billing-403.json"
+    ]
+  }
+]

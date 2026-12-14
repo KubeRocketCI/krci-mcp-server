@@ -15,6 +15,7 @@ var toolsets = []toolset{
 		listPipelineRuns, getPipelineRun, getPipelineRunLogs, startPipelineRun, stopPipelineRun,
 	}},
 	{name: "projects", tools: []serverTool{listProjects, getProject, startBuild}},
+	{name: "deployments", tools: []serverTool{listDeployments, listEnvironments}},
 }
 
 var (
@@ -72,7 +73,8 @@ var subdomainName = propertyRule{
 	maxLength: 253,
 }
 
-// listInput, getQuery, logsQuery, listProjectsInput and projectQuery convert to the generated parameters of their call:
+// listInput, getQuery, logsQuery, listProjectsInput, projectQuery, listDeploymentsInput and environmentsQuery
+// convert to the generated parameters of their call:
 // a field change in the contract copy fails the build.
 type listInput struct {
 	Namespace    *string                              `json:"namespace,omitempty" jsonschema:"The namespace of the PipelineRuns. Default: the default namespace of the KubeRocketCI API."`
@@ -240,6 +242,78 @@ var getProject = tool[getProjectInput]{
 
 		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
 			return api.ProjectGet(ctx, in.Project, &params)
+		}
+	},
+}
+
+type listDeploymentsInput struct {
+	Namespace *string `json:"namespace,omitempty" jsonschema:"The namespace of the Deployments. Default: the default namespace of the KubeRocketCI API."`
+	Limit     *int    `json:"limit,omitempty" jsonschema:"The maximum number of items, 1 to 100. Default 50."`
+	Cursor    *string `json:"cursor,omitempty" jsonschema:"The nextCursor of the last result, with the same namespace."`
+}
+
+var listDeployments = tool[listDeploymentsInput]{
+	definition: mcp.Tool{
+		Name:  "krci_list_deployments",
+		Title: "List Deployments",
+		Description: "Lists the Deployments of a namespace in KubeRocketCI, sorted by name. " +
+			"An item has `projects`, the Projects that the Deployment deploys, " +
+			"and `environments`, the Environment names by their order, then by name. " +
+			"`krci_list_environments` gives the cluster and the target namespace of each Environment. " +
+			"`available` is false until the platform has set up the Deployment; `message` is the detail of `status`. " +
+			pageLine + " A cursor is valid only with the same `namespace`. " +
+			"An empty first page: the namespace has no Deployment. " +
+			"A namespace that does not exist gives an empty list to a Caller with a cluster-wide right " +
+			"to list Deployments and Environments, and `permission_denied` to a Caller with no right in that namespace.",
+		Annotations: readAnnotations,
+	},
+	request: func(in listDeploymentsInput) krciapi.Request {
+		params := restapi.DeploymentListParams(in)
+
+		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+			return api.DeploymentList(ctx, &params)
+		}
+	},
+}
+
+type environmentsQuery struct {
+	Namespace *string `json:"namespace,omitempty" jsonschema:"The namespace of the Deployment. Default: the default namespace of the KubeRocketCI API."`
+	Limit     *int    `json:"limit,omitempty" jsonschema:"The maximum number of items, 1 to 100. Default 50."`
+	Cursor    *string `json:"cursor,omitempty" jsonschema:"The nextCursor of the last result, with the same namespace and deployment."`
+}
+
+type listEnvironmentsInput struct {
+	Deployment string `json:"deployment" jsonschema:"The Deployment name: lowercase letters, digits, dashes and dots, at most 253 characters."`
+	environmentsQuery
+}
+
+var listEnvironments = tool[listEnvironmentsInput]{
+	definition: mcp.Tool{
+		Name:  "krci_list_environments",
+		Title: "List the Environments of a Deployment",
+		Description: "Lists the Environments of one Deployment of KubeRocketCI, sorted by `order`, then by name. " +
+			"An item has the cluster, the target namespace, the trigger type, the deploy and clean Pipelines, " +
+			"the quality gates, the status and `portalUrl`. " +
+			"`namespace` and `cluster` of an Environment are the deploy target, not the namespace of the request. " +
+			"The cluster `in-cluster` is the cluster of the platform. " +
+			"Two Environments of a Deployment can have the same name. " +
+			"`available` is false until the platform has set up the Environment; `message` is the detail of `status`. " +
+			"`portalUrl` is null when the Portal has no page for the Environment. " +
+			"`deployPipeline` and `cleanPipeline` are null when the Pipeline cannot be determined; " +
+			"`cleanPipeline` is also null for an Environment with no clean run. " +
+			pageLine + " A cursor is valid only with the same `namespace` and `deployment`. " +
+			"An empty first page: the Deployment has no Environment. " +
+			"A wrong Deployment name gives the error `deployment_not_found`. " +
+			"A namespace that does not exist gives `deployment_not_found` to a Caller with a cluster-wide right " +
+			"to get Deployments, and `permission_denied` to a Caller with no right in that namespace.",
+		Annotations: readAnnotations,
+	},
+	rules: map[string]propertyRule{"deployment": subdomainName},
+	request: func(in listEnvironmentsInput) krciapi.Request {
+		params := restapi.EnvironmentListParams(in.environmentsQuery)
+
+		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+			return api.EnvironmentList(ctx, in.Deployment, &params)
 		}
 	},
 }

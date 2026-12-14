@@ -1,0 +1,67 @@
+{
+  "items": [
+    {
+      "name": "billing",
+      "namespace": "team-a",
+      "description": null,
+      "projects": [
+        "my-app"
+      ],
+      "environments": [
+        "qa",
+        "uat"
+      ],
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/cdpipelines/team-a/billing"
+    },
+    {
+      "name": "shop",
+      "namespace": "team-a",
+      "description": null,
+      "projects": [
+        "my-app"
+      ],
+      "environments": [
+        "qa",
+        "uat",
+        "qa",
+        "perf"
+      ],
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/cdpipelines/team-a/shop"
+    },
+    {
+      "name": "web",
+      "namespace": "team-a",
+      "description": null,
+      "projects": [
+        "my-app"
+      ],
+      "environments": [
+        "dev"
+      ],
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/cdpipelines/team-a/web"
+    },
+    {
+      "name": "wiki",
+      "namespace": "team-a",
+      "description": null,
+      "projects": [
+        "my-app"
+      ],
+      "environments": [],
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/cdpipelines/team-a/wiki"
+    }
+  ],
+  "nextCursor": null
+}

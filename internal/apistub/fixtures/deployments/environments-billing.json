@@ -1,0 +1,49 @@
+{
+  "items": [
+    {
+      "name": "qa",
+      "deployment": "billing",
+      "order": 0,
+      "cluster": "in-cluster",
+      "namespace": "team-a-billing-qa",
+      "triggerType": "Manual",
+      "deployPipeline": "deploy",
+      "cleanPipeline": null,
+      "qualityGates": [
+        {
+          "type": "manual",
+          "name": "manual",
+          "autotestProject": null,
+          "autotestBranch": null
+        }
+      ],
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/cdpipelines/team-a/billing/stages/qa"
+    },
+    {
+      "name": "uat",
+      "deployment": "billing",
+      "order": 1,
+      "cluster": "in-cluster",
+      "namespace": "team-a-billing-uat",
+      "triggerType": "Manual",
+      "deployPipeline": "deploy",
+      "cleanPipeline": null,
+      "qualityGates": [
+        {
+          "type": "manual",
+          "name": "manual",
+          "autotestProject": null,
+          "autotestBranch": null
+        }
+      ],
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/cdpipelines/team-a/billing/stages/uat"
+    }
+  ],
+  "nextCursor": null
+}

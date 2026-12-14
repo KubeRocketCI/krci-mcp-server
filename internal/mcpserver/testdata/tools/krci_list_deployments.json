@@ -1,0 +1,29 @@
+{
+  "annotations": {
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true,
+    "title": "List Deployments"
+  },
+  "description": "Lists the Deployments of a namespace in KubeRocketCI, sorted by name. An item has `projects`, the Projects that the Deployment deploys, and `environments`, the Environment names by their order, then by name. `krci_list_environments` gives the cluster and the target namespace of each Environment. `available` is false until the platform has set up the Deployment; `message` is the detail of `status`. `nextCursor` is null on the last page; a page after a cursor can be empty. A cursor is valid only with the same `namespace`. An empty first page: the namespace has no Deployment. A namespace that does not exist gives an empty list to a Caller with a cluster-wide right to list Deployments and Environments, and `permission_denied` to a Caller with no right in that namespace.",
+  "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+      "cursor": {
+        "description": "The nextCursor of the last result, with the same namespace.",
+        "type": "string"
+      },
+      "limit": {
+        "description": "The maximum number of items, 1 to 100. Default 50.",
+        "type": "integer"
+      },
+      "namespace": {
+        "description": "The namespace of the Deployments. Default: the default namespace of the KubeRocketCI API.",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "name": "krci_list_deployments",
+  "title": "List Deployments"
+}

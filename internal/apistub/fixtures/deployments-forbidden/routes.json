@@ -1,0 +1,48 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 403,
+    "files": [
+      "deployments-403.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments",
+    "queries": [
+      "namespace=no-such-ns"
+    ],
+    "status": 403,
+    "files": [
+      "deployments-namespace-no-such-ns-403.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/billing/environments",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 403,
+    "files": [
+      "environments-billing-403.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/billing/environments",
+    "queries": [
+      "namespace=no-such-ns"
+    ],
+    "status": 403,
+    "files": [
+      "environments-billing-namespace-no-such-ns-403.json"
+    ]
+  }
+]
