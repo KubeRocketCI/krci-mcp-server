@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"testing"
 )
 
@@ -24,9 +25,11 @@ var operations = map[string]struct{ method, path, list string }{
 }
 
 type fieldSchema struct {
-	Type  string        `json:"type"`
-	Enum  []any         `json:"enum"`
-	Items *objectSchema `json:"items"`
+	Type      string        `json:"type"`
+	Enum      []any         `json:"enum"`
+	Pattern   string        `json:"pattern"`
+	MaxLength *int          `json:"maxLength"`
+	Items     *objectSchema `json:"items"`
 }
 
 type objectSchema struct {
@@ -79,6 +82,14 @@ func (o contractOperation) requestFields(list string) (fields map[string]fieldSc
 	}
 
 	return fields, required, nil
+}
+
+func maxLengthText(maxLength *int) string {
+	if maxLength == nil {
+		return "none"
+	}
+
+	return strconv.Itoa(*maxLength)
 }
 
 func contractOperations(t *testing.T) map[string]map[string]contractOperation {
@@ -151,6 +162,17 @@ func TestEachToolInputFieldIsARequestFieldOfItsCallInTheContractCopy(t *testing.
 
 			if !equalJSON(t, schema.Enum, contract.Enum) {
 				t.Errorf("tool %s: the input field %s has the values %v, the contract %v", name, field, schema.Enum, contract.Enum)
+			}
+
+			// A tool input field with no pattern or maxLength leaves the check to the KubeRocketCI API.
+			if schema.Pattern != "" && schema.Pattern != contract.Pattern {
+				t.Errorf("tool %s: the input field %s has the pattern %q, the contract %q",
+					name, field, schema.Pattern, contract.Pattern)
+			}
+
+			if schema.MaxLength != nil && (contract.MaxLength == nil || *schema.MaxLength != *contract.MaxLength) {
+				t.Errorf("tool %s: the input field %s has the maxLength %d, the contract %s",
+					name, field, *schema.MaxLength, maxLengthText(contract.MaxLength))
 			}
 		}
 

@@ -35,6 +35,8 @@ var (
 	}
 )
 
+var dnsLabel = propertyRule{pattern: "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$", maxLength: 63}
+
 const noWaitLine = "With no way to wait, give the PipelineRun reference and the Portal link to the user and stop."
 
 var statuses = []any{
@@ -59,8 +61,8 @@ type listInput struct {
 	SourceBranch *string                              `json:"sourceBranch,omitempty" jsonschema:"The Git branch that a change comes from. Matches each PipelineRun type with a change number. Needs project."`
 	Type         *string                              `json:"type,omitempty" jsonschema:"The pipeline type, for example review, build, deploy."`
 	Status       *restapi.PipelineRunListParamsStatus `json:"status,omitempty" jsonschema:"Pending, Running and Cancelling mean in progress; the other values are end statuses."`
-	Deployment   *string                              `json:"deployment,omitempty" jsonschema:"The Deployment name."`
-	Environment  *string                              `json:"environment,omitempty" jsonschema:"The Environment name in the Deployment. Needs deployment."`
+	Deployment   *string                              `json:"deployment,omitempty" jsonschema:"The Deployment name: lowercase letters, digits and dashes, at most 63 characters."`
+	Environment  *string                              `json:"environment,omitempty" jsonschema:"The Environment name in the Deployment: lowercase letters, digits and dashes, at most 63 characters. Needs deployment."`
 	Limit        *int                                 `json:"limit,omitempty" jsonschema:"The maximum number of items, 1 to 50. Default 10."`
 	Cursor       *string                              `json:"cursor,omitempty" jsonschema:"The nextCursor of the last result, with the same filters."`
 }
@@ -81,7 +83,7 @@ var listPipelineRuns = tool[listInput]{
 			"with `notConfigured` or `unreachable`, the items are the live PipelineRuns only.",
 		Annotations: readAnnotations,
 	},
-	enums: map[string][]any{"status": statuses},
+	rules: map[string]propertyRule{"status": {enum: statuses}, "deployment": dnsLabel, "environment": dnsLabel},
 	request: func(in listInput) krciapi.Request {
 		params := restapi.PipelineRunListParams(in)
 

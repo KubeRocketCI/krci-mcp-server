@@ -26,11 +26,15 @@
         "type": "string"
       },
       "deployment": {
-        "description": "The Deployment name.",
+        "description": "The Deployment name: lowercase letters, digits and dashes, at most 63 characters.",
+        "maxLength": 63,
+        "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
         "type": "string"
       },
       "environment": {
-        "description": "The Environment name in the Deployment. Needs deployment.",
+        "description": "The Environment name in the Deployment: lowercase letters, digits and dashes, at most 63 characters. Needs deployment.",
+        "maxLength": 63,
+        "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
         "type": "string"
       },
       "limit": {

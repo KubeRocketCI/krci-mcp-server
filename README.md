@@ -161,6 +161,7 @@ volumes:
 
 - Success: one text block, the API response as compact JSON.
 - API error: `isError`, the API error object unchanged.
+- Input that fails the tool input schema: `isError`, the validation text of the MCP SDK with the path of the field, no `reason`, no request.
 - Error of the server: `isError`, `reason` and `message`, no error code: `token_unavailable`, `api_unreachable`, `api_timeout`, `api_response_invalid`, `api_version_mismatch`.
 - One tool request for each tool call; the contract version read can precede it. Time limit: 45 seconds, for the read and the tool request together. No retry.
 - Contract version read: `contractVersion` of `GET /rest/v1/config`, before a tool request when no match is kept. A match is kept 5 minutes; a mismatch or a failed read is not kept. Calls that start together with no kept match each send a read: N such calls send N reads.
@@ -180,7 +181,7 @@ volumes:
 | `make build-stub` | Stub of the KubeRocketCI API in `dist/`; no release holds it |
 
 - A change of a tool name, description, annotation or input schema fails the build until the stored copy in `internal/mcpserver/testdata/tools/` is updated.
-- A tool input field that is not a request field of the API contract fails a test.
+- A tool input field that is not a request field of the API contract fails a test, and so does a field whose type, values, `pattern` or `maxLength` differ from the request field.
 - Tool names, descriptions and input schemas change only with a pass of the evaluation set: [evals/README.md](./evals/README.md).
 - The tests of the tools and the evaluation set use the fixed files in `internal/apistub/fixtures/`. A file that is not an answer of its call in the API contract fails a test.
 

@@ -24,13 +24,20 @@ type serverTool interface {
 
 type tool[In any] struct {
 	definition mcp.Tool
-	enums      map[string][]any
+	rules      map[string]propertyRule
 	request    func(in In) krciapi.Request
+}
+
+// propertyRule adds what jsonschema.For cannot read from the struct tags.
+type propertyRule struct {
+	enum      []any
+	pattern   string
+	maxLength int
 }
 
 func (t tool[In]) add(server *mcp.Server, client *krciapi.Client) {
 	definition := t.definition
-	definition.InputSchema = inputSchema[In](t.enums)
+	definition.InputSchema = inputSchema[In](t.rules)
 
 	// A host shows the annotation title when the tool has no title (go-sdk v1.9.1, mcp/protocol.go:2050).
 	// Not confirmed: which hosts read the annotation title only.
@@ -45,19 +52,38 @@ func (t tool[In]) add(server *mcp.Server, client *krciapi.Client) {
 	mcp.AddTool(server, &definition, handler)
 }
 
-func inputSchema[In any](enums map[string][]any) *jsonschema.Schema {
+func inputSchema[In any](rules map[string]propertyRule) *jsonschema.Schema {
 	schema, err := jsonschema.For[In](nil)
 	if err != nil {
 		panic(fmt.Sprintf("input schema: %v", err))
 	}
 
-	for name, property := range schema.Properties {
-		// A pointer field is optional and takes no null: the contract has no null in a request.
-		if types := slices.DeleteFunc(property.Types, func(t string) bool { return t == "null" }); len(types) == 1 {
-			property.Type, property.Types = types[0], nil
+	for name, r := range rules {
+		if _, ok := schema.Properties[name]; !ok {
+			panic(fmt.Sprintf("input schema: a rule for %s, which is no input property", name))
 		}
 
-		property.Enum = enums[name]
+		if r.maxLength < 0 {
+			panic(fmt.Sprintf("input schema: %s has the maxLength %d", name, r.maxLength))
+		}
+	}
+
+	for name, property := range schema.Properties {
+		// A pointer field is optional and takes no null: the contract has no null in a request.
+		types := slices.DeleteFunc(property.Types, func(t string) bool { return t == "null" })
+		if len(types) == 1 {
+			property.Type, property.Types = types[0], nil
+		} else {
+			property.Types = types
+		}
+
+		r := rules[name]
+		property.Enum = r.enum
+		property.Pattern = r.pattern
+
+		if r.maxLength > 0 {
+			property.MaxLength = &r.maxLength
+		}
 	}
 
 	return schema
