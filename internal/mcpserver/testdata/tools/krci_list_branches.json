@@ -1,0 +1,38 @@
+{
+  "annotations": {
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true,
+    "title": "List the Branches of a Project"
+  },
+  "description": "Lists the Branches of a Project in KubeRocketCI, sorted by the Git branch name. An item is the object that `krci_get_branch` gives for the Branch. `nextCursor` is null on the last page; a page after a cursor can be empty. A cursor is valid only with the same `namespace` and `project`. An empty first page: the Project has no Branch. A wrong Project name gives the error `project_not_found`. A namespace that does not exist gives `project_not_found` to a Caller with a cluster-wide right to get Projects, and `permission_denied` to a Caller with no right in that namespace. The identity of a Branch is its Git branch name in its Project. `status` is the status that the platform reports, for example `created`, `in_progress`, `failed`. `available` is true when `status` is `created` and the Branch is not stale; `krci_start_build` starts a build only then. `stale` is true when the codebase operator did not find the Git branch in the Git repository at its last check; it is false for the default Branch of the Project.",
+  "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+      "cursor": {
+        "description": "The nextCursor of the last result, with the same namespace and project.",
+        "type": "string"
+      },
+      "limit": {
+        "description": "The maximum number of items, 1 to 100. Default 50.",
+        "type": "integer"
+      },
+      "namespace": {
+        "description": "The namespace of the Project. Default: the default namespace of the KubeRocketCI API.",
+        "type": "string"
+      },
+      "project": {
+        "description": "The Project name: lowercase letters, digits, dashes and dots, at most 253 characters.",
+        "maxLength": 253,
+        "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "project"
+    ],
+    "type": "object"
+  },
+  "name": "krci_list_branches",
+  "title": "List the Branches of a Project"
+}

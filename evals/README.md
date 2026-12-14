@@ -59,7 +59,7 @@ make eval
 - Program: `cmd/krci-api-stub`, built into `dist/` by `make build-stub`. Fixed files: `internal/apistub/fixtures/`, one directory for each scenario.
 - A fixed file is an answer of the KubeRocketCI API to a real run on GitLab, with fake names and addresses.
 - A `nextCursor` is base64url JSON that holds the last name and a hash of the list filters, the namespace among them. In a fixed file it is the captured cursor encoded again with the fake name and the hash of the fake filters, by the Portal algorithm (`packages/trpc/src/utils/listCursor/index.ts` of `krci-portal`).
-- `routes.json` of a scenario gives each request its files. The stub matches a request by method, path and query.
+- `routes.json` of a scenario gives each request its files. The stub matches a request by method, path and query. The path of a route is the path as sent: a slash in a Git branch name is `%2F`.
 - A route with `body`: the JSON body of the request must hold each field of it with an equal value. A request that does not is a request with no file: `stubGaps` holds its body and the fields of the route, the answer to the model holds neither. `body` is for `POST`, `PUT` and `PATCH`; its fields are request fields of the call in the contract copy. One route for each method, path and query: `body` does not select between two routes. Cases 9, 10 and 11 use it: a call with no `params`, with different ones, or with a different PipelineRun, is a stub gap.
 - A repeated request gets the next file; the last file answers each later request. The queries of one route share the sequence.
 - A route with more than one query: the API gave the same answer to each.

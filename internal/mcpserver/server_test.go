@@ -80,7 +80,7 @@ func newPortalStub(t *testing.T, config, respond http.HandlerFunc) (*httptest.Se
 		stub.mu.Lock()
 		stub.requests = append(stub.requests, request{
 			method: req.Method,
-			path:   req.URL.Path,
+			path:   req.URL.EscapedPath(),
 			query:  req.URL.Query().Encode(),
 			body:   string(body),
 			bearer: strings.TrimPrefix(req.Header.Get("Authorization"), "Bearer "),
@@ -191,6 +191,8 @@ func TestToolsListGivesEachToolWithItsAnnotations(t *testing.T) {
 		"krci_get_project":           read,
 		"krci_list_deployments":      read,
 		"krci_list_environments":     read,
+		"krci_list_branches":         read,
+		"krci_get_branch":            read,
 		"krci_start_build":           start,
 		"krci_start_pipeline_run":    start,
 		"krci_stop_pipeline_run": {
@@ -523,6 +525,58 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 				path:   "/rest/v1/deployments/shop.v2-" + strings.Repeat("a", 245) + "/environments",
 			},
 		},
+		{
+			name:      "each field",
+			tool:      "krci_list_branches",
+			arguments: map[string]any{"project": "my-app", "namespace": "team-a", "limit": 2, "cursor": "c-2"},
+			want: request{
+				method: http.MethodGet,
+				path:   "/rest/v1/projects/my-app/branches",
+				query:  "cursor=c-2&limit=2&namespace=team-a",
+			},
+		},
+		{
+			name:      "mandatory fields only",
+			tool:      "krci_list_branches",
+			arguments: map[string]any{"project": "my-app"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app/branches"},
+		},
+		{
+			name:      "each field",
+			tool:      "krci_get_branch",
+			arguments: map[string]any{"project": "my-app", "branch": "main", "namespace": "team-a"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app/branches/main", query: "namespace=team-a"},
+		},
+		{
+			name:      "mandatory fields only",
+			tool:      "krci_get_branch",
+			arguments: map[string]any{"project": "my-app", "branch": "main"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app/branches/main"},
+		},
+		{
+			name:      "Git branch name with slashes",
+			tool:      "krci_get_branch",
+			arguments: map[string]any{"project": "my-app", "branch": "release/1.0/hotfix"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app/branches/release%2F1.0%2Fhotfix"},
+		},
+		{
+			name:      "Git branch name with URL characters",
+			tool:      "krci_get_branch",
+			arguments: map[string]any{"project": "my-app", "branch": "fix/50%-off?#1"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app/branches/fix%2F50%25-off%3F%231"},
+		},
+		{
+			name:      "Git branch name of dots and a slash",
+			tool:      "krci_get_branch",
+			arguments: map[string]any{"project": "my-app", "branch": "a/.."},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app/branches/a%2F.."},
+		},
+		{
+			name:      "Git branch name of 253 characters",
+			tool:      "krci_get_branch",
+			arguments: map[string]any{"project": "my-app", "branch": strings.Repeat("b", 253)},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app/branches/" + strings.Repeat("b", 253)},
+		},
 	}
 
 	for _, tt := range tests {
@@ -624,6 +678,8 @@ var validCalls = map[string]map[string]any{
 	"krci_get_project":           {"project": "my-app"},
 	"krci_list_deployments":      {},
 	"krci_list_environments":     {"deployment": "billing"},
+	"krci_list_branches":         {"project": "my-app"},
+	"krci_get_branch":            {"project": "my-app", "branch": "release/1.0"},
 }
 
 func TestAnAPIErrorIsAnIsErrorResultWithTheErrorObjectUnchanged(t *testing.T) {
@@ -867,6 +923,13 @@ func TestInputThatFailsTheInputSchemaIsAnIsErrorResultWithNoRequest(t *testing.T
 		{"null deployment", "krci_list_environments", map[string]any{"deployment": nil}},
 		{"Environment list with an environment", "krci_list_environments",
 			map[string]any{"deployment": "billing", "environment": "qa"}},
+		{"Branch list with no project", "krci_list_branches", map[string]any{"namespace": "team-a"}},
+		{"Branch list limit as text", "krci_list_branches", map[string]any{"project": "my-app", "limit": "2"}},
+		{"Branch list with a search", "krci_list_branches", map[string]any{"project": "my-app", "search": "main"}},
+		{"Branch read with no branch", "krci_get_branch", map[string]any{"project": "my-app"}},
+		{"Branch read with no project", "krci_get_branch", map[string]any{"branch": "main"}},
+		{"null branch", "krci_get_branch", map[string]any{"project": "my-app", "branch": nil}},
+		{"branch as a number", "krci_get_branch", map[string]any{"project": "my-app", "branch": 1}},
 	}
 
 	for _, tt := range tests {

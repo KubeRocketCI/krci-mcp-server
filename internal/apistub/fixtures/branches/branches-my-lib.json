@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "name": "main",
+      "project": "my-lib",
+      "default": true,
+      "release": false,
+      "version": null,
+      "buildPipeline": "gitlab-maven-java17-lib-build-default",
+      "reviewPipeline": "gitlab-maven-java17-lib-review",
+      "securityPipeline": null,
+      "lastSuccessfulBuild": null,
+      "status": "created",
+      "message": null,
+      "available": true,
+      "stale": false,
+      "portalUrl": "https://portal.example.com/c/main/projects/team-a/my-lib?tab=branches"
+    }
+  ],
+  "nextCursor": null
+}

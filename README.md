@@ -11,11 +11,13 @@ The MCP server of KubeRocketCI. It exposes KubeRocketCI operations to AI assista
 | Toolset | Tools |
 |---|---|
 | `pipeline_runs` | `krci_list_pipeline_runs`, `krci_get_pipeline_run`, `krci_get_pipeline_run_logs`, `krci_start_pipeline_run`, `krci_stop_pipeline_run` |
-| `projects` | `krci_list_projects`, `krci_get_project`, `krci_start_build` |
+| `projects` | `krci_list_projects`, `krci_get_project`, `krci_list_branches`, `krci_get_branch`, `krci_start_build` |
 | `deployments` | `krci_list_deployments`, `krci_list_environments` |
 
 - `krci_list_projects` inputs: `namespace`, `type`, `search`, `limit`, `cursor`. Sorted by name; `search` is a part of the name, not case sensitive. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace`, `type` and `search`. An empty first page: no Project of the namespace matches the filters.
 - `krci_get_project` inputs: `project`, `namespace`. A wrong name gives `project_not_found`.
+- `krci_list_branches` inputs: `project`, `namespace`, `limit`, `cursor`. Sorted by the Git branch name. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace` and `project`. An empty first page: the Project has no Branch. A wrong Project gives `project_not_found`.
+- `krci_get_branch` inputs: `project`, `branch`, `namespace`. `branch` is the Git branch name; the server sends each slash as `%2F` and refuses `.` and `..` with no request. Needs a proxy in front of the Portal that passes `%2F` unchanged; through a proxy that decodes it, a Git branch name with a slash gives `NOT_FOUND` with no `reason`. A wrong name gives `branch_not_found`; a Git branch name of two Branches gives `branch_ambiguous`.
 - `krci_list_deployments` inputs: `namespace`, `limit`, `cursor`. Sorted by name; an item has its Projects and its Environment names by order, then by name. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace`. An empty first page: the namespace has no Deployment.
 - `krci_list_environments` inputs: `deployment`, `namespace`, `limit`, `cursor`. Sorted by order, then by name; `namespace` and `cluster` of an Environment are the deploy target, not the namespace of the request. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace` and `deployment`. An empty first page: the Deployment has no Environment. A wrong Deployment gives `deployment_not_found`.
 - `krci_start_build` inputs: `project`, `branch`, `namespace`, `params`.
@@ -128,7 +130,7 @@ Start of a session:
 - Set `KRCI_TOKEN_FILE` to the file of a Kubernetes ServiceAccount token, for example a projected token volume. Do not set `KRCI_TOKEN`.
 - The server reads the file before each call, with the whitespace at the two ends removed. A replaced file needs no restart.
 - An empty file or a file that cannot be read gives the tool error `token_unavailable`; the server sends no request.
-- Rights of the ServiceAccount in the namespace for the ten tools:
+- Rights of the ServiceAccount in the namespace for the twelve tools:
 
 | API group | Resource | Verbs |
 |---|---|---|
@@ -142,7 +144,7 @@ Start of a session:
 | `v2.edp.epam.com` | `cdpipelines` | `get`, `list` |
 | `v2.edp.epam.com` | `stages` | `list` |
 
-- A missing right on PipelineRuns, TaskRuns, Projects, Deployments (`cdpipelines`) or Environments (`stages`), or on TriggerTemplates in `krci_list_environments`, gives the error `permission_denied` with the namespace and the verb. A missing right on a different resource gives `FORBIDDEN` with no `reason`.
+- A missing right on PipelineRuns, TaskRuns, Projects, Deployments (`cdpipelines`) or Environments (`stages`), on TriggerTemplates in `krci_list_environments`, or on Branches (`codebasebranches`) in `krci_list_branches` and `krci_get_branch`, gives the error `permission_denied` with the namespace and the verb. A missing right on a different resource gives `FORBIDDEN` with no `reason`.
 
 Pod of the headless host:
 
@@ -188,7 +190,7 @@ volumes:
 | `make build-stub` | Stub of the KubeRocketCI API in `dist/`; no release holds it |
 
 - A change of a tool name, description, annotation or input schema fails the build until the stored copy in `internal/mcpserver/testdata/tools/` is updated.
-- A tool input field that is not a request field of the API contract fails a test, and so does a field whose type, values, `pattern` or `maxLength` differ from the request field.
+- A tool input field that is not a request field of the API contract fails a test, and so does a field whose type, values, `pattern`, `minLength` or `maxLength` differ from the request field.
 - Tool names, descriptions and input schemas change only with a pass of the evaluation set: [evals/README.md](./evals/README.md).
 - The tests of the tools and the evaluation set use the fixed files in `internal/apistub/fixtures/`. A file that is not an answer of its call in the API contract fails a test.
 

@@ -1,0 +1,127 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches",
+    "queries": [
+      "",
+      "namespace=team-a",
+      "limit=50",
+      "limit=50&namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "branches.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches",
+    "queries": [
+      "limit=1"
+    ],
+    "status": 200,
+    "files": [
+      "branches-limit-1.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches",
+    "queries": [
+      "limit=1&cursor=eyJ2IjoxLCJxIjoiRzhrWmZnaVFCLVgtZVN3Q1FfUGxVSSIsImsiOlsibWFpbiJdLCJuIjoibXktYXBwLW1haW4ifQ"
+    ],
+    "status": 200,
+    "files": [
+      "branches-limit-1-page-2.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches",
+    "queries": [
+      "limit=0"
+    ],
+    "status": 400,
+    "files": [
+      "branches-limit-0-400.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches",
+    "queries": [
+      "limit=101"
+    ],
+    "status": 400,
+    "files": [
+      "branches-limit-101-400.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-lib/branches",
+    "status": 200,
+    "files": [
+      "branches-my-lib.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-lib/branches",
+    "queries": [
+      "limit=1&cursor=eyJ2IjoxLCJxIjoiRzhrWmZnaVFCLVgtZVN3Q1FfUGxVSSIsImsiOlsibWFpbiJdLCJuIjoibXktYXBwLW1haW4ifQ"
+    ],
+    "status": 400,
+    "files": [
+      "branches-my-lib-cursor-of-my-app-400.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-ap/branches",
+    "status": 404,
+    "files": [
+      "branches-my-ap-404.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "branch-main.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/release%2F1.0",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "branch-release-1.0.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/mian",
+    "status": 404,
+    "files": [
+      "branch-mian-404.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-ap/branches/main",
+    "status": 404,
+    "files": [
+      "branch-my-ap-main-404.json"
+    ]
+  }
+]

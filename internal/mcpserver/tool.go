@@ -32,7 +32,9 @@ type tool[In any] struct {
 type propertyRule struct {
 	enum      []any
 	pattern   string
+	minLength int
 	maxLength int
+	notEnum   []any
 }
 
 func (t tool[In]) add(server *mcp.Server, client *krciapi.Client) {
@@ -66,6 +68,10 @@ func inputSchema[In any](rules map[string]propertyRule) *jsonschema.Schema {
 		if r.maxLength < 0 {
 			panic(fmt.Sprintf("input schema: %s has the maxLength %d", name, r.maxLength))
 		}
+
+		if r.minLength < 0 {
+			panic(fmt.Sprintf("input schema: %s has the minLength %d", name, r.minLength))
+		}
 	}
 
 	for name, property := range schema.Properties {
@@ -81,8 +87,16 @@ func inputSchema[In any](rules map[string]propertyRule) *jsonschema.Schema {
 		property.Enum = r.enum
 		property.Pattern = r.pattern
 
+		if r.minLength > 0 {
+			property.MinLength = &r.minLength
+		}
+
 		if r.maxLength > 0 {
 			property.MaxLength = &r.maxLength
+		}
+
+		if len(r.notEnum) > 0 {
+			property.Not = &jsonschema.Schema{Enum: r.notEnum}
 		}
 	}
 

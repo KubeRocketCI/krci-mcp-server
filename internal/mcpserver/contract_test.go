@@ -26,12 +26,15 @@ var operations = map[string]struct{ method, path, list string }{
 	"krci_get_project":           {method: "get", path: "/v1/projects/{project}"},
 	"krci_list_deployments":      {method: "get", path: "/v1/deployments"},
 	"krci_list_environments":     {method: "get", path: "/v1/deployments/{deployment}/environments"},
+	"krci_list_branches":         {method: "get", path: "/v1/projects/{project}/branches"},
+	"krci_get_branch":            {method: "get", path: "/v1/projects/{project}/branches/{branch}"},
 }
 
 type fieldSchema struct {
 	Type      string        `json:"type"`
 	Enum      []any         `json:"enum"`
 	Pattern   string        `json:"pattern"`
+	MinLength *int          `json:"minLength"`
 	MaxLength *int          `json:"maxLength"`
 	Items     *objectSchema `json:"items"`
 }
@@ -88,12 +91,12 @@ func (o contractOperation) requestFields(list string) (fields map[string]fieldSc
 	return fields, required, nil
 }
 
-func maxLengthText(maxLength *int) string {
-	if maxLength == nil {
+func lengthText(length *int) string {
+	if length == nil {
 		return "none"
 	}
 
-	return strconv.Itoa(*maxLength)
+	return strconv.Itoa(*length)
 }
 
 func contractOperations(t *testing.T) map[string]map[string]contractOperation {
@@ -176,7 +179,12 @@ func TestEachToolInputFieldIsARequestFieldOfItsCallInTheContractCopy(t *testing.
 
 			if schema.MaxLength != nil && (contract.MaxLength == nil || *schema.MaxLength != *contract.MaxLength) {
 				t.Errorf("tool %s: the input field %s has the maxLength %d, the contract %s",
-					name, field, *schema.MaxLength, maxLengthText(contract.MaxLength))
+					name, field, *schema.MaxLength, lengthText(contract.MaxLength))
+			}
+
+			if schema.MinLength != nil && (contract.MinLength == nil || *schema.MinLength != *contract.MinLength) {
+				t.Errorf("tool %s: the input field %s has the minLength %d, the contract %s",
+					name, field, *schema.MinLength, lengthText(contract.MinLength))
 			}
 		}
 

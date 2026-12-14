@@ -1,0 +1,16 @@
+{
+  "name": "patch/retries",
+  "project": "my-app",
+  "default": false,
+  "release": false,
+  "version": null,
+  "buildPipeline": "gitlab-go-gin-app-build-default",
+  "reviewPipeline": "gitlab-go-gin-app-review",
+  "securityPipeline": null,
+  "lastSuccessfulBuild": null,
+  "status": "created",
+  "message": "Branch was not found in the git repository",
+  "available": false,
+  "stale": true,
+  "portalUrl": "https://portal.example.com/c/main/projects/team-a/my-app?tab=branches"
+}

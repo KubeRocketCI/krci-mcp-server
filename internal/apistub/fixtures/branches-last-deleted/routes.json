@@ -1,0 +1,24 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches",
+    "queries": [
+      "limit=2"
+    ],
+    "status": 200,
+    "files": [
+      "branches-limit-2.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches",
+    "queries": [
+      "limit=2&cursor=eyJ2IjoxLCJxIjoiRzhrWmZnaVFCLVgtZVN3Q1FfUGxVSSIsImsiOlsicmVsZWFzZS8xLjAiXSwibiI6Im15LWFwcC1yZWxlYXNlLTEtMCJ9"
+    ],
+    "status": 200,
+    "files": [
+      "branches-limit-2-page-2.json"
+    ]
+  }
+]

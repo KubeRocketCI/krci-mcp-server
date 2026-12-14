@@ -1,0 +1,30 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches",
+    "status": 200,
+    "files": [
+      "branches.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/feature%2Fgreeting",
+    "status": 409,
+    "files": [
+      "branch-feature-greeting-409.json"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/build",
+    "body": {
+      "project": "my-app",
+      "branch": "feature/greeting"
+    },
+    "status": 409,
+    "files": [
+      "build-feature-greeting-409.json"
+    ]
+  }
+]
