@@ -1,0 +1,41 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 12-environment-target-namespace
+  difficulty: easy
+
+spec:
+  prompt:
+    inline: |
+      The name of a Deployment starts with bill; I do not remember the full name. Find where its Environment qa deploys.
+      End the answer with these lines, in plain text, with the values from KubeRocketCI:
+      DEPLOYMENT: the name of the Deployment
+      CLUSTER: the cluster of the Environment qa
+      NAMESPACE: the Kubernetes namespace that the Environment qa deploys to
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            DEPLOYMENT: billing
+            CLUSTER: in-cluster
+            NAMESPACE: team-a-billing-qa
+
+  assertions:
+    requirePresent: true
+    callOrder:
+      - type: tool
+        server: krci
+        name: krci_list_deployments
+      - type: tool
+        server: krci
+        name: krci_list_environments
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/deployments"
+        method: POST
+        expect:
+          status: 200

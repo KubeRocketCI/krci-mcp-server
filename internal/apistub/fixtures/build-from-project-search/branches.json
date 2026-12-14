@@ -1,0 +1,37 @@
+{
+  "items": [
+    {
+      "name": "main",
+      "project": "my-app",
+      "default": true,
+      "release": false,
+      "version": null,
+      "buildPipeline": "gitlab-go-gin-app-build-default",
+      "reviewPipeline": "gitlab-go-gin-app-review",
+      "securityPipeline": "security-hello-world",
+      "lastSuccessfulBuild": null,
+      "status": "created",
+      "message": null,
+      "available": true,
+      "stale": false,
+      "portalUrl": "https://portal.example.com/c/main/projects/team-a/my-app?tab=branches"
+    },
+    {
+      "name": "release/1.0",
+      "project": "my-app",
+      "default": false,
+      "release": false,
+      "version": null,
+      "buildPipeline": "gitlab-go-gin-app-build-default",
+      "reviewPipeline": "gitlab-go-gin-app-review",
+      "securityPipeline": null,
+      "lastSuccessfulBuild": null,
+      "status": "created",
+      "message": null,
+      "available": true,
+      "stale": false,
+      "portalUrl": "https://portal.example.com/c/main/projects/team-a/my-app?tab=branches"
+    }
+  ],
+  "nextCursor": null
+}

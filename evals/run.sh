@@ -19,6 +19,28 @@ evals="$(cd "$(dirname "$0")" && pwd)"
 out="$evals/out"
 mkdir -p "$out" "$EVAL_AGENT_DIR"
 
+# The scenario of each case: the name in its setup URL /stub/scenario/<name>. Key: the file name with no .yaml.
+cases=("$evals"/cases/*.yaml)
+found="$(jq -nR '
+  reduce inputs as $line ({};
+    (($line | capture("/stub/scenario/(?<name>[A-Za-z0-9._-]+)").name) // null) as $scenario
+    | if $scenario then .[input_filename | split("/") | last | rtrimstr(".yaml")] += [$scenario] else . end)
+' "${cases[@]}")"
+
+if ! jq -e --argjson count "${#cases[@]}" 'length == $count and all(.[]; length == 1)' <<< "$found" > /dev/null; then
+  echo "Each case file needs one setup URL /stub/scenario/<name>. Found: $(jq -c . <<< "$found")" >&2
+  exit 1
+fi
+
+jq 'map_values(.[0])' <<< "$found" > "$out/scenarios.json"
+
+while IFS= read -r scenario; do
+  if [ ! -d "$evals/../internal/apistub/fixtures/$scenario" ]; then
+    echo "A case selects the scenario $scenario; internal/apistub/fixtures has no such directory." >&2
+    exit 1
+  fi
+done < <(jq -r '.[]' "$out/scenarios.json")
+
 export PATH="$SERVER_BIN_DIR:$ACP_BIN_DIR:$PATH"
 export KRCI_API_URL="http://$EVAL_STUB_ADDR"
 # The stub checks no token.
@@ -66,7 +88,7 @@ for model in $EVAL_MODELS; do
 
   mv mcpchecker-krci-mcp-server-out.json "$model.json"
   curl -sS -X POST "$KRCI_API_URL/stub/unmatched" > "$model.unmatched.json"
-  jq --slurpfile unmatched "$model.unmatched.json" -f "$evals/results.jq" "$model.json" > "$model.records.json"
+  jq --slurpfile unmatched "$model.unmatched.json" --slurpfile scenarios scenarios.json -f "$evals/results.jq" "$model.json" > "$model.records.json"
 
   # A request with no fixed file is a gap of the stub, not a result of the tools.
   jq -r --arg model "$model" '.[] | "STUB GAP \($model) \(.scenario): \(.request)"' "$model.unmatched.json"

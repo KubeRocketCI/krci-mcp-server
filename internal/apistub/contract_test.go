@@ -1,9 +1,12 @@
 package apistub_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -526,6 +529,48 @@ func TestNoFixedFileHoldsARealNameOrAddress(t *testing.T) {
 						t.Errorf("%s/%s holds %q", scenario.Name, route.Files[i], name)
 					}
 				}
+			}
+		}
+	}
+}
+
+// composedScenarios gives each scenario that holds copies of captured files the scenarios of those files.
+var composedScenarios = map[string][]string{
+	"build-from-project-search": {"projects", "branches", "build-passes"},
+}
+
+func TestEachFileOfAComposedScenarioIsAFileOfOneOfItsSources(t *testing.T) {
+	t.Parallel()
+
+	fixtures := apistub.Fixtures()
+
+	for scenario, sources := range composedScenarios {
+		entries, err := fs.ReadDir(fixtures, scenario)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		for _, entry := range entries {
+			if entry.Name() == "routes.json" {
+				continue
+			}
+
+			copied, err := fs.ReadFile(fixtures, path.Join(scenario, entry.Name()))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			var equal []string
+
+			for _, source := range sources {
+				captured, err := fs.ReadFile(fixtures, path.Join(source, entry.Name()))
+				if err == nil && bytes.Equal(copied, captured) {
+					equal = append(equal, source)
+				}
+			}
+
+			if len(equal) != 1 {
+				t.Errorf("%s/%s: the same bytes in %v, want in one of %v", scenario, entry.Name(), equal, sources)
 			}
 		}
 	}

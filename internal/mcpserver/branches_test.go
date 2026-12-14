@@ -9,14 +9,15 @@ import (
 
 // A null text field reads as "".
 type branch struct {
-	Name      string `json:"name"`
-	Project   string `json:"project"`
-	Default   bool   `json:"default"`
-	Status    string `json:"status"`
-	Message   string `json:"message"`
-	Available bool   `json:"available"`
-	Stale     bool   `json:"stale"`
-	PortalURL string `json:"portalUrl"`
+	Name             string `json:"name"`
+	Project          string `json:"project"`
+	Default          bool   `json:"default"`
+	SecurityPipeline string `json:"securityPipeline"`
+	Status           string `json:"status"`
+	Message          string `json:"message"`
+	Available        bool   `json:"available"`
+	Stale            bool   `json:"stale"`
+	PortalURL        string `json:"portalUrl"`
 }
 
 type branchPage struct {
@@ -256,5 +257,50 @@ func TestABranchCallWithANameThatBreaksItsRuleIsAnIsErrorResultWithNoRequest(t *
 				t.Errorf("the API got %d requests, want none", got)
 			}
 		})
+	}
+}
+
+func TestAProjectFoundByAPartOfItsNameGivesTheBranchToBuild(t *testing.T) {
+	t.Parallel()
+
+	server, _ := serveScenario(t, "build-from-project-search")
+	session := connect(t, server.URL, staticSource(t))
+
+	projects := decodeResult[projectPage](t, callTool(t, session, "krci_list_projects", map[string]any{"search": "app"}))
+	if got := projects.names(); !slices.Equal(got, []string{"my-app"}) {
+		t.Fatalf("Projects of the search app = %v, want my-app only", got)
+	}
+
+	branches := decodeResult[branchPage](t, callTool(t, session, "krci_list_branches", map[string]any{"project": "my-app"}))
+
+	var withSecurity []string
+	for _, item := range branches.Items {
+		if item.SecurityPipeline != "" {
+			withSecurity = append(withSecurity, item.Name)
+		}
+	}
+
+	if len(branches.Items) != 2 || !slices.Equal(withSecurity, []string{"main"}) {
+		t.Fatalf("Branches of my-app with a Security pipeline = %v of %d, want main of 2", withSecurity, len(branches.Items))
+	}
+
+	build := decodeResult[struct {
+		PipelineRun struct {
+			Name      string `json:"name"`
+			Branch    string `json:"branch"`
+			PortalURL string `json:"portalUrl"`
+		} `json:"pipelineRun"`
+	}](t, callTool(t, session, "krci_start_build", map[string]any{"project": "my-app", "branch": "main"}))
+
+	const wantRun = "build-my-app-main-dcgvr"
+	if run := build.PipelineRun; run.Name != wantRun || run.Branch != "main" ||
+		run.PortalURL != "https://portal.example.com/c/main/cicd/pipelineruns/team-a/"+wantRun {
+		t.Errorf("pipelineRun = %+v, want %s of main with its Portal link", run, wantRun)
+	}
+
+	// The scenario has no build of another Branch: the stub answers 501.
+	code, _, _ := serverError(t, callTool(t, session, "krci_start_build", map[string]any{"project": "my-app", "branch": "release/1.0"}))
+	if code != "NOT_IMPLEMENTED" {
+		t.Errorf("build of release/1.0: error code = %q, want NOT_IMPLEMENTED", code)
 	}
 }
