@@ -1,5 +1,29 @@
 [
   {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "project-my-app.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "branch-main.json"
+    ]
+  },
+  {
     "method": "POST",
     "path": "/rest/v1/pipelineruns/build",
     "body": {

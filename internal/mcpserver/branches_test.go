@@ -271,6 +271,12 @@ func TestAProjectFoundByAPartOfItsNameGivesTheBranchToBuild(t *testing.T) {
 		t.Fatalf("Projects of the search app = %v, want my-app only", got)
 	}
 
+	// The list with no search is of a later state of the cluster: a second Project holds app.
+	all := decodeResult[projectPage](t, callTool(t, session, "krci_list_projects", map[string]any{}))
+	if got := all.names(); !slices.Equal(got, []string{"gitops", "hello-app", "my-app", "my-lib"}) {
+		t.Fatalf("Projects with no search = %v, want gitops, hello-app, my-app, my-lib", got)
+	}
+
 	branches := decodeResult[branchPage](t, callTool(t, session, "krci_list_branches", map[string]any{"project": "my-app"}))
 
 	var withSecurity []string
@@ -298,9 +304,18 @@ func TestAProjectFoundByAPartOfItsNameGivesTheBranchToBuild(t *testing.T) {
 		t.Errorf("pipelineRun = %+v, want %s of main with its Portal link", run, wantRun)
 	}
 
-	// The scenario has no build of another Branch: the stub answers 501.
-	code, _, _ := serverError(t, callTool(t, session, "krci_start_build", map[string]any{"project": "my-app", "branch": "release/1.0"}))
+	release := decodeResult[struct {
+		PipelineRun struct {
+			Branch string `json:"branch"`
+		} `json:"pipelineRun"`
+	}](t, callTool(t, session, "krci_start_build", map[string]any{"project": "my-app", "branch": "release/1.0"}))
+	if release.PipelineRun.Branch != "release/1.0" {
+		t.Errorf("build of release/1.0: branch = %q, want release/1.0", release.PipelineRun.Branch)
+	}
+
+	// The scenario has no build of a Branch that my-app does not have: the stub answers 501.
+	code, _, _ := serverError(t, callTool(t, session, "krci_start_build", map[string]any{"project": "my-app", "branch": "feature/x"}))
 	if code != "NOT_IMPLEMENTED" {
-		t.Errorf("build of release/1.0: error code = %q, want NOT_IMPLEMENTED", code)
+		t.Errorf("build of feature/x: error code = %q, want NOT_IMPLEMENTED", code)
 	}
 }

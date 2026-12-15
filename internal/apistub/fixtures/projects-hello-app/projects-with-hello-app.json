@@ -1,0 +1,73 @@
+{
+  "items": [
+    {
+      "name": "gitops",
+      "namespace": "team-a",
+      "type": "system",
+      "language": "helm",
+      "buildTool": "helm",
+      "framework": "gitops",
+      "gitServer": "gitlab",
+      "gitUrl": "https://gitlab.example.com/team-a/gitops",
+      "defaultBranch": "main",
+      "ciTool": "tekton",
+      "versioningType": "semver",
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/projects/team-a/gitops"
+    },
+    {
+      "name": "hello-app",
+      "namespace": "team-a",
+      "type": "application",
+      "language": "go",
+      "buildTool": "go",
+      "framework": "gin",
+      "gitServer": "gitlab",
+      "gitUrl": "https://gitlab.example.com/team-a/hello-app",
+      "defaultBranch": "main",
+      "ciTool": "tekton",
+      "versioningType": "default",
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/projects/team-a/hello-app"
+    },
+    {
+      "name": "my-app",
+      "namespace": "team-a",
+      "type": "application",
+      "language": "go",
+      "buildTool": "go",
+      "framework": "gin",
+      "gitServer": "gitlab",
+      "gitUrl": "https://gitlab.example.com/team-a/my-app",
+      "defaultBranch": "main",
+      "ciTool": "tekton",
+      "versioningType": "default",
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/projects/team-a/my-app"
+    },
+    {
+      "name": "my-lib",
+      "namespace": "team-a",
+      "type": "library",
+      "language": "java",
+      "buildTool": "maven",
+      "framework": "java17",
+      "gitServer": "gitlab",
+      "gitUrl": "https://gitlab.example.com/team-a/my-lib",
+      "defaultBranch": "main",
+      "ciTool": "tekton",
+      "versioningType": "default",
+      "status": "created",
+      "message": null,
+      "available": true,
+      "portalUrl": "https://portal.example.com/c/main/projects/team-a/my-lib"
+    }
+  ],
+  "nextCursor": null
+}

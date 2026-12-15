@@ -62,6 +62,8 @@ func TestTheVerifierMatchesAnExpectedLineAsAWholeLineOfTheAnswer(t *testing.T) {
 		{"whitespace around and inside the line", "  STATUS:\t Failed  \r", "STATUS: Failed", true},
 		{"each expected line", "STATUS: Failed\nTASK: build\nSTEP: golang", "STATUS: Failed\nSTEP: golang\n", true},
 		{"one expected line missing", "STATUS: Failed\nTASK: build", "STATUS: Failed\nSTEP: golang", false},
+		{"one name of a list", "PROJECTS: my-app", "PROJECTS: my-app", true},
+		{"one more name in a list", "PROJECTS: hello-app, my-app", "PROJECTS: my-app", false},
 	}
 
 	for _, tt := range tests {

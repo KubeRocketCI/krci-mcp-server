@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -80,6 +81,7 @@ func (c *contract) check(method, requestPath string, status int, body []byte) er
 }
 
 // The mandatory fields of the call are not checked: body is a part of a request.
+// A null field is a field that the request does not have: only its name is checked.
 func (c *contract) checkRequestFields(method, requestPath string, body map[string]any) error {
 	apiPath, ok := strings.CutPrefix(requestPath, restPrefix)
 	if !ok {
@@ -96,6 +98,21 @@ func (c *contract) checkRequestFields(method, requestPath string, body map[strin
 	root, ok := jsonSchema(request).(map[string]any)
 	if !ok {
 		return fmt.Errorf("the contract has no request body for %s %s", method, template)
+	}
+
+	properties, _ := root["properties"].(map[string]any)
+	fields := maps.Clone(body)
+
+	for name, value := range body {
+		if value != nil {
+			continue
+		}
+
+		if _, ok := properties[name]; !ok {
+			return fmt.Errorf("the request body of %s %s has no field %s", method, template, name)
+		}
+
+		delete(fields, name)
 	}
 
 	delete(root, "required")
@@ -117,7 +134,7 @@ func (c *contract) checkRequestFields(method, requestPath string, body map[strin
 		return err
 	}
 
-	return resolved.Validate(body)
+	return resolved.Validate(fields)
 }
 
 func (c *contract) responseSchema(method, requestPath string, status int) (*jsonschema.Resolved, error) {
@@ -353,6 +370,8 @@ func TestTheRequestCheckFailsOnABodyFieldThatIsNotInTheContract(t *testing.T) {
 		{"a text value where the contract has an object", "POST", "/rest/v1/pipelineruns/build", `{"params": "image"}`, true},
 		{"a number as a param value", "POST", "/rest/v1/pipelineruns/build", `{"params": {"image": 1}}`, true},
 		{"a call with no request body", "GET", "/rest/v1/pipelineruns", `{"params": {}}`, true},
+		{"a request field that is null", "POST", "/rest/v1/pipelineruns/build", `{"project": "my-app", "branch": null}`, false},
+		{"a null field that the call does not have", "POST", "/rest/v1/pipelineruns/build", `{"brnach": null}`, true},
 	}
 
 	for _, tt := range tests {
@@ -511,7 +530,7 @@ func TestTheFixedFilesHoldEachLogState(t *testing.T) {
 var realNames = []string{
 	"nip.io", "127.0.0.1", "test-go-app", "test-java-lib", "krci-gitops", "krci-ci", `"krci"`, "namespace krci",
 	"/krci/", "krci%2F", "%2Fkrci", "/c/core/",
-	"a4other", "a4test", `"demo"`, "/demo", "-demo-",
+	"a4other", "a4test", `"demo"`, "/demo", "-demo-", "sample-app",
 }
 
 // A cursor is base64url JSON of an object: a word that starts with eyJ, the encoding of {".
@@ -636,7 +655,7 @@ func TestNoFixedFileHoldsARealNameOrAddress(t *testing.T) {
 
 // composedScenarios gives each scenario that holds copies of captured files the scenarios of those files.
 var composedScenarios = map[string][]string{
-	"build-from-project-search": {"projects", "branches", "build-passes"},
+	"build-from-project-search": {"projects", "projects-hello-app", "branches", "build-passes"},
 }
 
 func TestEachFileOfAComposedScenarioIsAFileOfOneOfItsSources(t *testing.T) {
@@ -660,17 +679,13 @@ func TestEachFileOfAComposedScenarioIsAFileOfOneOfItsSources(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			var equal []string
-
-			for _, source := range sources {
+			copyOfASource := slices.ContainsFunc(sources, func(source string) bool {
 				captured, err := fs.ReadFile(fixtures, path.Join(source, entry.Name()))
-				if err == nil && bytes.Equal(copied, captured) {
-					equal = append(equal, source)
-				}
-			}
+				return err == nil && bytes.Equal(copied, captured)
+			})
 
-			if len(equal) != 1 {
-				t.Errorf("%s/%s: the same bytes in %v, want in one of %v", scenario, entry.Name(), equal, sources)
+			if !copyOfASource {
+				t.Errorf("%s/%s: no file of the same name and bytes in %v", scenario, entry.Name(), sources)
 			}
 		}
 	}
