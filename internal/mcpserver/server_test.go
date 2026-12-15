@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -348,6 +349,12 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			want:      request{method: http.MethodGet, path: "/rest/v1/pipelineruns/review-my-app-x7k2p"},
 		},
 		{
+			name:      "PipelineRun name with dots of 253 characters",
+			tool:      "krci_get_pipeline_run",
+			arguments: map[string]any{"name": "build.v2-" + strings.Repeat("a", 244)},
+			want:      request{method: http.MethodGet, path: "/rest/v1/pipelineruns/build.v2-" + strings.Repeat("a", 244)},
+		},
+		{
 			name: "each field",
 			tool: "krci_get_pipeline_run_logs",
 			arguments: map[string]any{
@@ -365,6 +372,16 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			tool:      "krci_get_pipeline_run_logs",
 			arguments: map[string]any{"name": "review-my-app-x7k2p", "task": "build"},
 			want:      request{method: http.MethodGet, path: "/rest/v1/pipelineruns/review-my-app-x7k2p/logs", query: "task=build"},
+		},
+		{
+			name:      "PipelineRun name with dots of 253 characters",
+			tool:      "krci_get_pipeline_run_logs",
+			arguments: map[string]any{"name": "build.v2-" + strings.Repeat("a", 244), "task": "build"},
+			want: request{
+				method: http.MethodGet,
+				path:   "/rest/v1/pipelineruns/build.v2-" + strings.Repeat("a", 244) + "/logs",
+				query:  "task=build",
+			},
 		},
 		{
 			name: "each field",
@@ -395,6 +412,16 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			tool:      "krci_start_build",
 			arguments: map[string]any{"project": "my-app"},
 			want:      request{method: http.MethodPost, path: "/rest/v1/pipelineruns/build", body: `{"project":"my-app"}`},
+		},
+		{
+			name:      "Project name of 253 characters",
+			tool:      "krci_start_build",
+			arguments: map[string]any{"project": "my-app-" + strings.Repeat("a", 246)},
+			want: request{
+				method: http.MethodPost,
+				path:   "/rest/v1/pipelineruns/build",
+				body:   `{"project":"my-app-` + strings.Repeat("a", 246) + `"}`,
+			},
 		},
 		{
 			name: "each field",
@@ -1066,6 +1093,69 @@ func TestANameThatBreaksTheNameRuleIsAnIsErrorResultThatNamesTheField(t *testing
 			}
 		})
 	}
+}
+
+func TestAPipelineRunOrBuildNameThatBreaksItsRuleIsAnIsErrorResultWithNoRequest(t *testing.T) {
+	t.Parallel()
+
+	names := map[string]string{
+		"empty":                     "",
+		"one dot":                   ".",
+		"two dots":                  "..",
+		"254 characters":            strings.Repeat("a", 254),
+		"uppercase":                 "My-App",
+		"slash":                     "a/b",
+		"empty label":               "a..b",
+		"leading dot":               ".a",
+		"trailing dot":              "a.",
+		"leading dash":              "-a",
+		"label that ends in a dash": "a-.b",
+		"question mark":             "a?b",
+		"encoded dots":              "%2e%2e",
+	}
+
+	fields := []struct {
+		tool, field string
+		arguments   map[string]any
+		extra       map[string]string
+	}{
+		{"krci_get_pipeline_run", "name", map[string]any{}, nil},
+		{"krci_get_pipeline_run_logs", "name", map[string]any{"task": "build"}, nil},
+		{"krci_start_build", "project", map[string]any{"branch": "main"}, map[string]string{"dot": "my.app"}},
+	}
+
+	for _, f := range fields {
+		for name, value := range mergedNames(names, f.extra) {
+			t.Run(f.tool+" "+f.field+" "+name, func(t *testing.T) {
+				t.Parallel()
+
+				arguments := maps.Clone(f.arguments)
+				arguments[f.field] = value
+
+				api, stub := newStubAPI(t, respondJSON(http.StatusOK, `{}`))
+				result := callTool(t, connect(t, api.URL, staticSource(t)), f.tool, arguments)
+
+				if !result.IsError {
+					t.Errorf("result has no isError: %s", text(t, result))
+				}
+
+				if got := text(t, result); !strings.Contains(got, "/properties/"+f.field) {
+					t.Errorf("result %q does not name the field %s", got, f.field)
+				}
+
+				if got := len(stub.all()); got != 0 {
+					t.Errorf("the API got %d requests, want none", got)
+				}
+			})
+		}
+	}
+}
+
+func mergedNames(names, extra map[string]string) map[string]string {
+	merged := maps.Clone(names)
+	maps.Copy(merged, extra)
+
+	return merged
 }
 
 func TestAStartBuildCallThatEndsBeforeTheAnswerCausesOneRequest(t *testing.T) {
