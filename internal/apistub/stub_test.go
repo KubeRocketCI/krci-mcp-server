@@ -324,6 +324,74 @@ func TestARequestWithADifferentBodyTakesNoFileOfTheRoute(t *testing.T) {
 	}
 }
 
+var branchBodyScenario = map[string]string{
+	"builds/routes.json": `[
+	  {"method": "POST", "path": "/rest/v1/pipelineruns/build",
+	   "body": {"project": "my-app", "branch": "main"}, "status": 200, "files": ["main.json"]},
+	  {"method": "POST", "path": "/rest/v1/pipelineruns/build",
+	   "body": {"project": "my-app", "branch": "release/1.0"}, "status": 200, "files": ["release.json"]},
+	  {"method": "POST", "path": "/rest/v1/pipelineruns/build",
+	   "body": {"project": "my-app", "branch": null}, "status": 200, "files": ["default.json"]}
+	]`,
+	"builds/main.json":    `{"branch": "main"}`,
+	"builds/release.json": `{"branch": "release/1.0"}`,
+	"builds/default.json": `{"branch": "default"}`,
+}
+
+func TestTheBodyOfTheRequestSelectsOneOfTheRoutesOfOneRequest(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		body string
+		want string
+	}{
+		{"the body of the first route", `{"project": "my-app", "branch": "main"}`, `{"branch": "main"}`},
+		{"the body of the second route", `{"branch": "release/1.0", "project": "my-app"}`, `{"branch": "release/1.0"}`},
+		{"no field that a route has as null", `{"project": "my-app"}`, `{"branch": "default"}`},
+		{"null in a field that a route has as null", `{"project": "my-app", "branch": null}`, `{"branch": "default"}`},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			server := serve(t, branchBodyScenario, "builds")
+
+			status, answer := post(t, server.URL+"/rest/v1/pipelineruns/build", tt.body)
+			if status != http.StatusOK || answer != tt.want {
+				t.Errorf("answer = %d %s, want 200 %s", status, answer, tt.want)
+			}
+		})
+	}
+}
+
+func TestARequestThatHoldsTheBodyOfNoRouteIsRecordedWithTheBodyOfEachRoute(t *testing.T) {
+	t.Parallel()
+
+	server := serve(t, branchBodyScenario, "builds")
+
+	if status, _ := post(t, server.URL+"/rest/v1/pipelineruns/build", `{"project": "my-app", "branch": "dev"}`); status != http.StatusNotImplemented {
+		t.Errorf("status = %d, want 501", status)
+	}
+
+	_, unmatched := call(t, http.MethodPost, server.URL+"/stub/unmatched")
+
+	var records []apistub.Unmatched
+	if err := json.Unmarshal([]byte(unmatched), &records); err != nil {
+		t.Fatal(err)
+	}
+
+	want := apistub.Unmatched{
+		Scenario: "builds",
+		Request: `POST /rest/v1/pipelineruns/build with the body {"project":"my-app","branch":"dev"}; the route needs ` +
+			`{"branch":"main","project":"my-app"} or {"branch":"release/1.0","project":"my-app"} or {"branch":null,"project":"my-app"}`,
+	}
+	if len(records) != 1 || records[0] != want {
+		t.Errorf("unmatched = %+v, want %+v", records, want)
+	}
+}
+
 func TestTheScenarioCallSelectsAScenarioAndStartsItsFilesAgain(t *testing.T) {
 	t.Parallel()
 
@@ -504,7 +572,28 @@ func TestAScenarioThatCannotBeServedFailsTheLoad(t *testing.T) {
 			  {"method": "GET", "path": "/x", "queries": ["a=1&b=2"], "status": 200, "files": ["f.json"]}
 			]`,
 			"a/f.json": `{}`,
-		}, "GET /x?a=1&b=2"},
+		}, "the request GET /x?a=1&b=2 has two routes"},
+		{"two routes for one request, one with no body", map[string]string{
+			"a/routes.json": `[
+			  {"method": "POST", "path": "/x", "body": {"a": 1}, "status": 200, "files": ["f.json"]},
+			  {"method": "POST", "path": "/x", "status": 200, "files": ["f.json"]}
+			]`,
+			"a/f.json": `{}`,
+		}, "two routes for the request POST /x: a request can hold the body of each"},
+		{"two routes whose bodies one request holds", map[string]string{
+			"a/routes.json": `[
+			  {"method": "POST", "path": "/x", "body": {"a": 1}, "status": 200, "files": ["f.json"]},
+			  {"method": "POST", "path": "/x", "body": {"a": 1, "b": 2}, "status": 200, "files": ["f.json"]}
+			]`,
+			"a/f.json": `{}`,
+		}, "two routes for the request POST /x: a request can hold the body of each"},
+		{"two routes with the same body", map[string]string{
+			"a/routes.json": `[
+			  {"method": "POST", "path": "/x", "body": {"b": null}, "status": 200, "files": ["f.json"]},
+			  {"method": "POST", "path": "/x", "body": {"b": null}, "status": 200, "files": ["f.json"]}
+			]`,
+			"a/f.json": `{}`,
+		}, "two routes for the request POST /x: a request can hold the body of each"},
 		{"a file of no route", map[string]string{
 			"a/routes.json": `[{"method": "GET", "path": "/x", "status": 200, "files": ["f.json"]}]`,
 			"a/f.json":      `{}`,

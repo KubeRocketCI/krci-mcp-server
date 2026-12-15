@@ -47,7 +47,9 @@ type Route struct {
 	// Queries are the accepted query strings, in any field order. Default: the empty query.
 	Queries []string `json:"queries"`
 	// Body holds the fields that the JSON body of the request must have, each with an equal value.
-	// Default: each body.
+	// Default, with no body: each body.
+	// A null field: the request has no such field, or null in it.
+	// Routes of one method, path and query each have a body, and each two differ in the value of a field.
 	Body   map[string]any `json:"body"`
 	Status int            `json:"status"`
 	// Files are the answers in the sequence of the requests. The last file answers each later request.
@@ -71,12 +73,23 @@ func (r Route) holdsBody(requestBody []byte) bool {
 	}
 
 	for name, want := range r.Body {
-		if got, ok := fields[name]; !ok || !reflect.DeepEqual(got, want) {
+		if got := fields[name]; !reflect.DeepEqual(got, want) {
 			return false
 		}
 	}
 
 	return true
+}
+
+// excludes is true when no request body holds the body of a and of b: a field of the two has two values.
+func excludes(a, b Route) bool {
+	for name, want := range a.Body {
+		if other, ok := b.Body[name]; ok && !reflect.DeepEqual(want, other) {
+			return true
+		}
+	}
+
+	return false
 }
 
 func (r Route) validate() error {
@@ -103,7 +116,8 @@ type Scenario struct {
 	Name   string
 	Routes []Route
 
-	byRequest map[string]int
+	// byRequest gives the indexes of the routes of each request key.
+	byRequest map[string][]int
 }
 
 // Unmatched is a request that had no fixed file.
@@ -206,7 +220,7 @@ func load(fsys fs.FS, name string) (Scenario, error) {
 	}
 
 	used := map[string]bool{routesFile: true}
-	byRequest := map[string]int{}
+	byRequest := map[string][]int{}
 
 	for i := range routes {
 		route := &routes[i]
@@ -224,11 +238,16 @@ func load(fsys fs.FS, name string) (Scenario, error) {
 				return Scenario{}, err
 			}
 
-			if _, ok := byRequest[key]; ok {
-				return Scenario{}, fmt.Errorf("two routes for the request %s", key)
+			for _, other := range byRequest[key] {
+				switch {
+				case len(routes[other].Body) == 0 && len(route.Body) == 0:
+					return Scenario{}, fmt.Errorf("the request %s has two routes", key)
+				case !excludes(routes[other], *route):
+					return Scenario{}, fmt.Errorf("two routes for the request %s: a request can hold the body of each", key)
+				}
 			}
 
-			byRequest[key] = i
+			byRequest[key] = append(byRequest[key], i)
 		}
 
 		if len(route.Files) == 0 {
@@ -372,7 +391,7 @@ func (s *Stub) answer(req *http.Request) (status int, body []byte, err error) {
 
 	scenario := s.scenarios[s.selected]
 
-	index, ok := scenario.byRequest[key]
+	indexes, ok := scenario.byRequest[key]
 	if !ok {
 		if body, ok := s.configAnswer(key); ok {
 			return http.StatusOK, body, nil
@@ -381,14 +400,22 @@ func (s *Stub) answer(req *http.Request) (status int, body []byte, err error) {
 		return 0, nil, s.noFile(key, "")
 	}
 
-	route := scenario.Routes[index]
+	at := slices.IndexFunc(indexes, func(index int) bool { return scenario.Routes[index].holdsBody(requestBody) })
+	if at < 0 {
+		needs := make([]string, len(indexes))
+		for i, index := range indexes {
+			// A map of JSON values always marshals.
+			want, _ := json.Marshal(scenario.Routes[index].Body)
+			needs[i] = string(want)
+		}
 
-	if !route.holdsBody(requestBody) {
-		// A map of JSON values always marshals.
-		want, _ := json.Marshal(route.Body)
+		detail := fmt.Sprintf(" with the body %s; the route needs %s", bodyText(requestBody), strings.Join(needs, " or "))
 
-		return 0, nil, s.noFile(key, fmt.Sprintf(" with the body %s; the route needs %s", bodyText(requestBody), want))
+		return 0, nil, s.noFile(key, detail)
 	}
+
+	index := indexes[at]
+	route := scenario.Routes[index]
 
 	next := min(s.served[index], len(route.bodies)-1)
 	s.served[index]++

@@ -110,16 +110,9 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 
 	switch {
 	case route.Method == http.MethodPost && rest == "/build":
-		// The body fields of the route have the names of the tool input fields.
-		arguments = maps.Clone(validCalls["krci_start_build"])
-		maps.Copy(arguments, route.Body)
-
-		return "krci_start_build", arguments
+		return "krci_start_build", bodyArguments(route, "krci_start_build")
 	case route.Method == http.MethodPost && rest == "/start":
-		arguments = maps.Clone(validCalls["krci_start_pipeline_run"])
-		maps.Copy(arguments, route.Body)
-
-		return "krci_start_pipeline_run", arguments
+		return "krci_start_pipeline_run", bodyArguments(route, "krci_start_pipeline_run")
 	case route.Method == http.MethodPost && rest == "/stop":
 		return "krci_stop_pipeline_run", stopArguments(t, route)
 	case route.Method != http.MethodGet:
@@ -177,6 +170,23 @@ func branchToolCall(t *testing.T, route apistub.Route, arguments map[string]any)
 	arguments["branch"] = name
 
 	return "krci_get_branch", true
+}
+
+// bodyArguments gives a valid call of tool with the body fields of the route: the names of the tool input fields.
+// A null body field of the route is a field that the call does not have.
+func bodyArguments(route apistub.Route, tool string) map[string]any {
+	arguments := maps.Clone(validCalls[tool])
+
+	for field, value := range route.Body {
+		if value == nil {
+			delete(arguments, field)
+			continue
+		}
+
+		arguments[field] = value
+	}
+
+	return arguments
 }
 
 // The tool input fields are the fields of the one run in the body of the route.

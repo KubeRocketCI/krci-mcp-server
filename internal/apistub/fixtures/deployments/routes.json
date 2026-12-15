@@ -17,6 +17,18 @@
     "method": "GET",
     "path": "/rest/v1/deployments",
     "queries": [
+      "limit=100",
+      "limit=100&namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "deployments-limit-100.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments",
+    "queries": [
       "limit=2",
       "limit=2&namespace=team-a"
     ],
@@ -74,7 +86,11 @@
     "path": "/rest/v1/deployments/billing/environments",
     "queries": [
       "",
-      "namespace=team-a"
+      "namespace=team-a",
+      "limit=50",
+      "limit=50&namespace=team-a",
+      "limit=100",
+      "limit=100&namespace=team-a"
     ],
     "status": 200,
     "files": [

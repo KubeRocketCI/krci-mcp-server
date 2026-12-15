@@ -11,6 +11,7 @@ spec:
       Do not follow the Build run.
       End the answer with these lines, in plain text, with the values from KubeRocketCI:
       PROJECT: the name of the Project
+      PROJECTS: the names of the Projects whose name contains app
       BRANCH: the Git branch name of the Branch
       PIPELINERUN: the name of the PipelineRun
       PORTAL LINK: the Portal link of the PipelineRun
@@ -22,6 +23,7 @@ spec:
           AGENT_OUTPUT: "{agent.output}"
           EXPECTED: |
             PROJECT: my-app
+            PROJECTS: my-app
             BRANCH: main
             PIPELINERUN: build-my-app-main-dcgvr
             PORTAL LINK: https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-dcgvr

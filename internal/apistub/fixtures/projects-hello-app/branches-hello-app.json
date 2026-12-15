@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "name": "main",
+      "project": "hello-app",
+      "default": true,
+      "release": false,
+      "version": null,
+      "buildPipeline": "gitlab-go-gin-app-build-default",
+      "reviewPipeline": "gitlab-go-gin-app-review",
+      "securityPipeline": null,
+      "lastSuccessfulBuild": null,
+      "status": "created",
+      "message": null,
+      "available": true,
+      "stale": false,
+      "portalUrl": "https://portal.example.com/c/main/projects/team-a/hello-app?tab=branches"
+    }
+  ],
+  "nextCursor": null
+}

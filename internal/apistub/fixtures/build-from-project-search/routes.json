@@ -6,11 +6,27 @@
       "",
       "namespace=team-a",
       "limit=50",
-      "limit=50&namespace=team-a"
+      "limit=50&namespace=team-a",
+      "limit=100",
+      "limit=100&namespace=team-a"
     ],
     "status": 200,
     "files": [
-      "projects.json"
+      "projects-with-hello-app.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects",
+    "queries": [
+      "type=application",
+      "namespace=team-a&type=application",
+      "limit=50&type=application",
+      "limit=100&type=application"
+    ],
+    "status": 200,
+    "files": [
+      "projects-type-application-with-hello-app.json"
     ]
   },
   {
@@ -19,7 +35,17 @@
     "queries": [
       "search=app",
       "namespace=team-a&search=app",
-      "search=APP"
+      "search=APP",
+      "search=app&type=application",
+      "namespace=team-a&search=app&type=application",
+      "limit=50&search=app",
+      "limit=50&namespace=team-a&search=app",
+      "limit=100&search=app",
+      "limit=100&namespace=team-a&search=app",
+      "limit=50&search=app&type=application",
+      "limit=100&search=app&type=application",
+      "limit=50&namespace=team-a&search=app&type=application",
+      "limit=100&namespace=team-a&search=app&type=application"
     ],
     "status": 200,
     "files": [
@@ -40,12 +66,52 @@
   },
   {
     "method": "GET",
+    "path": "/rest/v1/projects/hello-app",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "project-hello-app.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/hello-app/branches",
+    "queries": [
+      "",
+      "namespace=team-a",
+      "limit=50",
+      "limit=100"
+    ],
+    "status": 200,
+    "files": [
+      "branches-hello-app.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/hello-app/branches/main",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "branch-hello-app-main.json"
+    ]
+  },
+  {
+    "method": "GET",
     "path": "/rest/v1/projects/my-app/branches",
     "queries": [
       "",
       "namespace=team-a",
       "limit=50",
-      "limit=50&namespace=team-a"
+      "limit=50&namespace=team-a",
+      "limit=100",
+      "limit=100&namespace=team-a"
     ],
     "status": 200,
     "files": [
@@ -100,6 +166,30 @@
       "run-1-running.json",
       "run-2-running.json",
       "run-3-succeeded.json"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/build",
+    "body": {
+      "project": "my-app",
+      "branch": "release/1.0"
+    },
+    "status": 200,
+    "files": [
+      "build-release-1.0.json"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/build",
+    "body": {
+      "project": "my-app",
+      "branch": null
+    },
+    "status": 200,
+    "files": [
+      "build-no-branch.json"
     ]
   }
 ]

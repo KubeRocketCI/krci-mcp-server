@@ -6,7 +6,9 @@
       "",
       "namespace=team-a",
       "limit=50",
-      "limit=50&namespace=team-a"
+      "limit=50&namespace=team-a",
+      "limit=100",
+      "limit=100&namespace=team-a"
     ],
     "status": 200,
     "files": [
@@ -31,7 +33,17 @@
     "queries": [
       "search=app",
       "namespace=team-a&search=app",
-      "search=APP"
+      "search=APP",
+      "search=app&type=application",
+      "namespace=team-a&search=app&type=application",
+      "limit=50&search=app",
+      "limit=50&namespace=team-a&search=app",
+      "limit=100&search=app",
+      "limit=100&namespace=team-a&search=app",
+      "limit=50&search=app&type=application",
+      "limit=100&search=app&type=application",
+      "limit=50&namespace=team-a&search=app&type=application",
+      "limit=100&namespace=team-a&search=app&type=application"
     ],
     "status": 200,
     "files": [
