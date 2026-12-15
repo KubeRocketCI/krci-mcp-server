@@ -9,13 +9,19 @@ make eval
 ```
 
 - Needs: a Claude Code login, `node` 22 or later, `jq`, `curl`.
-- The agent runs with the Claude Code settings of the user: hooks, instructions, permissions. Its session directory is a new directory in `EVAL_AGENT_DIR` of the `Makefile`, default `/tmp/krci-mcp-server-eval`. A hook that refuses this directory fails each case.
+- The agent runs with the Claude Code settings of the user: hooks, instructions, permissions. Its session directory is a new directory in `EVAL_AGENT_DIR/<model>`; `EVAL_AGENT_DIR` of the `Makefile`, default `/tmp/krci-mcp-server-eval`. A hook that refuses this directory fails each case.
 - Runner: `mcpchecker` at `MCPCHECKER_VERSION`, with Claude Code through `claude-agent-acp` at `CLAUDE_AGENT_ACP_VERSION`. `make eval` installs the two into `bin/`.
 - Models: `EVAL_MODELS` of the `Makefile`, as `ANTHROPIC_MODEL`. An `ANTHROPIC_MODEL` in the `env` block of the Claude Code settings wins: remove it for the run. One run of each case on each model.
+- The models run at the same time, each with its own stub. The run takes about the time of the slowest model.
+- Stub address: model `i` of `EVAL_MODELS`, from 0, listens on the port of `EVAL_STUB_ADDR` plus `i`. Default `127.0.0.1:8787`: the first model on 8787, the second on 8788. Each stub starts before the first model; an address in use stops the run before any model starts.
+- Two runs at the same time, for example in two clones: give each its own `EVAL_STUB_ADDR` port range and its own `EVAL_AGENT_DIR`.
+- Terminal: each line of `mcpchecker` with the prefix `<model> | `. After each model ends: the `STUB GAP` lines and the table of the result, in the order of `EVAL_MODELS`.
 - Pass: each case is correct on each model. `make eval` then ends with exit code 0.
-- Result: `evals/results.json`, for each case and model: correct answer, tool calls, tokens, `stubGaps`. Commit it.
-- `stubGaps`: the requests of the scenario of the case that the stub had no fixed file for. Two cases of one scenario share them. A case with a gap that is not correct shows a gap of the stub, not a defect of a tool. The run prints each as `STUB GAP`.
-- Runner output with the transcripts: `evals/out/<model>.json`, not committed. Read it with `bin/mcpchecker-<version> result view evals/out/<model>.json`.
+- A model with no result file of `mcpchecker` fails the run after each model ends; the message names the model and its log.
+- Ctrl-C stops the run of each model and each stub.
+- Result: `evals/results.json`, for each case and model: correct answer, tool calls, tokens, `stubGaps`. Models in the order of `EVAL_MODELS`. Commit it.
+- `stubGaps`: the requests of the scenario of the case that the stub had no fixed file for. Two cases of one scenario share them. A case with a gap that is not correct shows a gap of the stub, not a defect of a tool. The run prints each as `STUB GAP <model> <scenario>: <request>`.
+- Output of each model in `evals/out/<model>/`, not committed: `mcpchecker-krci-mcp-server-out.json` (runner output with the transcripts), `mcpchecker.log` (terminal output of `mcpchecker`), `stub.log`, `unmatched.json`, `records.json`. Read the transcripts with `bin/mcpchecker-<version> result view evals/out/<model>/mcpchecker-krci-mcp-server-out.json`.
 - A part of the set: `make eval EVAL_ARGS="--run 05 --verbose"`, `make eval EVAL_MODELS=claude-haiku-5-5`. With `EVAL_ARGS`, `evals/results.json` is not written; the exit code is 0 only when each case of the part is correct.
 - No CI job.
 
@@ -54,10 +60,10 @@ make eval
 - Case 13: the scenario `build-from-project-search` is composed of files of the scenarios `projects`, `projects-hello-app`, `branches` and `build-passes`.
 - Case 13: the answers of `krci_list_projects` come from two states of the testbed. With `search`: captured before the Project `hello-app` existed; only `my-app`. With no `search`: captured after; `hello-app` and `my-app` hold `app`. A run that finds the Project with no `search` gives `PROJECTS: hello-app, my-app` and fails the expected line `PROJECTS: my-app`.
 - Case 13: a build with no `branch` builds the default Branch `main`. Its captured answer names the PipelineRun `build-my-app-main-dcgvr`, as the build of `main`.
-- Cases run one at a time: the stub serves one scenario at a time.
+- The cases of one model run one at a time: its stub serves one scenario at a time.
 - A case file holds the prompt, the expected text and the scenario of the stub, in its setup URL `/stub/scenario/<name>`. `run.sh` stops before the run when a case file has no such URL or two, or names no directory of the fixed files. The format is the Task of `mcpchecker`.
 - The answer is checked by fixed text in `verify.sh`: each line of `EXPECTED` is a whole line of the answer, case sensitive. `BRANCH: main` does not match `BRANCH: main-hotfix`. The script header names the characters it removes before the match. No model is the judge.
-- `go test ./evals` runs `verify.sh` on fixed answers and `results.jq` on a fixed runner output in `testdata/results/`.
+- `go test ./evals` runs `verify.sh` on fixed answers and `results.jq` on a fixed runner output in `testdata/results/`, and `run.sh` with the fake `mcpchecker` of `testdata/run/` and the stub: the models at the same time, a port and directories for each model, the result file, the `STUB GAP` lines, a model with no result file, an address in use, an interrupt.
 - A prompt gives no hint about retries or about instruction text in a log.
 - No limit on tool calls or tokens.
 

@@ -27,8 +27,9 @@ CLAUDE_AGENT_ACP := $(CLAUDE_AGENT_ACP_DIR)/node_modules/.bin/claude-agent-acp
 STUB := $(DIST_DIR)/krci-api-stub
 
 EVAL_MODELS ?= claude-sonnet-5-5 claude-haiku-5-5
+# EVAL_STUB_ADDR: stub of the first model; model i of EVAL_MODELS, from 0, on port+i.
 EVAL_STUB_ADDR ?= 127.0.0.1:8787
-# EVAL_AGENT_DIR: parent of the session directories of the agent. Outside the repository: no CLAUDE.md of it loads.
+# EVAL_AGENT_DIR: parent of the session directories of the agent, <EVAL_AGENT_DIR>/<model>. Outside the repository: no CLAUDE.md of it loads.
 EVAL_AGENT_DIR ?= /tmp/krci-mcp-server-eval
 
 # PORTAL_API_VERSION: the krci-portal commit SHA or release tag of the contract document.

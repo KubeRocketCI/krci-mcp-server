@@ -1,0 +1,47 @@
+{
+  "results": [
+    {
+      "taskName": "04-build-fails",
+      "taskPath": "/work/krci-mcp-server/evals/cases/04-build-fails.yaml",
+      "taskPassed": true,
+      "allAssertionsPassed": true,
+      "difficulty": "medium",
+      "totalRuns": 1,
+      "callHistory": {
+        "ToolCalls": [
+          {"serverName": "krci", "name": "krci_start_build", "success": true},
+          {"serverName": "krci", "name": "krci_get_pipeline_run", "success": true}
+        ],
+        "ResourceReads": null,
+        "PromptGets": null
+      },
+      "tokenEstimate": {
+        "inputTokens": 9000,
+        "outputTokens": 300,
+        "totalTokens": 9300,
+        "source": "actual",
+        "actual": {"inputTokens": 9100, "outputTokens": 310, "totalTokens": 9410}
+      }
+    },
+    {
+      "taskName": "03-build-passes",
+      "taskPath": "/work/krci-mcp-server/evals/cases/03-build-passes.yaml",
+      "taskPassed": true,
+      "allAssertionsPassed": true,
+      "difficulty": "easy",
+      "totalRuns": 1,
+      "callHistory": {
+        "ToolCalls": [
+          {"serverName": "krci", "name": "krci_start_build", "success": true}
+        ],
+        "ResourceReads": null,
+        "PromptGets": null
+      },
+      "tokenEstimate": {
+        "inputTokens": 5000,
+        "outputTokens": 200,
+        "totalTokens": 5200
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Fake mcpchecker of run_test.go. Writes FAKE_RESULT as the result file into the working directory.
+# FAKE_MARKS        directory: <model>.vars (KRCI_API_URL, TMPDIR, PWD), <model>.started, <model>.pid
+# FAKE_MODEL_COUNT  number of models; each run waits until each model has started, at most 10 s
+# FAKE_RESULT       canned runner output
+# FAKE_HANG         set: sleep 60 s after the start of each model
+# A model named fail-<name> writes no result file, bad-<name> a result file that is no JSON. Exit code 1: the code of a failed case.
+set -euo pipefail
+
+marks="${FAKE_MARKS:?}"
+model="${ANTHROPIC_MODEL:?}"
+
+printf '%s\n%s\n%s\n' "$KRCI_API_URL" "$TMPDIR" "$PWD" > "$marks/$model.vars"
+echo "$$" > "$marks/$model.pid"
+touch "$marks/$model.started"
+
+started() {
+  local files=("$marks"/*.started)
+  [ "${#files[@]}" -ge "${FAKE_MODEL_COUNT:?}" ]
+}
+
+for _ in $(seq 1 200); do
+  started && break
+  sleep 0.05
+done
+
+if ! started; then
+  echo "fake mcpchecker: not each model started" >&2
+  exit 2
+fi
+
+echo "fake mcpchecker: args: $*"
+
+if [ -n "${FAKE_HANG:-}" ]; then
+  sleep 60
+fi
+
+curl -fsS -X POST "$KRCI_API_URL/stub/scenario/build-fails" > /dev/null
+curl -sS "$KRCI_API_URL/rest/v1/gap-of-$model" > /dev/null
+
+case "$model" in
+  fail-*) exit 1 ;;
+  bad-*)
+    echo '{"results": [' > mcpchecker-krci-mcp-server-out.json
+    exit 1
+    ;;
+esac
+
+cp "${FAKE_RESULT:?}" mcpchecker-krci-mcp-server-out.json
+exit 1
