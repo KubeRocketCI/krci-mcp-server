@@ -32,7 +32,7 @@ EVAL_STUB_ADDR ?= 127.0.0.1:8787
 EVAL_AGENT_DIR ?= /tmp/krci-mcp-server-eval
 
 # PORTAL_API_VERSION: the krci-portal commit SHA or release tag of the contract document.
-# SPEC is a byte copy of that document. The krci CLI pins the same ref.
+# SPEC is a byte copy of that document.
 PORTAL_API_VERSION ?= 87a3a7ee3f12ff7555c69c13d25a7e40bf0d00f1
 PORTAL_SPEC_URL := https://raw.githubusercontent.com/KubeRocketCI/krci-portal/$(PORTAL_API_VERSION)/packages/trpc/api/openapi.json
 SPEC := internal/krciapi/openapi/spec.json

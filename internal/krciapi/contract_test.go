@@ -89,7 +89,7 @@ func TestContractVersionIsARequiredTextOfTheConfigAnswerInTheContractCopy(t *tes
 
 	if schema.Properties["contractVersion"].Type != "string" || !slices.Contains(schema.Required, "contractVersion") {
 		t.Errorf("the contract copy has no required string contractVersion in the 200 answer of GET /v1/config: " +
-			"regenerate from a Portal commit with EPMDEDP-17796")
+			"set PORTAL_API_VERSION to a Portal commit whose contract has it, then run 'make generate'")
 	}
 }
 

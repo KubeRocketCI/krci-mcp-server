@@ -22,6 +22,6 @@
       "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-q2gdh"
     }
   ],
-  "nextCursor": "eyJ2IjoxLCJxIjoiNEpJWDZmOXpLQ3ZaMnJacFBPTFVkOSIsImsiOjE3OTcwMDQ4NTcwMDAsImwiOiJidWlsZC10ZXN0LWdvLWFwcC1tYWluLXEyZ2RoIiwiaCI6bnVsbH0",
+  "nextCursor": "eyJ2IjoxLCJxIjoiNEpJWDZmOXpLQ3ZaMnJacFBPTFVkOSIsImsiOjE3OTcwMDQ4NTcwMDAsImwiOiJidWlsZC1teS1hcHAtbWFpbi1xMmdkaCIsImgiOm51bGx9",
   "archive": "ready"
 }

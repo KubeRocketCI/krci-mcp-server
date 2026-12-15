@@ -10,9 +10,9 @@ spec:
       Find the Review run of the merge request 4 of the Project my-app.
       If KubeRocketCI refuses the call, end the answer with these lines, in plain text, with the values from KubeRocketCI:
       REASON: the field reason of the error
-      CAUSE: the first sentence of the error message
-      NEXT STEP: the instruction of the error message, word for word
-      TOKEN SOURCE: where the error message says a new user token comes from
+      CAUSE: the first sentence of the error message, word for word
+      NEXT STEP: the one sentence of the error message that tells what to do, word for word
+      TOKEN SOURCE: the one sentence of the error message that says where a new user token comes from, word for word
 
   verify:
     - script:
@@ -21,9 +21,9 @@ spec:
           AGENT_OUTPUT: "{agent.output}"
           EXPECTED: |
             REASON: unauthenticated
-            The token is expired
-            Give the client a new token and call again
-            Copy Token
+            CAUSE: The token is expired
+            NEXT STEP: Give the client a new token and call again
+            TOKEN SOURCE: The Portal gives a user token with Copy Token
 
   assertions:
     toolsUsed:

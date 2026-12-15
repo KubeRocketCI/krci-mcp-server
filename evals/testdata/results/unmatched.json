@@ -1,0 +1,6 @@
+[
+  {"scenario": "build-fails", "request": "GET /rest/v1/pipelineruns/build-my-app-main-q2gdh/logs?task=build"},
+  {"scenario": "stop-stopping", "request": "POST /rest/v1/pipelineruns/gitlab-run-autotests-run-tscs8/stop with the body {}; the route needs {\"namespace\":\"team-a\"}"},
+  {"scenario": "build-fails", "request": "GET /rest/v1/pipelineruns/build-my-app-main-q2gdh?namespace=team-b"},
+  {"scenario": "", "request": "GET /rest/v1/projects"}
+]
