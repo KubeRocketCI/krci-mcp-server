@@ -20,17 +20,45 @@ import (
 	"github.com/KubeRocketCI/krci-mcp-server/internal/krciapi"
 )
 
-func ownMajor(t *testing.T) int {
+func ownVersion(t *testing.T) (major, minor, patch int) {
 	t.Helper()
 
-	major, _, _ := strings.Cut(krciapi.ContractVersion(), ".")
-
-	value, err := strconv.Atoi(major)
-	if err != nil || value < 1 {
+	major, minor, patch = parseVersion(t, krciapi.ContractVersion())
+	if major < 1 {
 		t.Fatalf("contract version %q: want a major version of 1 or more", krciapi.ContractVersion())
 	}
 
-	return value
+	return major, minor, patch
+}
+
+func ownMajor(t *testing.T) int {
+	t.Helper()
+
+	major, _, _ := ownVersion(t)
+
+	return major
+}
+
+func parseVersion(t *testing.T, version string) (major, minor, patch int) {
+	t.Helper()
+
+	parts := strings.Split(version, ".")
+	if len(parts) != 3 {
+		t.Fatalf("version %q: want major.minor.patch", version)
+	}
+
+	numbers := make([]int, len(parts))
+
+	for i, part := range parts {
+		number, err := strconv.Atoi(part)
+		if err != nil {
+			t.Fatalf("version %q: %v", version, err)
+		}
+
+		numbers[i] = number
+	}
+
+	return numbers[0], numbers[1], numbers[2]
 }
 
 func TestTheContractVersionIsInfoVersionOfTheContractCopy(t *testing.T) {
@@ -184,31 +212,38 @@ func TestAMatchOfTheContractVersionIsKeptForFiveMinutes(t *testing.T) {
 	}
 }
 
+func needSentence(t *testing.T) string {
+	t.Helper()
+
+	major, minor, _ := ownVersion(t)
+
+	return fmt.Sprintf("This MCP server uses contract version %s and needs a KubeRocketCI API of contract version %d, "+
+		"minor version %d or newer.", krciapi.ContractVersion(), major, minor)
+}
+
 func versionMessage(t *testing.T, address, portal string) string {
 	t.Helper()
 
-	major := ownMajor(t)
-	need := fmt.Sprintf("This MCP server uses contract version %s and needs a KubeRocketCI API of contract version %d.",
-		krciapi.ContractVersion(), major)
+	need := needSentence(t)
 
 	if portal == "" {
 		return fmt.Sprintf("The KubeRocketCI API at %s gives no contract version. %s Update the KubeRocketCI Portal.", address, need)
 	}
 
-	text, _, _ := strings.Cut(portal, ".")
+	major := ownMajor(t)
+	portalMajor, _, _ := parseVersion(t, portal)
 
-	portalMajor, err := strconv.Atoi(text)
-	if err != nil {
-		t.Fatalf("version %q: %v", portal, err)
-	}
-
-	if portalMajor < major {
+	switch {
+	case portalMajor < major:
 		return fmt.Sprintf("The KubeRocketCI API at %s serves contract version %s. %s "+
 			"Update the KubeRocketCI Portal, or use a release of the MCP server for contract version %d.",
 			address, portal, need, portalMajor)
+	case portalMajor == major:
+		return fmt.Sprintf("The KubeRocketCI API at %s serves contract version %s. %s Update the KubeRocketCI Portal.",
+			address, portal, need)
+	default:
+		return fmt.Sprintf("The KubeRocketCI API at %s serves contract version %s. %s Update the MCP server.", address, portal, need)
 	}
-
-	return fmt.Sprintf("The KubeRocketCI API at %s serves contract version %s. %s Update the MCP server.", address, portal, need)
 }
 
 func TestAnAPIOfAnotherMajorVersionGivesTheVersionErrorAndNoRequest(t *testing.T) {
@@ -220,36 +255,75 @@ func TestAnAPIOfAnotherMajorVersionGivesTheVersionErrorAndNoRequest(t *testing.T
 		t.Run(portal, func(t *testing.T) {
 			t.Parallel()
 
-			api, rec := newPortal(t, respondConfig(portal), respondJSON(http.StatusOK, `{"items":[]}`))
-			client := newClient(t, api.URL, staticSource(t, tokenValue))
-
-			reason, message := serverError(t, callError(t, client, buildPipelineRun))
-
-			if want := versionMessage(t, api.URL, portal); reason != "api_version_mismatch" || message != want {
-				t.Errorf("error = %q %q\nwant api_version_mismatch %q", reason, message, want)
-			}
-
-			if got := len(rec.all()); got != 0 {
-				t.Errorf("the API got %d tool requests, want 0", got)
-			}
+			assertVersionError(t, portal)
 		})
 	}
 }
 
-func TestAnAPIOfTheSameMajorVersionGetsTheRequest(t *testing.T) {
+func TestAnAPIOfTheSameMajorAndAnOlderMinorVersionGivesTheVersionErrorAndNoRequest(t *testing.T) {
 	t.Parallel()
 
-	major := ownMajor(t)
+	major, minor, patch := ownVersion(t)
+	if minor == 0 {
+		t.Skipf("contract version %s: no older minor version of major version %d", krciapi.ContractVersion(), major)
+	}
 
-	for _, portal := range []string{fmt.Sprintf("%d.0.0", major), fmt.Sprintf("%d.99.7", major)} {
-		t.Run(portal, func(t *testing.T) {
+	tests := map[string]string{
+		"previous minor, newer patch": fmt.Sprintf("%d.%d.%d", major, minor-1, patch+1),
+		"first minor":                 fmt.Sprintf("%d.0.0", major),
+	}
+
+	for name, portal := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			assertVersionError(t, portal)
+		})
+	}
+}
+
+func assertVersionError(t *testing.T, portal string) {
+	t.Helper()
+
+	api, rec := newPortal(t, respondConfig(portal), respondJSON(http.StatusOK, `{"items":[]}`))
+	client := newClient(t, api.URL, staticSource(t, tokenValue))
+
+	reason, message := serverError(t, callError(t, client, buildPipelineRun))
+
+	if want := versionMessage(t, api.URL, portal); reason != "api_version_mismatch" || message != want {
+		t.Errorf("error = %q %q\nwant api_version_mismatch %q", reason, message, want)
+	}
+
+	if got := len(rec.all()); got != 0 {
+		t.Errorf("the API got %d tool requests, want 0", got)
+	}
+}
+
+func TestAnAPIOfTheSameMajorAndTheSameOrANewerMinorVersionGetsTheRequest(t *testing.T) {
+	t.Parallel()
+
+	major, minor, patch := ownVersion(t)
+
+	tests := map[string]string{
+		"same minor, patch 0":     fmt.Sprintf("%d.%d.0", major, minor),
+		"same minor, newer patch": fmt.Sprintf("%d.%d.%d", major, minor, patch+1),
+		"newer minor, patch 0":    fmt.Sprintf("%d.%d.0", major, minor+1),
+		"newer minor, any patch":  fmt.Sprintf("%d.%d.7", major, minor+42),
+	}
+
+	if patch > 0 {
+		tests["same minor, older patch"] = fmt.Sprintf("%d.%d.%d", major, minor, patch-1)
+	}
+
+	for name, portal := range tests {
+		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
 			api, rec := newPortal(t, respondConfig(portal), respondJSON(http.StatusOK, `{"items":[]}`))
 			client := newClient(t, api.URL, staticSource(t, tokenValue))
 
 			if _, err := client.Call(t.Context(), listPipelineRuns); err != nil {
-				t.Fatalf("call: %v", err)
+				t.Fatalf("call to an API of contract version %s: %v", portal, err)
 			}
 
 			if got := len(rec.all()); got != 1 {
@@ -263,9 +337,8 @@ func malformedVersionMessage(t *testing.T, address string) string {
 	t.Helper()
 
 	return fmt.Sprintf("The KubeRocketCI API at %s gives a contract version that is not in the form major.minor.patch. "+
-		"This MCP server uses contract version %s and needs a KubeRocketCI API of contract version %d. "+
-		"Update the KubeRocketCI Portal or the MCP server to one major contract version.",
-		address, krciapi.ContractVersion(), ownMajor(t))
+		"%s Update the KubeRocketCI Portal or the MCP server to a matching contract version.",
+		address, needSentence(t))
 }
 
 const configFields = `"clusterName":"main","defaultNamespace":"team-a","sonarWebUrl":"","dependencyTrackWebUrl":""`

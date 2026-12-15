@@ -821,38 +821,115 @@ func TestAnErrorOfTheServerIsAnIsErrorResultWithNoErrorCode(t *testing.T) {
 	})
 }
 
-func TestAToolCallToAnAPIOfAnotherMajorVersionIsTheVersionErrorWithNoRequest(t *testing.T) {
-	t.Parallel()
+func ownVersion(t *testing.T) (major, minor, patch int) {
+	t.Helper()
 
 	own := krciapi.ContractVersion()
-	text, _, _ := strings.Cut(own, ".")
+	parts := strings.Split(own, ".")
 
-	major, err := strconv.Atoi(text)
-	if err != nil || major < 1 {
+	if len(parts) != 3 {
+		t.Fatalf("contract version %q: want major.minor.patch", own)
+	}
+
+	numbers := make([]int, len(parts))
+
+	for i, part := range parts {
+		number, err := strconv.Atoi(part)
+		if err != nil {
+			t.Fatalf("contract version %q: %v", own, err)
+		}
+
+		numbers[i] = number
+	}
+
+	if numbers[0] < 1 {
 		t.Fatalf("contract version %q: want a major version of 1 or more", own)
 	}
 
-	portals := map[string]http.HandlerFunc{
-		"older major version": respondConfig(t, fmt.Sprintf("%d.4.0", major-1)),
-		"no contract version": respondJSON(http.StatusOK,
-			`{"clusterName":"main","defaultNamespace":"team-a","sonarWebUrl":"","dependencyTrackWebUrl":""}`),
+	return numbers[0], numbers[1], numbers[2]
+}
+
+func TestAToolCallToAnAPIOfAnotherMajorOrAnOlderMinorVersionIsTheVersionErrorWithNoRequest(t *testing.T) {
+	t.Parallel()
+
+	own := krciapi.ContractVersion()
+	major, minor, patch := ownVersion(t)
+
+	type portal struct {
+		config  http.HandlerFunc
+		version string
+		action  string
 	}
 
-	for name, config := range portals {
+	portals := map[string]portal{
+		"older major version": {
+			config:  respondConfig(t, fmt.Sprintf("%d.4.0", major-1)),
+			version: fmt.Sprintf("%d.4.0", major-1),
+			action:  "Update the KubeRocketCI Portal",
+		},
+		"no contract version": {
+			config: respondJSON(http.StatusOK,
+				`{"clusterName":"main","defaultNamespace":"team-a","sonarWebUrl":"","dependencyTrackWebUrl":""}`),
+			action: "Update the KubeRocketCI Portal",
+		},
+	}
+
+	if minor > 0 {
+		older := fmt.Sprintf("%d.%d.%d", major, minor-1, patch+1)
+		portals["older minor version"] = portal{
+			config:  respondConfig(t, older),
+			version: older,
+			action:  "Update the KubeRocketCI Portal.",
+		}
+	}
+
+	for name, p := range portals {
 		for tool, arguments := range validCalls {
 			t.Run(name+" "+tool, func(t *testing.T) {
 				t.Parallel()
 
-				api, stub := newPortalStub(t, config, respondJSON(http.StatusOK, `{}`))
+				api, stub := newPortalStub(t, p.config, respondJSON(http.StatusOK, `{}`))
 				code, reason, message := serverError(t, callTool(t, connect(t, api.URL, staticSource(t)), tool, arguments))
 
-				if code != "" || reason != "api_version_mismatch" || !strings.Contains(message, own) {
-					t.Errorf("error = %q %q %q, want api_version_mismatch with no code, naming the contract version %s",
-						code, reason, message, own)
+				if code != "" || reason != "api_version_mismatch" || !strings.Contains(message, own) ||
+					!strings.Contains(message, p.version) || !strings.Contains(message, p.action) {
+					t.Errorf("error = %q %q %q, want api_version_mismatch with no code, naming the contract version %s, "+
+						"the version %q of the API and the action %q", code, reason, message, own, p.version, p.action)
 				}
 
 				if got := len(stub.all()); got != 0 {
 					t.Errorf("the API got %d requests, want none", got)
+				}
+			})
+		}
+	}
+}
+
+func TestAToolCallToAnAPIOfTheSameMajorAndTheSameOrANewerMinorVersionGetsTheRequest(t *testing.T) {
+	t.Parallel()
+
+	major, minor, patch := ownVersion(t)
+
+	versions := map[string]string{
+		"same minor, patch 0":     fmt.Sprintf("%d.%d.0", major, minor),
+		"same minor, newer patch": fmt.Sprintf("%d.%d.%d", major, minor, patch+1),
+		"newer minor":             fmt.Sprintf("%d.%d.3", major, minor+1),
+	}
+
+	for name, version := range versions {
+		for tool, arguments := range validCalls {
+			t.Run(name+" "+tool, func(t *testing.T) {
+				t.Parallel()
+
+				api, stub := newPortalStub(t, respondConfig(t, version), respondJSON(http.StatusOK, `{}`))
+				result := callTool(t, connect(t, api.URL, staticSource(t)), tool, arguments)
+
+				if result.IsError {
+					t.Fatalf("isError result for an API of contract version %s: %s", version, text(t, result))
+				}
+
+				if got := len(stub.all()); got != 1 {
+					t.Errorf("the API got %d requests, want 1", got)
 				}
 			})
 		}

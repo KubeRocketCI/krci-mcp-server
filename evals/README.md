@@ -70,7 +70,7 @@ make eval
 - A repeated request gets the next file; the last file answers each later request. The queries of one route share the sequence.
 - A route with more than one query: the API gave the same answer to each.
 - `config.json` at the root of the fixed files answers `GET /rest/v1/config` in each scenario and with no scenario selected, and is not recorded as unmatched. A route of the selected scenario for the same request comes first.
-- The one answer that the stub changes: it sets `contractVersion` of the `config.json` answer to `info.version` of the contract copy. The stub stands for a Portal that serves the contract copy; the server refuses each tool call without a matching major version.
+- The one answer that the stub changes: it sets `contractVersion` of the `config.json` answer to `info.version` of the contract copy. The stub stands for a Portal that serves the contract copy; the server refuses each tool call without the major version of the contract copy and its minor version or a newer one.
 - A request with no file gives the status 501 and an error that names the request. The model sees it as an API error; the transcript shows it.
 - `POST /stub/scenario/<name>` selects a scenario and starts its files again. Each case calls it in `setup`.
 - `POST /stub/unmatched` gives the requests that had no fixed file, then forgets them.
