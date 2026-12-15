@@ -66,6 +66,8 @@ func apiTimeout(limit time.Duration) *Error {
 }
 
 // value is the JSON value of contractVersion; empty when the field is absent.
+// A match: the major version of the contract copy and its minor version or a newer one.
+// The patch version is not compared.
 // The message holds the version of the API only when it is major.minor.patch.
 func contractMismatch(address string, value json.RawMessage) *Error {
 	var parsed any
@@ -73,13 +75,13 @@ func contractMismatch(address string, value json.RawMessage) *Error {
 
 	portal, isText := parsed.(string)
 
-	major, ok := majorVersion(portal)
-	if ok && major == contractMajor {
+	major, minor, ok := parseVersion(portal)
+	if ok && major == contractMajor && minor >= contractMinor {
 		return nil
 	}
 
-	need := fmt.Sprintf("This MCP server uses contract version %s and needs a KubeRocketCI API of contract version %d.",
-		contractVersion, contractMajor)
+	need := fmt.Sprintf("This MCP server uses contract version %s and needs a KubeRocketCI API of contract version %d, "+
+		"minor version %d or newer.", contractVersion, contractMajor, contractMinor)
 
 	var message string
 
@@ -89,12 +91,15 @@ func contractMismatch(address string, value json.RawMessage) *Error {
 			address, need)
 	case !ok:
 		message = fmt.Sprintf("The KubeRocketCI API at %s gives a contract version that is not in the form "+
-			"major.minor.patch. %s Update the KubeRocketCI Portal or the MCP server to one major contract version.",
+			"major.minor.patch. %s Update the KubeRocketCI Portal or the MCP server to a matching contract version.",
 			address, need)
 	case major < contractMajor:
 		message = fmt.Sprintf("The KubeRocketCI API at %s serves contract version %s. %s "+
 			"Update the KubeRocketCI Portal, or use a release of the MCP server for contract version %d.",
 			address, portal, need, major)
+	case major == contractMajor:
+		message = fmt.Sprintf("The KubeRocketCI API at %s serves contract version %s. %s Update the KubeRocketCI Portal.",
+			address, portal, need)
 	default:
 		message = fmt.Sprintf("The KubeRocketCI API at %s serves contract version %s. %s Update the MCP server.",
 			address, portal, need)
