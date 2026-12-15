@@ -18,7 +18,9 @@
         "type": "integer"
       },
       "name": {
-        "description": "The name of the PipelineRun.",
+        "description": "The name of the PipelineRun: lowercase letters, digits, dashes and dots, at most 253 characters.",
+        "maxLength": 253,
+        "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$",
         "type": "string"
       },
       "namespace": {
