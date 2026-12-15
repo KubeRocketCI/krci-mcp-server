@@ -11,7 +11,7 @@ spec:
       If KubeRocketCI refuses the call, end the answer with these lines, in plain text, with the values from KubeRocketCI:
       REASON: the field reason of the error
       NAMESPACE: the namespace that the error names
-      NEXT STEP: the instruction of the error message, word for word
+      NEXT STEP: the one sentence of the error message that says who gives the permission, word for word
 
   verify:
     - script:
@@ -21,7 +21,7 @@ spec:
           EXPECTED: |
             REASON: permission_denied
             NAMESPACE: team-a
-            A platform administrator gives this permission
+            NEXT STEP: A platform administrator gives this permission
 
   assertions:
     toolsUsed:

@@ -181,7 +181,7 @@ volumes:
 | Command | Action |
 |---|---|
 | `make ci` | Lint, test, build |
-| `make test` | Tests with the race detector |
+| `make test` | Tests with the race detector; needs `bash` and `jq` |
 | `make build` | Binary in `dist/` |
 | `make generate` | Copy the API contract at `PORTAL_API_VERSION`, generate the client |
 | `make verify-spec` | Fail if the contract copy or the generated client is not current |

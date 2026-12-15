@@ -2,12 +2,16 @@ package apistub_test
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -510,8 +514,110 @@ var realNames = []string{
 	"a4other", "a4test", `"demo"`, "/demo", "-demo-",
 }
 
+// A cursor is base64url JSON of an object: a word that starts with eyJ, the encoding of {".
+// The shortest cursor of the Portal, {"v":1,"q":"<22 characters>"}, has 48 characters.
+var cursorPattern = regexp.MustCompile(`\beyJ[A-Za-z0-9_-]{45,}`)
+
+// realNamesIn gives each real name in text and in each cursor that text holds.
+// The error names each cursor that is not base64url JSON with the version 1 and a filter hash.
+func realNamesIn(text string) ([]string, error) {
+	texts := []string{text}
+
+	var errs []error
+
+	for _, cursor := range cursorPattern.FindAllString(text, -1) {
+		decoded, err := base64.RawURLEncoding.DecodeString(cursor)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("the cursor %s is not base64url: %w", cursor, err))
+			continue
+		}
+
+		texts = append(texts, string(decoded))
+
+		var head struct {
+			V int    `json:"v"`
+			Q string `json:"q"`
+		}
+		if err := json.Unmarshal(decoded, &head); err != nil || head.V != 1 || head.Q == "" {
+			errs = append(errs, fmt.Errorf("the cursor %s is not JSON with the version 1 and a filter hash", cursor))
+		}
+	}
+
+	var found []string
+
+	for _, name := range realNames {
+		if slices.ContainsFunc(texts, func(text string) bool { return strings.Contains(text, name) }) {
+			found = append(found, name)
+		}
+	}
+
+	return found, errors.Join(errs...)
+}
+
+func cursorOf(position string) string {
+	return base64.RawURLEncoding.EncodeToString([]byte(`{"v":1,"q":"4JIX6f9zKCvZ2rZpPOLUd9",` + position + `}`))
+}
+
+func TestTheRealNameCheckDecodesEachCursor(t *testing.T) {
+	t.Parallel()
+
+	notJSON := base64.RawURLEncoding.EncodeToString([]byte(`{"v":1,"q":"4JIX6f9zKCvZ2rZpPOLUd9","k":1797004857000`))
+
+	tests := []struct {
+		name    string
+		text    string
+		want    []string
+		wantErr bool
+	}{
+		{"a fake name", `{"name": "build-my-app-main-q2gdh"}`, nil, false},
+		{"a real name", `{"name": "build-test-go-app-main-q2gdh"}`, []string{"test-go-app"}, false},
+		{"a cursor with a fake name", `{"nextCursor": "` + cursorOf(`"k":1797004857000,"l":"build-my-app-main-q2gdh","h":null`) + `"}`,
+			nil, false},
+		{"a cursor with a real name", `{"nextCursor": "` + cursorOf(`"k":1797004857000,"l":"build-test-go-app-main-q2gdh","h":null`) + `"}`,
+			[]string{"test-go-app"}, false},
+		{"a cursor with a real name in a query", "/rest/v1/projects?cursor=" + cursorOf(`"k":[],"n":"krci-gitops"`) + "&limit=2",
+			[]string{"krci-gitops"}, false},
+		// 49 characters: no base64url text has a length of 4n+1.
+		{"a cursor that is not base64url", `{"nextCursor": "eyJ2IjoxLCJxIjoiNEpJWDZmOXpLQ3ZaMnJacFBPTFVkOSIsI"}`, nil, true},
+		{"a cursor that is not JSON", `{"nextCursor": "` + notJSON + `"}`, nil, true},
+		{"a cursor with no filter hash",
+			`{"nextCursor": "` + base64.RawURLEncoding.EncodeToString([]byte(`{"v":1,"k":["release/1.0"],"n":"my-app-release-1-0"}`)) + `"}`,
+			nil, true},
+		{"a real name next to a cursor that is not JSON", `{"name": "test-go-app", "nextCursor": "` + notJSON + `"}`,
+			[]string{"test-go-app"}, true},
+		{"text with eyJ inside a word", `{"message": "monkeyJSONmonkeyJSONmonkeyJSONmonkeyJSON"}`, nil, false},
+		{"a short text that starts with eyJ", `{"message": "eyJ is the start"}`, nil, false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := realNamesIn(tt.text)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("realNamesIn(%q) error = %v, want an error: %v", tt.text, err, tt.wantErr)
+			}
+
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("realNamesIn(%q) = %q, want %q", tt.text, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestNoFixedFileHoldsARealNameOrAddress(t *testing.T) {
 	t.Parallel()
+
+	check := func(where, text string) {
+		names, err := realNamesIn(text)
+		if err != nil {
+			t.Errorf("%s: %v", where, err)
+		}
+
+		for _, name := range names {
+			t.Errorf("%s holds %q", where, name)
+		}
+	}
 
 	for _, scenario := range fixedScenarios(t) {
 		for _, route := range scenario.Routes {
@@ -519,16 +625,10 @@ func TestNoFixedFileHoldsARealNameOrAddress(t *testing.T) {
 			body, _ := json.Marshal(route.Body)
 			request := route.Path + "?" + strings.Join(route.Queries, "&") + " " + string(body)
 
-			for _, name := range realNames {
-				if strings.Contains(request, name) {
-					t.Errorf("%s: the route %s holds %q", scenario.Name, request, name)
-				}
+			check(scenario.Name+": the route "+request, request)
 
-				for i, body := range route.Bodies() {
-					if strings.Contains(string(body), name) {
-						t.Errorf("%s/%s holds %q", scenario.Name, route.Files[i], name)
-					}
-				}
+			for i, body := range route.Bodies() {
+				check(scenario.Name+"/"+route.Files[i], string(body))
 			}
 		}
 	}

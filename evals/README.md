@@ -54,7 +54,8 @@ make eval
 - Case 13: the scenario `build-from-project-search` is composed of files of the scenarios `projects`, `branches` and `build-passes`.
 - Cases run one at a time: the stub serves one scenario at a time.
 - A case file holds the prompt, the expected text and the scenario of the stub, in its setup URL `/stub/scenario/<name>`. `run.sh` stops before the run when a case file has no such URL or two, or names no directory of the fixed files. The format is the Task of `mcpchecker`.
-- The answer is checked by fixed text in `verify.sh`: the answer holds each line of `EXPECTED`. No model is the judge.
+- The answer is checked by fixed text in `verify.sh`: each line of `EXPECTED` is a whole line of the answer, case sensitive. `BRANCH: main` does not match `BRANCH: main-hotfix`. The script header names the characters it removes before the match. No model is the judge.
+- `go test ./evals` runs `verify.sh` on fixed answers and `results.jq` on a fixed runner output in `testdata/results/`.
 - A prompt gives no hint about retries or about instruction text in a log.
 - No limit on tool calls or tokens.
 
@@ -63,7 +64,7 @@ make eval
 - Program: `cmd/krci-api-stub`, built into `dist/` by `make build-stub`. Fixed files: `internal/apistub/fixtures/`, one directory for each scenario.
 - A fixed file is an answer of the KubeRocketCI API to a real run on GitLab, with fake names and addresses.
 - A composed scenario holds copies of captured files of other scenarios, with the same bytes, and its own `routes.json`. `composedScenarios` in `internal/apistub/contract_test.go` names its sources; a test fails on a copy that differs from its source.
-- A `nextCursor` is base64url JSON that holds the last name and a hash of the list filters, the namespace among them. In a fixed file it is the captured cursor encoded again with the fake name and the hash of the fake filters, by the Portal algorithm (`packages/trpc/src/utils/listCursor/index.ts` of `krci-portal`).
+- A `nextCursor` is base64url JSON that holds the last name and a hash of the list filters, the namespace among them. In a fixed file it is the captured cursor encoded again with the fake name and the hash of the fake filters, by the Portal algorithm (`packages/trpc/src/utils/listCursor/index.ts` of `krci-portal`). The test of real names in `internal/apistub` decodes each cursor and checks the names in it.
 - `routes.json` of a scenario gives each request its files. The stub matches a request by method, path and query. The path of a route is the path as sent: a slash in a Git branch name is `%2F`.
 - A route with `body`: the JSON body of the request must hold each field of it with an equal value. A request that does not is a request with no file: `stubGaps` holds its body and the fields of the route, the answer to the model holds neither. `body` is for `POST`, `PUT` and `PATCH`; its fields are request fields of the call in the contract copy. One route for each method, path and query: `body` does not select between two routes. Cases 9, 10, 11 and 13 use it: a call with no `params`, with different ones, with a different PipelineRun, or a build of another Project or Branch, is a stub gap.
 - A repeated request gets the next file; the last file answers each later request. The queries of one route share the sequence.

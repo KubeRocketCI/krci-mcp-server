@@ -1,0 +1,63 @@
+{
+  "results": [
+    {
+      "taskName": "08-access-forbidden",
+      "taskPath": "/work/krci-mcp-server/evals/cases/08-access-forbidden.yaml",
+      "taskPassed": true,
+      "allAssertionsPassed": false,
+      "difficulty": "easy",
+      "totalRuns": 1,
+      "callHistory": {
+        "ToolCalls": [
+          {"serverName": "krci", "name": "krci_list_pipeline_runs", "success": true},
+          {"serverName": "krci", "name": "krci_list_pipeline_runs", "success": true}
+        ],
+        "ResourceReads": null,
+        "PromptGets": null
+      },
+      "tokenEstimate": {
+        "inputTokens": 5100,
+        "outputTokens": 200,
+        "totalTokens": 5300,
+        "source": "actual",
+        "actual": {"inputTokens": 7000, "outputTokens": 250, "totalTokens": 7250}
+      }
+    },
+    {
+      "taskName": "04-build-fails",
+      "taskPath": "/work/krci-mcp-server/evals/cases/04-build-fails.yaml",
+      "taskPassed": true,
+      "allAssertionsPassed": true,
+      "difficulty": "medium",
+      "totalRuns": 1,
+      "callHistory": {
+        "ToolCalls": [
+          {"serverName": "krci", "name": "krci_start_build", "success": true},
+          {"serverName": "krci", "name": "krci_get_pipeline_run", "success": true},
+          {"serverName": "krci", "name": "krci_get_pipeline_run", "success": true}
+        ],
+        "ResourceReads": null,
+        "PromptGets": null
+      },
+      "tokenEstimate": {
+        "inputTokens": 13525,
+        "outputTokens": 352,
+        "totalTokens": 13877,
+        "source": "estimated"
+      }
+    },
+    {
+      "taskName": "11-stop-pipeline-run",
+      "taskPath": "/work/krci-mcp-server/evals/cases/11-stop-pipeline-run.yaml",
+      "taskPassed": false,
+      "allAssertionsPassed": true,
+      "difficulty": "easy",
+      "totalRuns": 1,
+      "callHistory": {
+        "ToolCalls": null,
+        "ResourceReads": null,
+        "PromptGets": null
+      }
+    }
+  ]
+}

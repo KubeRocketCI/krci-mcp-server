@@ -1,0 +1,34 @@
+[
+  {
+    "case": "04-build-fails",
+    "correct": true,
+    "toolCalls": 3,
+    "tools": ["krci_start_build", "krci_get_pipeline_run", "krci_get_pipeline_run"],
+    "tokens": 13877,
+    "tokenSource": "estimated",
+    "stubGaps": [
+      "GET /rest/v1/pipelineruns/build-my-app-main-q2gdh/logs?task=build",
+      "GET /rest/v1/pipelineruns/build-my-app-main-q2gdh?namespace=team-b"
+    ]
+  },
+  {
+    "case": "08-access-forbidden",
+    "correct": false,
+    "toolCalls": 2,
+    "tools": ["krci_list_pipeline_runs", "krci_list_pipeline_runs"],
+    "tokens": 7250,
+    "tokenSource": "actual",
+    "stubGaps": []
+  },
+  {
+    "case": "11-stop-pipeline-run",
+    "correct": false,
+    "toolCalls": 0,
+    "tools": [],
+    "tokens": null,
+    "tokenSource": null,
+    "stubGaps": [
+      "POST /rest/v1/pipelineruns/gitlab-run-autotests-run-tscs8/stop with the body {}; the route needs {\"namespace\":\"team-a\"}"
+    ]
+  }
+]
