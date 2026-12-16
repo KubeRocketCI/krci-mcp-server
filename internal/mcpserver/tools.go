@@ -14,7 +14,7 @@ var toolsets = []toolset{
 	{name: "pipeline_runs", tools: []serverTool{
 		listPipelineRuns, getPipelineRun, getPipelineRunLogs, startPipelineRun, stopPipelineRun,
 	}},
-	{name: "projects", tools: []serverTool{listProjects, getProject, listBranches, getBranch, startBuild}},
+	{name: "projects", tools: []serverTool{listProjects, getProject, listBranches, getBranch, createBranch, startBuild}},
 	{name: "deployments", tools: []serverTool{listDeployments, listEnvironments}},
 	{name: "sca", tools: []serverTool{getSCA, listSCAFindings, listSCAComponents}},
 	{name: "sonar", tools: []serverTool{getSonarProject, getSonarQualityGate, listSonarIssues}},
@@ -48,6 +48,12 @@ var (
 
 	// The rule of `pipeline` in the body of POST /v1/pipelineruns: no dot.
 	pipelineName = propertyRule{pattern: dnsLabel.pattern, maxLength: 253}
+
+	// The rule of `namespace` in the body of POST /v1/projects/{project}/branches.
+	namespaceName = propertyRule{pattern: dnsLabel.pattern, maxLength: 253}
+
+	// The rule of `name` and `fromCommit` in the body of POST /v1/projects/{project}/branches.
+	boundedText = propertyRule{minLength: 1, maxLength: 253}
 )
 
 const noWaitLine = "With no way to wait, give the PipelineRun reference and the Portal link to the user and stop."
@@ -450,6 +456,61 @@ var startBuild = tool[buildInput]{
 
 		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
 			return api.PipelineRunBuild(ctx, in.Project, in.Branch, body)
+		}
+	},
+}
+
+// createBranchBody converts to the generated body of the call: a field change in the contract copy fails the build.
+type createBranchBody struct {
+	BuildPipeline  *string `json:"buildPipeline,omitempty" jsonschema:"The name of the Pipeline for the Build runs of the new Branch: lowercase letters, digits, dashes and dots, at most 253 characters. Default: the Build Pipeline of the default Branch, or a name derived from the Git server and the Project. The KubeRocketCI API does not check that the Pipeline exists."`
+	FromCommit     *string `json:"fromCommit,omitempty" jsonschema:"A Git branch name or a full commit hash to start from, 1 to 253 characters. A short commit hash does not resolve. Default: the Git branch name of the default Branch of the Project."`
+	Name           string  `json:"name" jsonschema:"The Git branch name of the new Branch, with each slash as it is: 1 to 253 characters."`
+	Namespace      *string `json:"namespace,omitempty" jsonschema:"The namespace of the Project. Default: the default namespace of the KubeRocketCI API."`
+	ReviewPipeline *string `json:"reviewPipeline,omitempty" jsonschema:"The name of the Pipeline for the Review runs of the new Branch: lowercase letters, digits, dashes and dots, at most 253 characters. Default: the Review Pipeline of the default Branch, or a name derived from the Git server and the Project. The KubeRocketCI API does not check that the Pipeline exists."`
+}
+
+type createBranchInput struct {
+	Project string `json:"project" jsonschema:"The Project name: lowercase letters, digits, dashes and dots, at most 253 characters."`
+	createBranchBody
+}
+
+var createBranch = tool[createBranchInput]{
+	definition: mcp.Tool{
+		Name:  "krci_create_branch",
+		Title: "Create a Branch",
+		Description: "Creates a Branch of a Project in KubeRocketCI from a Git branch name. " +
+			"The result is the Branch object, as `krci_get_branch` gives it. " +
+			"The call does not wait: the Branch is not available at once. " +
+			"Call `krci_get_branch` with the Project and the Git branch name until `available` is true. " +
+			"Set `fromCommit`, `buildPipeline` and `reviewPipeline` only when the user names them: " +
+			"the default Branch of the Project gives the start source and the Pipelines. " +
+			"The KubeRocketCI API checks no start source and no Pipeline name. " +
+			"A `fromCommit` that does not resolve is no error: the result is a Branch with the `status` `failed` " +
+			"and the reason in `message`. " +
+			"A Git branch that exists in the Git repository and has no Branch in the Project is onboarded as a Branch: " +
+			"the call succeeds with status 201. " +
+			"Errors: `invalid_input` (400); `unauthenticated` (401); `permission_denied` (403); " +
+			"`project_not_found` (404); " +
+			"`branch_exists` (409): a Branch of the Project has that Git branch name, " +
+			"also when another create of the same name wins a race with this one. " +
+			"After a timeout or a 5xx error, the Branch can exist: " +
+			"call `krci_get_branch` before a second create. " +
+			dataLine,
+		Annotations: startAnnotations,
+	},
+	rules: map[string]propertyRule{
+		projectField:     subdomainName,
+		nameField:        boundedText,
+		"fromCommit":     boundedText,
+		"buildPipeline":  subdomainName,
+		"reviewPipeline": subdomainName,
+		"namespace":      namespaceName,
+	},
+	request: func(in createBranchInput) krciapi.Request {
+		body := restapi.BranchCreateJSONRequestBody(in.createBranchBody)
+
+		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+			return api.BranchCreate(ctx, in.Project, body)
 		}
 	},
 }

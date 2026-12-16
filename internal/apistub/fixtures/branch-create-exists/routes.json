@@ -1,0 +1,13 @@
+[
+  {
+    "method": "POST",
+    "path": "/rest/v1/projects/my-app/branches",
+    "body": {
+      "name": "main"
+    },
+    "status": 409,
+    "files": [
+      "branch-create-409.json"
+    ]
+  }
+]

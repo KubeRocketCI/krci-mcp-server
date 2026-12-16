@@ -1,0 +1,10 @@
+[
+  {
+    "method": "POST",
+    "path": "/rest/v1/projects/my-app/branches",
+    "status": 403,
+    "files": [
+      "branch-main-403.json"
+    ]
+  }
+]
