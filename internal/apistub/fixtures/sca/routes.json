@@ -66,5 +66,16 @@
     "files": [
       "sca-components-main-page-2.json"
     ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main/sca/components",
+    "queries": [
+      "onlyOutdated=true&pageSize=2"
+    ],
+    "status": 200,
+    "files": [
+      "sca-components-main-only-outdated.json"
+    ]
   }
 ]
