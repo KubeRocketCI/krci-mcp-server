@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -51,6 +52,54 @@ func TestEachToolSchemaEqualsItsStoredCopy(t *testing.T) {
 			t.Errorf("tool %s differs from its stored copy.\ngot:\n%s\nstored:\n%s\n%s", name, got, want, updateHint)
 		}
 	}
+}
+
+var (
+	glossaryCompounds = regexp.MustCompile("`[^`]*`|SAST issues?|SCA components?|SCA findings?|Dependency-Track")
+	avoidedWords      = regexp.MustCompile(`\b(?:[Ii]ssues?|[Vv]ulnerabilit(?:y|ies)|[Dd]ependenc(?:y|ies)|[Cc]omponents?)\b`)
+)
+
+func TestSASTAndSCAToolTextUsesGlossaryTerms(t *testing.T) {
+	api, _ := newStubAPI(t, respondJSON(http.StatusOK, `{}`))
+
+	for name, tool := range listTools(t, connect(t, api.URL, staticSource(t))) {
+		if !strings.Contains(name, "_sonar_") && !strings.Contains(name, "_sca") {
+			continue
+		}
+
+		var decoded any
+		if err := json.Unmarshal(indented(t, tool), &decoded); err != nil {
+			t.Fatal(err)
+		}
+
+		for _, text := range schemaTexts(decoded) {
+			if word := avoidedWords.FindString(glossaryCompounds.ReplaceAllString(text, "")); word != "" {
+				t.Errorf("tool %s: %q uses the avoided word %q, see GLOSSARY.md section Quality", name, text, word)
+			}
+		}
+	}
+}
+
+func schemaTexts(node any) []string {
+	var texts []string
+
+	switch value := node.(type) {
+	case map[string]any:
+		for key, child := range value {
+			if text, ok := child.(string); ok && (key == "title" || key == "description") {
+				texts = append(texts, text)
+				continue
+			}
+
+			texts = append(texts, schemaTexts(child)...)
+		}
+	case []any:
+		for _, child := range value {
+			texts = append(texts, schemaTexts(child)...)
+		}
+	}
+
+	return texts
 }
 
 func writeStoredSchemas(t *testing.T, tools map[string]*mcp.Tool) {

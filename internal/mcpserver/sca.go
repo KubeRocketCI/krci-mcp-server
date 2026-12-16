@@ -10,9 +10,22 @@ import (
 	"github.com/KubeRocketCI/krci-mcp-server/internal/krciapi/restapi"
 )
 
-type getSCAInput struct {
+const scaBranchLines = "`project` and `branch` are the name and the version of the Dependency-Track project: " +
+	"the Project name and the Git branch name. " +
+	"The default Branch of the Project is `defaultBranch` of `krci_get_project`. " +
+	"`NONE` means that Dependency-Track has no project for that Project and Branch; it is a result, not an error. " +
+	"The call does not check that the Project or the Branch exists: a wrong name gives `NONE`."
+
+const scaUnavailableLine = "The error `SERVICE_UNAVAILABLE` means that " +
+	"the Dependency-Track integration is not configured, or that Dependency-Track is unreachable."
+
+type scaBranch struct {
 	Project string `json:"project" jsonschema:"The Project name: lowercase letters, digits, dashes and dots, at most 253 characters. The name of the Dependency-Track project."`
 	Branch  string `json:"branch" jsonschema:"The Git branch name, as the Git server names it, with each slash as it is. At most 253 characters. The version of the Dependency-Track project."`
+}
+
+type getSCAInput struct {
+	scaBranch
 }
 
 var getSCA = tool[getSCAInput]{
@@ -23,13 +36,8 @@ var getSCA = tool[getSCAInput]{
 			"the status `OK` or `NONE`, the Dependency-Track project, " +
 			"and the counts of SCA findings by severity (`critical`, `high`, `medium`, `low`, `unassigned`) " +
 			"with `vulnerabilities` and `components`. " +
-			"`project` and `branch` are the name and the version of the Dependency-Track project: " +
-			"the Project name and the Git branch name. " +
-			"The default Branch of the Project is `defaultBranch` of `krci_get_project`. " +
-			"`NONE` means that Dependency-Track has no project for that Project and Branch; it is a result, not an error. " +
-			"The call does not check that the Project or the Branch exists: a wrong name gives `NONE`. " +
-			"The error `SERVICE_UNAVAILABLE` means that the Dependency-Track integration is not configured, " +
-			"or that Dependency-Track is unreachable. " +
+			scaBranchLines + " " +
+			scaUnavailableLine + " " +
 			dataLine,
 		Annotations: readAnnotations,
 	},
@@ -49,13 +57,12 @@ const scaSeverityLine = "`severity` is a comma list of the exact severities " +
 // a field change in the contract copy fails the build.
 type scaFindingsQuery struct {
 	Suppressed *bool   `json:"suppressed,omitempty" jsonschema:"true: include the suppressed SCA findings. Default: left out."`
-	Source     *string `json:"source,omitempty" jsonschema:"Only SCA findings of this vulnerability source, for example NVD."`
+	Source     *string `json:"source,omitempty" jsonschema:"Only SCA findings of this source, for example NVD."`
 	Severity   *string `json:"severity,omitempty" jsonschema:"Comma list of severities, exact match: CRITICAL, HIGH, MEDIUM, LOW, INFO, UNASSIGNED. For example CRITICAL,HIGH. Applies before the limit of 1000 items."`
 }
 
 type listSCAFindingsInput struct {
-	Project string `json:"project" jsonschema:"The Project name: lowercase letters, digits, dashes and dots, at most 253 characters. The name of the Dependency-Track project."`
-	Branch  string `json:"branch" jsonschema:"The Git branch name, as the Git server names it, with each slash as it is. At most 253 characters. The version of the Dependency-Track project."`
+	scaBranch
 	scaFindingsQuery
 }
 
@@ -65,19 +72,14 @@ var listSCAFindings = tool[listSCAFindingsInput]{
 		Title: "List the SCA findings of a Branch",
 		Description: "Lists the SCA findings of one Branch of a Project in KubeRocketCI from Dependency-Track, " +
 			"most severe first: the status `OK` or `NONE`, `items` and `truncated`. " +
-			"An item has the SCA component (`name`, `version`, `latestVersion`), " +
-			"the vulnerability (`vulnId`, `source`, `severity`, scores, CWEs, aliases) " +
-			"and the analysis (`state`, `isSuppressed`). " +
-			"`project` and `branch` are the name and the version of the Dependency-Track project: " +
-			"the Project name and the Git branch name. " +
-			"The default Branch of the Project is `defaultBranch` of `krci_get_project`. " +
-			"`NONE` means that Dependency-Track has no project for that Project and Branch; it is a result, not an error, " +
-			"and the call does not check that the Project or the Branch exists. " +
+			"An item is one SCA finding: `component` (the SCA component: `name`, `version`, `latestVersion`), " +
+			"`vulnerability` (`vulnId`, `source`, `severity`, scores, CWEs, aliases) " +
+			"and `analysis` (`state`, `isSuppressed`). " +
+			scaBranchLines + " " +
 			"The list is not paged: at most 1000 items, and `truncated` is true when more exist. " +
 			"`severity` filters before the limit. " + scaSeverityLine + " " +
 			"Suppressed SCA findings are left out unless `suppressed` is true. " +
-			"The error `SERVICE_UNAVAILABLE` means that the Dependency-Track integration is not configured, " +
-			"or that Dependency-Track is unreachable. " +
+			scaUnavailableLine + " " +
 			dataLine,
 		Annotations: readAnnotations,
 	},
@@ -97,13 +99,12 @@ type scaComponentsQuery struct {
 	PageNumber   *int    `json:"pageNumber,omitempty" jsonschema:"The page, counted from 1. Default 1."`
 	PageSize     *int    `json:"pageSize,omitempty" jsonschema:"The items of a page, 1 to 100. Default 25. A value above 100 is lowered to 100."`
 	OnlyOutdated *bool   `json:"onlyOutdated,omitempty" jsonschema:"true: only SCA components with a newer version available."`
-	OnlyDirect   *bool   `json:"onlyDirect,omitempty" jsonschema:"true: only direct dependencies."`
-	Severity     *string `json:"severity,omitempty" jsonschema:"Comma list of severities, exact match: CRITICAL, HIGH, MEDIUM, LOW, INFO, UNASSIGNED. For example CRITICAL,HIGH. Filters all components before paging; the route reads at most 5000 components for it."`
+	OnlyDirect   *bool   `json:"onlyDirect,omitempty" jsonschema:"true: only direct SCA components."`
+	Severity     *string `json:"severity,omitempty" jsonschema:"Comma list of severities, exact match: CRITICAL, HIGH, MEDIUM, LOW, INFO, UNASSIGNED. For example CRITICAL,HIGH. Filters all SCA components before paging; the route reads at most 5000 SCA components for it."`
 }
 
 type listSCAComponentsInput struct {
-	Project string `json:"project" jsonschema:"The Project name: lowercase letters, digits, dashes and dots, at most 253 characters. The name of the Dependency-Track project."`
-	Branch  string `json:"branch" jsonschema:"The Git branch name, as the Git server names it, with each slash as it is. At most 253 characters. The version of the Dependency-Track project."`
+	scaBranch
 	scaComponentsQuery
 }
 
@@ -115,16 +116,12 @@ var listSCAComponents = tool[listSCAComponentsInput]{
 			"the status `OK` or `NONE`, `items`, `totalCount` and `truncated`. " +
 			"An item has the name, the version, the license, `metrics` (the counts of SCA findings by severity) " +
 			"and `repositoryMeta.latestVersion`: the version to upgrade to. " +
-			"`project` and `branch` are the name and the version of the Dependency-Track project: " +
-			"the Project name and the Git branch name. " +
-			"The default Branch of the Project is `defaultBranch` of `krci_get_project`. " +
-			"`NONE` means that Dependency-Track has no project for that Project and Branch; it is a result, not an error, " +
-			"and the call does not check that the Project or the Branch exists. " +
-			"The list is paged by `pageNumber` and `pageSize`; `totalCount` is the number of components that match. " +
-			"With `severity`, the route reads at most 5000 components of the project and sets `truncated` when more exist. " +
+			scaBranchLines + " " +
+			"The list is paged by `pageNumber` and `pageSize`; `totalCount` is the number of SCA components that match. " +
+			"With `severity`, the route reads at most 5000 SCA components of the project " +
+			"and sets `truncated` when more exist. " +
 			scaSeverityLine + " " +
-			"The error `SERVICE_UNAVAILABLE` means that the Dependency-Track integration is not configured, " +
-			"or that Dependency-Track is unreachable. " +
+			scaUnavailableLine + " " +
 			dataLine,
 		Annotations: readAnnotations,
 	},
