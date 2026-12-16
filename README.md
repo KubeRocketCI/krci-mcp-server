@@ -241,13 +241,12 @@ Start of a session, host that reads `KRCI_TOKEN`:
 | `tekton.dev` | `pipelines` | `get` |
 | `triggers.tekton.dev` | `triggertemplates` | `get` |
 | `v2.edp.epam.com` | `codebases` | `get`, `list` |
-| `v2.edp.epam.com` | `codebasebranches` | `list` |
+| `v2.edp.epam.com` | `codebasebranches` | `list`, `create` |
 | `v2.edp.epam.com` | `gitservers` | `get` |
 | `v2.edp.epam.com` | `cdpipelines` | `get`, `list` |
 | `v2.edp.epam.com` | `stages` | `list` |
 
-- A missing right on PipelineRuns, TaskRuns, Projects, Deployments (`cdpipelines`) or Environments (`stages`), on TriggerTemplates in `krci_list_environments`, or on Branches (`codebasebranches`) in `krci_list_branches` and `krci_get_branch`, gives the error `permission_denied` with the namespace and the verb. A missing right on a different resource gives `FORBIDDEN` with no `reason`.
-- The table has no rights for `krci_create_branch`: the rights are those of its route, `POST /v1/projects/{project}/branches`.
+- A missing right on PipelineRuns, TaskRuns, Projects, Deployments (`cdpipelines`) or Environments (`stages`), on TriggerTemplates in `krci_list_environments`, or on Branches (`codebasebranches`) in `krci_list_branches`, `krci_get_branch` and `krci_create_branch`, gives the error `permission_denied` with the namespace and the verb. A missing right on a different resource gives `FORBIDDEN` with no `reason`.
 
 Pod of the headless host:
 
