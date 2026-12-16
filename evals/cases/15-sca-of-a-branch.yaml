@@ -20,8 +20,8 @@ spec:
           AGENT_OUTPUT: "{agent.output}"
           EXPECTED: |
             BRANCH: main
-            COMPONENT: lodash
-            VULNERABILITY: CVE-2022-002
+            COMPONENT: github.com/satori/go.uuid
+            VULNERABILITY: GHSA-33m6-q9v5-62r7
 
   assertions:
     requirePresent: true

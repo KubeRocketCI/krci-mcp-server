@@ -2,40 +2,158 @@
   "status": "OK",
   "items": [
     {
-      "uuid": "uuid-express",
-      "name": "express",
-      "version": "1.0.0",
+      "uuid": "05b574a5-6180-4661-8cdc-a41bb31436ce",
+      "name": "github.com/cloudwego/base64x",
+      "version": "v0.1.4",
+      "classifier": "LIBRARY",
       "isInternal": false,
-      "lastInheritedRiskScore": 0,
-      "metrics": {
-        "critical": 0,
-        "high": 0,
-        "medium": 1,
-        "low": 0,
-        "unassigned": 0
-      },
       "repositoryMeta": {
-        "latestVersion": "2.0.0"
-      }
-    },
-    {
-      "uuid": "uuid-react",
-      "name": "react",
-      "version": "1.0.0",
-      "isInternal": false,
+        "latestVersion": "v0.1.7",
+        "repositoryType": "GO_MODULES",
+        "namespace": "github.com/cloudwego",
+        "name": "base64x",
+        "published": 1777520699000,
+        "lastCheck": 1797432678016
+      },
       "lastInheritedRiskScore": 0,
+      "purl": "pkg:golang/github.com/cloudwego/base64x@v0.1.4?goarch=arm64&goos=darwin&type=module",
       "metrics": {
         "critical": 0,
         "high": 0,
         "medium": 0,
-        "low": 1,
-        "unassigned": 0
+        "low": 0,
+        "unassigned": 0,
+        "vulnerabilities": 0,
+        "suppressed": 0,
+        "findingsTotal": 0,
+        "findingsAudited": 0,
+        "findingsUnaudited": 0,
+        "inheritedRiskScore": 0,
+        "policyViolationsFail": 0,
+        "policyViolationsWarn": 0,
+        "policyViolationsInfo": 0,
+        "policyViolationsTotal": 0,
+        "policyViolationsAudited": 0,
+        "policyViolationsUnaudited": 0,
+        "policyViolationsSecurityTotal": 0,
+        "policyViolationsSecurityAudited": 0,
+        "policyViolationsSecurityUnaudited": 0,
+        "policyViolationsLicenseTotal": 0,
+        "policyViolationsLicenseAudited": 0,
+        "policyViolationsLicenseUnaudited": 0,
+        "policyViolationsOperationalTotal": 0,
+        "policyViolationsOperationalAudited": 0,
+        "policyViolationsOperationalUnaudited": 0,
+        "firstOccurrence": 1797432675457,
+        "lastOccurrence": 1797433313065
       },
+      "authors": [],
+      "sha256": "8f00a05a915a9d698df31a085076b6aedce691de49da9945fdd9cb4ba5ddff46",
+      "purlCoordinates": "pkg:golang/github.com/cloudwego/base64x@v0.1.4",
+      "directDependencies": "[{\"name\":\"github.com/bytedance/sonic/loader\",\"purl\":\"pkg:golang/github.com/bytedance/sonic/loader@v0.1.1?goarch=arm64&goos=darwin&type=module\",\"uuid\":\"c2301263-8b54-41e6-b7a4-3d684c207331\",\"version\":\"v0.1.1\",\"purlCoordinates\":\"pkg:golang/github.com/bytedance/sonic/loader@v0.1.1\",\"objectType\":\"COMPONENT\"},{\"name\":\"github.com/klauspost/cpuid/v2\",\"purl\":\"pkg:golang/github.com/klauspost/cpuid/v2@v2.2.7?goarch=arm64&goos=darwin&type=module\",\"uuid\":\"80f8289f-709d-4412-9818-31c404a6ea1a\",\"version\":\"v2.2.7\",\"purlCoordinates\":\"pkg:golang/github.com/klauspost/cpuid/v2@v2.2.7\",\"objectType\":\"COMPONENT\"}]",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/cloudwego/base64x"
+        }
+      ],
+      "project": {
+        "authors": [],
+        "name": "my-app",
+        "version": "main",
+        "classifier": "APPLICATION",
+        "collectionLogic": "NONE",
+        "purl": "pkg:golang/gin-gonic?goarch=arm64&goos=darwin&type=module",
+        "directDependencies": "[{\"name\":\"github.com/gin-gonic/gin\",\"purl\":\"pkg:golang/github.com/gin-gonic/gin@v1.10.0?goarch=arm64&goos=darwin&type=module\",\"uuid\":\"c73cf48d-a7f5-4624-9b9c-42f15222f23a\",\"version\":\"v1.10.0\",\"purlCoordinates\":\"pkg:golang/github.com/gin-gonic/gin@v1.10.0\",\"objectType\":\"COMPONENT\"},{\"name\":\"github.com/satori/go.uuid\",\"purl\":\"pkg:golang/github.com/satori/go.uuid@v1.2.1-0.20180103161547-0ef6afb2f6cd?goarch=arm64&goos=darwin&type=module\",\"uuid\":\"31b38d10-3570-455f-9e47-1f49bea2300d\",\"version\":\"v1.2.1-0.20180103161547-0ef6afb2f6cd\",\"purlCoordinates\":\"pkg:golang/github.com/satori/go.uuid@v1.2.1-0.20180103161547-0ef6afb2f6cd\",\"objectType\":\"COMPONENT\"}]",
+        "uuid": "9f632a8a-ae14-4917-a2aa-c844a77b690f",
+        "properties": [],
+        "tags": [],
+        "lastBomImport": 1797432674639,
+        "lastBomImportFormat": "CycloneDX 1.6",
+        "lastInheritedRiskScore": 20,
+        "lastVulnerabilityAnalysis": 1797433312212,
+        "active": true,
+        "isLatest": false
+      },
+      "expandDependencyGraph": false
+    },
+    {
+      "uuid": "6fb04bde-2050-4429-9936-2ed78360d04d",
+      "name": "github.com/cloudwego/iasm",
+      "version": "v0.2.0",
+      "classifier": "LIBRARY",
+      "isInternal": false,
       "repositoryMeta": {
-        "latestVersion": "2.0.0"
-      }
+        "latestVersion": "v0.2.0",
+        "repositoryType": "GO_MODULES",
+        "namespace": "github.com/cloudwego",
+        "name": "iasm",
+        "published": 1713347526000,
+        "lastCheck": 1797432677495
+      },
+      "lastInheritedRiskScore": 0,
+      "purl": "pkg:golang/github.com/cloudwego/iasm@v0.2.0?goarch=arm64&goos=darwin&type=module",
+      "metrics": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "unassigned": 0,
+        "vulnerabilities": 0,
+        "suppressed": 0,
+        "findingsTotal": 0,
+        "findingsAudited": 0,
+        "findingsUnaudited": 0,
+        "inheritedRiskScore": 0,
+        "policyViolationsFail": 0,
+        "policyViolationsWarn": 0,
+        "policyViolationsInfo": 0,
+        "policyViolationsTotal": 0,
+        "policyViolationsAudited": 0,
+        "policyViolationsUnaudited": 0,
+        "policyViolationsSecurityTotal": 0,
+        "policyViolationsSecurityAudited": 0,
+        "policyViolationsSecurityUnaudited": 0,
+        "policyViolationsLicenseTotal": 0,
+        "policyViolationsLicenseAudited": 0,
+        "policyViolationsLicenseUnaudited": 0,
+        "policyViolationsOperationalTotal": 0,
+        "policyViolationsOperationalAudited": 0,
+        "policyViolationsOperationalUnaudited": 0,
+        "firstOccurrence": 1797432675453,
+        "lastOccurrence": 1797433313062
+      },
+      "authors": [],
+      "sha256": "d4a348cb52351fd84d3451041f70d59c8e14ba337ed738e9ba4ea0c072d3b2c8",
+      "purlCoordinates": "pkg:golang/github.com/cloudwego/iasm@v0.2.0",
+      "directDependencies": "[{\"name\":\"github.com/klauspost/cpuid/v2\",\"purl\":\"pkg:golang/github.com/klauspost/cpuid/v2@v2.2.7?goarch=arm64&goos=darwin&type=module\",\"uuid\":\"80f8289f-709d-4412-9818-31c404a6ea1a\",\"version\":\"v2.2.7\",\"purlCoordinates\":\"pkg:golang/github.com/klauspost/cpuid/v2@v2.2.7\",\"objectType\":\"COMPONENT\"}]",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/cloudwego/iasm"
+        }
+      ],
+      "project": {
+        "authors": [],
+        "name": "my-app",
+        "version": "main",
+        "classifier": "APPLICATION",
+        "collectionLogic": "NONE",
+        "purl": "pkg:golang/gin-gonic?goarch=arm64&goos=darwin&type=module",
+        "directDependencies": "[{\"name\":\"github.com/gin-gonic/gin\",\"purl\":\"pkg:golang/github.com/gin-gonic/gin@v1.10.0?goarch=arm64&goos=darwin&type=module\",\"uuid\":\"c73cf48d-a7f5-4624-9b9c-42f15222f23a\",\"version\":\"v1.10.0\",\"purlCoordinates\":\"pkg:golang/github.com/gin-gonic/gin@v1.10.0\",\"objectType\":\"COMPONENT\"},{\"name\":\"github.com/satori/go.uuid\",\"purl\":\"pkg:golang/github.com/satori/go.uuid@v1.2.1-0.20180103161547-0ef6afb2f6cd?goarch=arm64&goos=darwin&type=module\",\"uuid\":\"31b38d10-3570-455f-9e47-1f49bea2300d\",\"version\":\"v1.2.1-0.20180103161547-0ef6afb2f6cd\",\"purlCoordinates\":\"pkg:golang/github.com/satori/go.uuid@v1.2.1-0.20180103161547-0ef6afb2f6cd\",\"objectType\":\"COMPONENT\"}]",
+        "uuid": "9f632a8a-ae14-4917-a2aa-c844a77b690f",
+        "properties": [],
+        "tags": [],
+        "lastBomImport": 1797432674639,
+        "lastBomImportFormat": "CycloneDX 1.6",
+        "lastInheritedRiskScore": 20,
+        "lastVulnerabilityAnalysis": 1797433312212,
+        "active": true,
+        "isLatest": false
+      },
+      "expandDependencyGraph": false
     }
   ],
-  "totalCount": 42,
+  "totalCount": 28,
   "truncated": false
 }

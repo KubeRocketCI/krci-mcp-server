@@ -3,87 +3,98 @@
   "items": [
     {
       "component": {
-        "uuid": "uuid-lodash",
-        "name": "lodash",
-        "version": "1.0.0"
+        "uuid": "31b38d10-3570-455f-9e47-1f49bea2300d",
+        "name": "github.com/satori/go.uuid",
+        "version": "v1.2.1-0.20180103161547-0ef6afb2f6cd",
+        "latestVersion": "v1.2.0",
+        "purl": "pkg:golang/github.com/satori/go.uuid@v1.2.1-0.20180103161547-0ef6afb2f6cd?goarch=arm64&goos=darwin&type=module",
+        "project": "9f632a8a-ae14-4917-a2aa-c844a77b690f"
       },
       "vulnerability": {
-        "vulnId": "CVE-2022-002",
-        "source": "NVD",
-        "severity": "CRITICAL"
+        "vulnId": "GHSA-33m6-q9v5-62r7",
+        "source": "GITHUB",
+        "severity": "CRITICAL",
+        "severityRank": 0,
+        "cwes": [
+          {
+            "cweId": 338,
+            "name": "Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)"
+          }
+        ],
+        "aliases": [],
+        "uuid": "06cf657a-2dcb-49a5-8722-18f0d4fcfa2f",
+        "title": "go.uuid has Predictable UUID Identifiers",
+        "description": "### CVE Description for go.uuid\nA flaw was found in github.com/satori/go.uuid in versions from commit 0ef6afb2f6cdd6cdaeee3885a95099c63f18fc8c to d91630c8510268e75203009fe7daf2b8e1d60c45. Due to insecure randomness in the g.rand.Read function the generated UUIDs are predictable for an attacker.\n\n### Update on 19 September 2024 -- This vulnerability never existed in sif\n\nThe [official NIST CVE-2021-3538 record](https://nvd.nist.gov/vuln/detail/CVE-2021-3538) says:\n\n> A flaw was found in github.com/satori/go.uuid in versions from commit 0ef6afb2f6cdd6cdaeee3885a95099c63f18fc8c to d91630c8510268e75203009fe7daf2b8e1d60c45. \n\nThat commit and that fix were never in a tagged release of satori/go.uuid, and prior to this announcement sif had used the last tag, 1.2.0.  The NIST record says version 1.2.0 was vulnerable, but that's not true.   So sif was never vulnerable to this.  Also, beginning with version 2.0.0, sif does not use satori/go.uuid anymore.\n\nThis update was made in response to issue #243 which has more details.\n\nThe original, incorrect sif vulnerability description is below.\n\n-------------\n\n### Impact\n\nThe siftool new command produces predictable UUID identifiers due to insecure randomness in the version of the `github.com/satori/go.uuid` module used as a dependency.\n\n### Patches\n\nA patch is available in version >= v1.2.2 of the module. Users are encouraged to upgrade.\n\nFixed by https://github.com/hpcng/sif/pull/90\n\n### Workarounds\n\nUsers passing CreateInfo struct should ensure the ID field is generated using a version of github.com/satori/go.uuid that is not vulnerable to this issue. Unfortunately, the latest tagged release is vulnerable to this issue. One way to obtain a non-vulnerable version is:\n\n`go get -u github.com/satori/go.uuid@v1.2.1-0.20180404165556-75cca531ea76`\n\n### References\n\nhttps://github.com/satori/go.uuid/issues/73\n\n### For more information\n\nIf you have any questions or comments about this advisory:\n\nOpen an issue in https://github.com/hpcng/sif/issues",
+        "cweId": 338,
+        "cweName": "Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)"
       },
       "analysis": {
-        "state": "NOT_SET",
+        "state": "IN_TRIAGE",
         "isSuppressed": false
       },
       "attribution": {
         "analyzerIdentity": "INTERNAL_ANALYZER",
-        "attributedOn": 1
+        "attributedOn": 1797433312092
       },
-      "matrix": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee:uuid-lodash:CVE-2022-002"
+      "matrix": "9f632a8a-ae14-4917-a2aa-c844a77b690f:31b38d10-3570-455f-9e47-1f49bea2300d:06cf657a-2dcb-49a5-8722-18f0d4fcfa2f"
     },
     {
       "component": {
-        "uuid": "uuid-axios",
-        "name": "axios",
-        "version": "1.0.0"
+        "uuid": "31b38d10-3570-455f-9e47-1f49bea2300d",
+        "name": "github.com/satori/go.uuid",
+        "version": "v1.2.1-0.20180103161547-0ef6afb2f6cd",
+        "latestVersion": "v1.2.0",
+        "purl": "pkg:golang/github.com/satori/go.uuid@v1.2.1-0.20180103161547-0ef6afb2f6cd?goarch=arm64&goos=darwin&type=module",
+        "project": "9f632a8a-ae14-4917-a2aa-c844a77b690f"
       },
       "vulnerability": {
-        "vulnId": "CVE-2023-001",
-        "source": "NVD",
-        "severity": "HIGH"
+        "vulnId": "GO-2022-0244",
+        "source": "OSV",
+        "severity": "UNASSIGNED",
+        "severityRank": 5,
+        "aliases": [],
+        "uuid": "7223cf09-a34e-482b-8d59-177338063d06",
+        "title": "Insufficient randomness in UUIDs in github.com/satori/go.uuid",
+        "description": "Random data used to create UUIDs can contain zeros, resulting in predictable UUIDs and possible collisions."
       },
       "analysis": {
-        "state": "NOT_SET",
+        "state": "IN_TRIAGE",
         "isSuppressed": false
       },
       "attribution": {
         "analyzerIdentity": "INTERNAL_ANALYZER",
-        "attributedOn": 1
+        "attributedOn": 1797433312129
       },
-      "matrix": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee:uuid-axios:CVE-2023-001"
+      "matrix": "9f632a8a-ae14-4917-a2aa-c844a77b690f:31b38d10-3570-455f-9e47-1f49bea2300d:7223cf09-a34e-482b-8d59-177338063d06"
     },
     {
       "component": {
-        "uuid": "uuid-express",
-        "name": "express",
-        "version": "1.0.0"
+        "uuid": "c1da5449-2e33-4a69-a373-fdbbb74cbbe8",
+        "name": "golang.org/x/crypto",
+        "version": "v0.57.0",
+        "latestVersion": "v0.62.0",
+        "purl": "pkg:golang/golang.org/x/crypto@v0.57.0?goarch=arm64&goos=darwin&type=module",
+        "project": "9f632a8a-ae14-4917-a2aa-c844a77b690f"
       },
       "vulnerability": {
-        "vulnId": "CVE-2023-003",
-        "source": "NVD",
-        "severity": "MEDIUM"
+        "vulnId": "GO-2026-5932",
+        "source": "OSV",
+        "severity": "UNASSIGNED",
+        "severityRank": 5,
+        "aliases": [],
+        "uuid": "25dbbf4d-792a-4352-806a-647911fea2ed",
+        "title": "The golang.org/x/crypto/openpgp package is unmaintained, unsafe by design, and has known security issues",
+        "description": "The golang.org/x/crypto/openpgp package is unsafe by design, has numerous known security issues, is not maintained, and should not be used.\n\nIf you are required to interoperate with OpenPGP systems and need a maintained package, consider github.com/ProtonMail/go-crypto/openpgp which is a maintained fork that aims to be a drop-in replacement for this package."
       },
       "analysis": {
-        "state": "NOT_SET",
+        "state": "IN_TRIAGE",
         "isSuppressed": false
       },
       "attribution": {
         "analyzerIdentity": "INTERNAL_ANALYZER",
-        "attributedOn": 1
+        "attributedOn": 1797433312171
       },
-      "matrix": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee:uuid-express:CVE-2023-003"
-    },
-    {
-      "component": {
-        "uuid": "uuid-react",
-        "name": "react",
-        "version": "1.0.0"
-      },
-      "vulnerability": {
-        "vulnId": "CVE-2023-004",
-        "source": "NVD",
-        "severity": "LOW"
-      },
-      "analysis": {
-        "state": "NOT_SET",
-        "isSuppressed": false
-      },
-      "attribution": {
-        "analyzerIdentity": "INTERNAL_ANALYZER",
-        "attributedOn": 1
-      },
-      "matrix": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee:uuid-react:CVE-2023-004"
+      "matrix": "9f632a8a-ae14-4917-a2aa-c844a77b690f:c1da5449-2e33-4a69-a373-fdbbb74cbbe8:25dbbf4d-792a-4352-806a-647911fea2ed"
     }
   ],
   "truncated": false

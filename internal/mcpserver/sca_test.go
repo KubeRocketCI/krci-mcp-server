@@ -96,8 +96,8 @@ func TestSCAFindingsOfABranchAreTheFullAnswerOfTheRouteMostSevereFirst(t *testin
 	}
 
 	if got.Status != "OK" || got.Truncated ||
-		!slices.Equal(severities, []string{"CRITICAL", "HIGH", "MEDIUM", "LOW"}) ||
-		!slices.Equal(components, []string{"lodash", "axios", "express", "react"}) {
+		!slices.Equal(severities, []string{"CRITICAL", "UNASSIGNED", "UNASSIGNED"}) ||
+		!slices.Equal(components, []string{"github.com/satori/go.uuid", "github.com/satori/go.uuid", "golang.org/x/crypto"}) {
 		t.Errorf("findings = %v %v, status %q, truncated %v", severities, components, got.Status, got.Truncated)
 	}
 }
@@ -114,8 +114,8 @@ func TestSCAFindingsWithASeverityFilterAreTheFindingsOfThoseSeverities(t *testin
 		ids = append(ids, item.Vulnerability.VulnID)
 	}
 
-	if !slices.Equal(ids, []string{"CVE-2022-002", "CVE-2023-001"}) {
-		t.Errorf("vulnerability ids = %v, want the CRITICAL and the HIGH finding", ids)
+	if !slices.Equal(ids, []string{"GHSA-33m6-q9v5-62r7"}) {
+		t.Errorf("vulnerability ids = %v, want the one CRITICAL finding", ids)
 	}
 }
 
@@ -136,10 +136,17 @@ func TestSCAComponentsOfABranchAreReadPageByPageWithTheTotalCount(t *testing.T) 
 
 	tests := []struct {
 		pageNumber int
-		want       []string
+		want       map[string]string
+		order      []string
 	}{
-		{1, []string{"lodash", "axios"}},
-		{2, []string{"express", "react"}},
+		{1, map[string]string{
+			"github.com/bytedance/sonic":        "v1.16.0",
+			"github.com/bytedance/sonic/loader": "v0.5.3",
+		}, []string{"github.com/bytedance/sonic", "github.com/bytedance/sonic/loader"}},
+		{2, map[string]string{
+			"github.com/cloudwego/base64x": "v0.1.7",
+			"github.com/cloudwego/iasm":    "v0.2.0",
+		}, []string{"github.com/cloudwego/base64x", "github.com/cloudwego/iasm"}},
 	}
 
 	for _, tt := range tests {
@@ -156,13 +163,13 @@ func TestSCAComponentsOfABranchAreReadPageByPageWithTheTotalCount(t *testing.T) 
 			for _, item := range got.Items {
 				names = append(names, item.Name)
 
-				if item.RepositoryMeta == nil || item.RepositoryMeta.LatestVersion != "2.0.0" {
-					t.Errorf("component %s has repositoryMeta %+v, want latestVersion 2.0.0", item.Name, item.RepositoryMeta)
+				if item.RepositoryMeta == nil || item.RepositoryMeta.LatestVersion != tt.want[item.Name] {
+					t.Errorf("component %s has repositoryMeta %+v, want latestVersion %s", item.Name, item.RepositoryMeta, tt.want[item.Name])
 				}
 			}
 
-			if got.Status != "OK" || got.TotalCount != 42 || got.Truncated || !slices.Equal(names, tt.want) {
-				t.Errorf("page = %v of %d, status %q, truncated %v; want %v of 42", names, got.TotalCount, got.Status, got.Truncated, tt.want)
+			if got.Status != "OK" || got.TotalCount != 28 || got.Truncated || !slices.Equal(names, tt.order) {
+				t.Errorf("page = %v of %d, status %q, truncated %v; want %v of 28", names, got.TotalCount, got.Status, got.Truncated, tt.order)
 			}
 		})
 	}
