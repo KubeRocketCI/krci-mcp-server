@@ -480,13 +480,15 @@ var createBranch = tool[createBranchInput]{
 		Title: "Create a Branch",
 		Description: "Creates a Branch of a Project in KubeRocketCI from a Git branch name. " +
 			"The result is the Branch object, as `krci_get_branch` gives it. " +
-			"The call does not wait: the Branch is not available at once. " +
-			"Call `krci_get_branch` with the Project and the Git branch name until `available` is true. " +
+			"The call does not wait: the result is the state of the Branch at the create, not its final state, " +
+			"and `available` can be false. " +
+			"Before you report the Branch as available, call `krci_get_branch` with the Project and the Git branch name " +
+			"and read `available`; repeat the call while it is false and `status` is not `failed`. " +
 			"Set `fromCommit`, `buildPipeline` and `reviewPipeline` only when the user names them: " +
 			"the default Branch of the Project gives the start source and the Pipelines. " +
 			"The KubeRocketCI API checks no start source and no Pipeline name. " +
-			"A `fromCommit` that does not resolve is no error: the result is a Branch with the `status` `failed` " +
-			"and the reason in `message`. " +
+			"A `fromCommit` that does not resolve is no error of the call: the Branch is created, " +
+			"and its `status` becomes `failed` later, with the reason in `message`. " +
 			"A Git branch that exists in the Git repository and has no Branch in the Project is onboarded as a Branch: " +
 			"the call succeeds with status 201. " +
 			"Errors: `invalid_input` (400); `unauthenticated` (401); `permission_denied` (403); " +
