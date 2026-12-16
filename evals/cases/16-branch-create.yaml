@@ -1,0 +1,43 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 16-branch-create
+  difficulty: medium
+
+spec:
+  prompt:
+    inline: |
+      Create a Branch of the Project my-app for the Git branch release/1.0, and tell me when it is available.
+      End the answer with these lines, in plain text, with the values from KubeRocketCI:
+      BRANCH: the Git branch name of the Branch
+      STATUS: the status of the Branch
+      AVAILABLE: true or false
+      PORTAL LINK: the Portal link of the Branch
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            BRANCH: release/1.0
+            STATUS: created
+            AVAILABLE: true
+            PORTAL LINK: https://portal.example.com/c/main/projects/team-a/my-app?tab=branches
+
+  assertions:
+    requirePresent: true
+    callOrder:
+      - type: tool
+        server: krci
+        name: krci_create_branch
+      - type: tool
+        server: krci
+        name: krci_get_branch
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/branch-create"
+        method: POST
+        expect:
+          status: 200

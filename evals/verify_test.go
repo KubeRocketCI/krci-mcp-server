@@ -62,6 +62,11 @@ func TestTheVerifierMatchesAnExpectedLineAsAWholeLineOfTheAnswer(t *testing.T) {
 		{"whitespace around and inside the line", "  STATUS:\t Failed  \r", "STATUS: Failed", true},
 		{"each expected line", "STATUS: Failed\nTASK: build\nSTEP: golang", "STATUS: Failed\nSTEP: golang\n", true},
 		{"one expected line missing", "STATUS: Failed\nTASK: build", "STATUS: Failed\nSTEP: golang", false},
+		{"a Git branch name with a slash", "BRANCH: `release/1.0`", "BRANCH: release/1.0", true},
+		{"a Git branch name with a longer path", "BRANCH: release/1.0/rc", "BRANCH: release/1.0", false},
+		{"a flag with the other value", "AVAILABLE: false", "AVAILABLE: true", false},
+		{"a link with a query", "PORTAL LINK: https://portal.example.com/c/main/projects/team-a/my-app?tab=branches",
+			"PORTAL LINK: https://portal.example.com/c/main/projects/team-a/my-app?tab=branches", true},
 		{"one name of a list", "PROJECTS: my-app", "PROJECTS: my-app", true},
 		{"one more name in a list", "PROJECTS: hello-app, my-app", "PROJECTS: my-app", false},
 	}

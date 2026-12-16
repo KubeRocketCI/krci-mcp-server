@@ -1,6 +1,6 @@
 # Evaluation set
 
-Fifteen cases show that a model completes the eight stories with the eighteen tools: diagnose a Review run, build a Branch, run a Pipeline, stop a PipelineRun, build a Branch from a partial Project name, find the target namespace of an Environment, find the critical SCA findings of the default Branch, find what to fix after a Review run failed in the SonarQube Task. The server under test talks to a stub of the KubeRocketCI API that serves fixed files.
+Sixteen cases show that a model completes the nine stories with the nineteen tools: diagnose a Review run, build a Branch, run a Pipeline, stop a PipelineRun, build a Branch from a partial Project name, find the target namespace of an Environment, find the critical SCA findings of the default Branch, find what to fix after a Review run failed in the SonarQube Task, create a Branch and read it. The server under test talks to a stub of the KubeRocketCI API that serves fixed files.
 
 ## Run
 
@@ -56,12 +56,14 @@ make eval
 | 13 | `13-build-from-project-search` | The Project from a part of its name, the Projects of the search, its Branch with a Security pipeline, the PipelineRun name and the Portal link of the Build run; `krci_list_projects`, then `krci_list_branches`, then `krci_start_build` |
 | 14 | `14-sast-of-a-change` | The failed conditions of the SAST quality gate of a change, the rule keys of the SAST issues behind them and their file; `krci_get_sonar_quality_gate`, then `krci_list_sonar_issues` |
 | 15 | `15-sca-of-a-branch` | The default Branch of a Project, the SCA component and the vulnerability id of its critical SCA finding; `krci_get_project`, then `krci_list_sca_findings` |
+| 16 | `16-branch-create` | The Git branch name, the status, `available` and the Portal link of a new Branch; `krci_create_branch`, then `krci_get_branch` |
 
 - Case 8 has two files: a token gives one access fault, 403 or 401.
-- Cases 12, 13, 14 and 15 check the order of the tool calls with `callOrder`: the named calls in this order, other calls between them allowed.
+- Cases 12, 13, 14, 15 and 16 check the order of the tool calls with `callOrder`: the named calls in this order, other calls between them allowed.
 - Case 13: the scenario `build-from-project-search` is composed of files of the scenarios `projects`, `projects-hello-app`, `branches` and `build-passes`.
 - Case 14: the scenario `sast-of-a-change` is composed of files of the scenario `sonar`: the SAST project, the SAST quality gate and the SAST issues of the pull request 9 of `my-app`, the Review run of the merge request 9.
 - Case 15: the scenario `sca-of-a-branch` is composed of files of the scenarios `projects` and `sca`: the Project `my-app`, whose `defaultBranch` `main` is the Branch of the SCA files.
+- Case 16: the scenario `branch-create` is composed of files of the scenario `branches`: the create of the Branch `release/1.0` of `my-app` and its read by `krci_get_branch`, both with the file `branch-release-1.0.json`. The answer of the create already has `available` true: the case checks that the model reads the Branch, not that it waits.
 - Case 13: the answers of `krci_list_projects` come from two states of the testbed. With `search`: captured before the Project `hello-app` existed; only `my-app`. With no `search`: captured after; `hello-app` and `my-app` hold `app`. A run that finds the Project with no `search` gives `PROJECTS: hello-app, my-app` and fails the expected line `PROJECTS: my-app`.
 - The cases of one model run one at a time: its stub serves one scenario at a time.
 - A case file holds the prompt, the expected text and the scenario of the stub, in its setup URL `/stub/scenario/<name>`. `run.sh` stops before the run when a case file has no such URL or two, or names no directory of the fixed files. The format is the Task of `mcpchecker`.
