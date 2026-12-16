@@ -27,6 +27,12 @@ const sonarAddressLines = "The KubeRocketCI pipelines use the Project name as th
 	"With neither `branch` nor `pullRequest`, the call reads the main branch of the SonarQube project. " +
 	"`branch` and `pullRequest` together are refused."
 
+const sonarUnavailableLine = "The error `SERVICE_UNAVAILABLE` means that " +
+	"the SonarQube integration is not configured, or that SonarQube is unreachable."
+
+const sonarNotFoundLine = "The error `NOT_FOUND` means that SonarQube has no project with that key, " +
+	"or no analysis of that `branch` or `pullRequest`."
+
 // sonarScope converts to the generated parameters of the calls
 // SonarqubeGetProject and SonarqubeGetQualityGateDetails: a field change in the contract copy fails the build.
 type sonarScope struct {
@@ -55,8 +61,11 @@ var getSonarProject = tool[getSonarProjectInput]{
 		Description: "Reads the SAST result of one SonarQube project of KubeRocketCI: " +
 			"`measures` of its analysis, the time of the last analysis and `qualityGateStatus`, " +
 			"the status of its SAST quality gate (`OK`, `WARN`, `ERROR` or `NONE`). " +
+			"`qualityGateStatus` is absent when the measures hold no status of the SAST quality gate. " +
 			"`krci_get_sonar_quality_gate` gives the conditions of the SAST quality gate. " +
 			sonarAddressLines + " " +
+			sonarNotFoundLine + " " +
+			sonarUnavailableLine + " " +
 			dataLine,
 		Annotations: readAnnotations,
 	},
@@ -88,6 +97,8 @@ var getSonarQualityGate = tool[getSonarQualityGateInput]{
 			"The SAST quality gate can be one part of the Quality gate of the team: " +
 			"the Quality gate can have other parts, for example SCA findings, autotests or an Approval. " +
 			sonarAddressLines + " " +
+			sonarNotFoundLine + " " +
+			sonarUnavailableLine + " " +
 			dataLine,
 		Annotations: readAnnotations,
 	},
