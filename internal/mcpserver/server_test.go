@@ -202,6 +202,8 @@ func TestToolsListGivesEachToolWithItsAnnotations(t *testing.T) {
 		"krci_stop_pipeline_run": {
 			"readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": true,
 		},
+		"krci_get_sonar_project":      read,
+		"krci_get_sonar_quality_gate": read,
 	}
 
 	if len(tools) != len(want) {
@@ -848,6 +850,9 @@ var validCalls = map[string]map[string]any{
 	"krci_get_sca":               {"project": "my-app", "branch": "main"},
 	"krci_list_sca_findings":     {"project": "my-app", "branch": "main"},
 	"krci_list_sca_components":   {"project": "my-app", "branch": "main"},
+
+	"krci_get_sonar_project":      {"projectKey": "my-app", "branch": "main"},
+	"krci_get_sonar_quality_gate": {"projectKey": "my-app", "pullRequest": "9"},
 }
 
 func TestAnAPIErrorIsAnIsErrorResultWithTheErrorObjectUnchanged(t *testing.T) {

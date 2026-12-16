@@ -31,6 +31,9 @@ var operations = map[string]struct {
 	"krci_get_sca":               {method: "get", path: "/v1/projects/{project}/branches/{branch}/sca"},
 	"krci_list_sca_findings":     {method: "get", path: "/v1/projects/{project}/branches/{branch}/sca/findings"},
 	"krci_list_sca_components":   {method: "get", path: "/v1/projects/{project}/branches/{branch}/sca/components"},
+
+	"krci_get_sonar_project":      {method: "get", path: "/v1/sonar/projects/{projectKey}"},
+	"krci_get_sonar_quality_gate": {method: "get", path: "/v1/sonar/projects/{projectKey}/quality-gate"},
 }
 
 type fieldSchema struct {

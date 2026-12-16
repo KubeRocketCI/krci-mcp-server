@@ -1,0 +1,123 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app",
+    "queries": [
+      "branch=main"
+    ],
+    "status": 200,
+    "files": [
+      "project-branch-main.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app",
+    "queries": [
+      "branch=release%2F1.0"
+    ],
+    "status": 200,
+    "files": [
+      "project-branch-release-1.0.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app",
+    "queries": [
+      "pullRequest=9"
+    ],
+    "status": 200,
+    "files": [
+      "project-pull-request-9.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app",
+    "queries": [
+      "pullRequest=99"
+    ],
+    "status": 404,
+    "files": [
+      "project-pull-request-99-404.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app",
+    "queries": [
+      "branch=mian"
+    ],
+    "status": 404,
+    "files": [
+      "project-branch-mian-404.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-ap",
+    "queries": [
+      "branch=main"
+    ],
+    "status": 404,
+    "files": [
+      "project-my-ap-404.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app/quality-gate",
+    "queries": [
+      "branch=main"
+    ],
+    "status": 200,
+    "files": [
+      "gate-branch-main.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app/quality-gate",
+    "queries": [
+      "branch=release%2F1.0"
+    ],
+    "status": 200,
+    "files": [
+      "gate-branch-release-1.0.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app/quality-gate",
+    "queries": [
+      "pullRequest=9"
+    ],
+    "status": 200,
+    "files": [
+      "gate-pull-request-9.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app/quality-gate",
+    "queries": [
+      "pullRequest=99"
+    ],
+    "status": 404,
+    "files": [
+      "gate-pull-request-99-404.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-ap/quality-gate",
+    "queries": [
+      "branch=main"
+    ],
+    "status": 404,
+    "files": [
+      "gate-my-ap-404.json"
+    ]
+  }
+]
