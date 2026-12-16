@@ -26,6 +26,8 @@ type tool[In any] struct {
 	definition mcp.Tool
 	rules      map[string]propertyRule
 	request    func(in In) krciapi.Request
+	// check refuses an input combination that the schema cannot name in its error; nil: no check.
+	check func(in In) error
 }
 
 // propertyRule adds what jsonschema.For cannot read from the struct tags.
@@ -48,6 +50,12 @@ func (t tool[In]) add(server *mcp.Server, client *krciapi.Client) {
 	definition.Annotations = &annotations
 
 	handler := func(ctx context.Context, _ *mcp.CallToolRequest, in In) (*mcp.CallToolResult, any, error) {
+		if t.check != nil {
+			if err := t.check(in); err != nil {
+				return nil, nil, err
+			}
+		}
+
 		return result(client.Call(ctx, t.request(in)))
 	}
 

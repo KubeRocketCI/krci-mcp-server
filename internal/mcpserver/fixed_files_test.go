@@ -20,8 +20,12 @@ const (
 	deploymentsPath  = "/rest/v1/deployments"
 )
 
+const sonarProjectsPath = "/rest/v1/sonar/projects"
+
 // numberFields are the tool input fields that the API takes as numbers in the query.
-var numberFields = map[string]bool{"limit": true, "lines": true, "pageNumber": true, "pageSize": true}
+var numberFields = map[string]bool{
+	"limit": true, "lines": true, "pageNumber": true, "pageSize": true, "p": true, "ps": true,
+}
 
 var booleanFields = map[string]bool{"onlyOutdated": true, "onlyDirect": true, "suppressed": true}
 
@@ -109,6 +113,10 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 	// Before the Project read: a Branch route starts with the path of its Project.
 	if tool, branchArguments, ok := branchToolCall(t, route, arguments); ok {
 		return tool, branchArguments
+	}
+
+	if tool, sonarArguments, ok := sonarToolCall(t, route, arguments); ok {
+		return tool, sonarArguments
 	}
 
 	if project, ok := strings.CutPrefix(route.Path, projectsPath+"/"); ok {
@@ -215,6 +223,40 @@ func branchToolCall(
 	arguments["project"], arguments["branch"] = project, name
 
 	return tool, arguments, true
+}
+
+// The route path holds a slash of the project key as %2F.
+func sonarToolCall(
+	t *testing.T, route apistub.Route, queryArguments map[string]any,
+) (tool string, arguments map[string]any, ok bool) {
+	t.Helper()
+
+	rest, ok := strings.CutPrefix(route.Path, sonarProjectsPath+"/")
+	if !ok {
+		return "", nil, false
+	}
+
+	escapedKey, suffix, _ := strings.Cut(rest, "/")
+
+	tools := map[string]string{
+		"":             "krci_get_sonar_project",
+		"quality-gate": "krci_get_sonar_quality_gate",
+		"issues":       "krci_list_sonar_issues",
+	}
+
+	tool, known := tools[suffix]
+	if route.Method != http.MethodGet || escapedKey == "" || !known {
+		t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
+	}
+
+	key, err := url.PathUnescape(escapedKey)
+	if err != nil {
+		t.Fatalf("the route %s %s: %v", route.Method, route.Path, err)
+	}
+
+	queryArguments["projectKey"] = key
+
+	return tool, queryArguments, true
 }
 
 // bodyArguments gives a valid call of tool with the body fields of the route: the names of the tool input fields.

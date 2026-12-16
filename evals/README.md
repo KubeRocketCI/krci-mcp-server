@@ -1,6 +1,6 @@
 # Evaluation set
 
-Fourteen cases show that a model completes the seven stories with the fifteen tools: diagnose a Review run, build a Branch, run a Pipeline, stop a PipelineRun, build a Branch from a partial Project name, find the target namespace of an Environment, find the critical SCA findings of the default Branch. The server under test talks to a stub of the KubeRocketCI API that serves fixed files.
+Fourteen cases show that a model completes the seven stories with the seventeen tools: diagnose a Review run, build a Branch, run a Pipeline, stop a PipelineRun, build a Branch from a partial Project name, find the target namespace of an Environment, find the critical SCA findings of the default Branch. The server under test talks to a stub of the KubeRocketCI API that serves fixed files.
 
 ## Run
 

@@ -30,6 +30,7 @@ Tool names stay. Changes of the tools:
 | `projects` | `krci_list_projects`, `krci_get_project`, `krci_list_branches`, `krci_get_branch`, `krci_start_build` |
 | `deployments` | `krci_list_deployments`, `krci_list_environments` |
 | `sca` | `krci_get_sca`, `krci_list_sca_findings`, `krci_list_sca_components` |
+| `sonar` | `krci_get_sonar_project`, `krci_get_sonar_quality_gate` |
 
 - `krci_list_projects` inputs: `namespace`, `type`, `search`, `limit`, `cursor`. Sorted by name; `search` is a part of the name, not case sensitive. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace`, `type` and `search`. An empty first page: no Project of the namespace matches the filters.
 - `krci_get_project` inputs: `project`, `namespace`. A wrong name gives `project_not_found`.
@@ -44,6 +45,8 @@ Tool names stay. Changes of the tools:
 - `krci_get_sca` inputs: `project`, `branch`; both required, no default Branch. The SCA overview of the Branch from Dependency-Track: the status `OK` or `NONE`, the Dependency-Track project and the counts of SCA findings by severity. `project` and `branch` are the name and the version of the Dependency-Track project. `NONE` is a result: Dependency-Track has no project for that Project and Branch; the route does not check that the Project exists. `branch` is the Git branch name; the server sends each slash as `%2F` and refuses `.` and `..` with no request. No `namespace`: the route reads no Kubernetes resource. Without a configured Dependency-Track the API gives `SERVICE_UNAVAILABLE`.
 - `krci_list_sca_findings` inputs: `project`, `branch`, `suppressed`, `source`, `severity`; `project` and `branch` as in `krci_get_sca`, both required. The SCA findings of the Branch from Dependency-Track, most severe first, with the full answer of the route: the status, `items` and `truncated`. Not paged: at most 1000 items, `truncated` when more exist; `severity` applies before the limit. Suppressed SCA findings are left out unless `suppressed` is true. `source` is the vulnerability source, for example `NVD`. `severity` is the exact comma list `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `INFO`, `UNASSIGNED`, not "this level and above" as in the `krci` CLI. `NONE` is a result, as in `krci_get_sca`. No `namespace`.
 - `krci_list_sca_components` inputs: `project`, `branch`, `pageNumber`, `pageSize`, `onlyOutdated`, `onlyDirect`, `severity`; `project` and `branch` as in `krci_get_sca`, both required. The SCA components of the Branch from Dependency-Track, with the full answer of the route: the status, `items`, `totalCount` and `truncated`. Paged by `pageNumber` (from 1, default 1) and `pageSize` (default 25, at most 100). `repositoryMeta.latestVersion` of a component is the version to upgrade to. With `severity` the route reads at most 5000 components and sets `truncated`. `severity` as in `krci_list_sca_findings`. No `namespace`.
+- `krci_get_sonar_project` inputs: `projectKey`, `branch`, `pullRequest`. The SAST project of SonarQube with its measures and `qualityGateStatus`. The KubeRocketCI pipelines use the Project name as `projectKey`, the Git branch name as `branch` of a Build run, and the change number as `pullRequest` of a Review run; with neither, the main branch of the SonarQube project. The server refuses `branch` together with `pullRequest` with no request. The server sends `projectKey` as one path segment and refuses an empty value, `.` and `..` with no request. A key or an analysis that SonarQube does not know gives `NOT_FOUND` with no `reason`. The call reads no Kubernetes resource.
+- `krci_get_sonar_quality_gate` inputs: `projectKey`, `branch`, `pullRequest`, as `krci_get_sonar_project`. The SAST quality gate: `projectStatus.status` is `OK`, `WARN`, `ERROR` or `NONE`, with its conditions. It can be one part of the Quality gate of the team.
 - `namespace`: optional in the tools that have it. Default: the default namespace of the KubeRocketCI API.
 - `params`: optional, a map of param name to text value, sent unchanged. The KubeRocketCI API sets some params of a Build run itself and refuses a call that sets one; the error names the param. The tool description tells the model to set a param only when the user names it, and to take none from a tool result.
 
@@ -226,7 +229,7 @@ Start of a session, host that reads `KRCI_TOKEN`:
 - Set `KRCI_TOKEN_FILE` to the file of a Kubernetes ServiceAccount token, for example a projected token volume. Do not set `KRCI_TOKEN`.
 - The server reads the file before each call, with the whitespace at the two ends removed. A replaced file needs no restart.
 - An empty file or a file that cannot be read gives the tool error `token_unavailable`; the server sends no request.
-- Rights of the ServiceAccount in the namespace for the twelve tools of the toolsets `pipeline_runs`, `projects` and `deployments`; the toolset `sca` needs none:
+- Rights of the ServiceAccount in the namespace for the twelve tools of the toolsets `pipeline_runs`, `projects` and `deployments`; the toolsets `sca` and `sonar` need none:
 
 | API group | Resource | Verbs |
 |---|---|---|
