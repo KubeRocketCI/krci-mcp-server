@@ -49,12 +49,193 @@ func runTests(m *testing.M) int {
 func serverCommand(t *testing.T, env ...string) *exec.Cmd {
 	t.Helper()
 
-	cmd := exec.CommandContext(t.Context(), binary)
-	// No KRCI_* variable of the shell reaches the process.
-	cmd.Env = env
+	return commandOf(t, binary, nil, env...)
+}
+
+func commandOf(t *testing.T, path string, args []string, env ...string) *exec.Cmd {
+	t.Helper()
+
+	cmd := exec.CommandContext(t.Context(), path, args...)
+	// No variable of the shell reaches the process: a nil Env inherits it.
+	cmd.Env = append([]string{}, env...)
 	cmd.WaitDelay = 5 * time.Second
 
 	return cmd
+}
+
+func contractVersionOfTheCopy(t *testing.T) string {
+	t.Helper()
+
+	raw, err := os.ReadFile(filepath.Join("..", "..", "internal", "krciapi", "openapi", "spec.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var spec struct {
+		Info struct {
+			Version string `json:"version"`
+		} `json:"info"`
+	}
+	if err := json.Unmarshal(raw, &spec); err != nil {
+		t.Fatal(err)
+	}
+
+	if spec.Info.Version == "" {
+		t.Fatal("the contract copy has no info.version")
+	}
+
+	return spec.Info.Version
+}
+
+func TestVersionPrintsTheServerVersionAndTheContractVersionWithNoEnvironment(t *testing.T) {
+	t.Parallel()
+
+	const serverVersion = "v9.8.7-test"
+
+	stamped := filepath.Join(t.TempDir(), "krci-mcp-server")
+
+	build := exec.CommandContext(t.Context(), "go", "build", "-ldflags", "-X main.version="+serverVersion, "-o", stamped, ".")
+	if out, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("build the server: %v\n%s", err, out)
+	}
+
+	var stdout, stderr bytes.Buffer
+
+	cmd := commandOf(t, stamped, []string{"--version"})
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("exit = %v, want exit code 0\nstderr: %s", err, stderr.String())
+	}
+
+	want := "krci-mcp-server " + serverVersion + "\nKubeRocketCI API contract " + contractVersionOfTheCopy(t) + "\n"
+	if got := stderr.String(); got != want {
+		t.Errorf("stderr = %q, want %q", got, want)
+	}
+
+	if stdout.Len() != 0 {
+		t.Errorf("stdout = %q, want no output: stdout carries only the MCP protocol", stdout.String())
+	}
+}
+
+func TestVersionStartsNoTransport(t *testing.T) {
+	t.Parallel()
+
+	for _, flag := range []string{"--version", "-version"} {
+		t.Run(flag, func(t *testing.T) {
+			t.Parallel()
+
+			var stdout, stderr bytes.Buffer
+
+			cmd := commandOf(t, binary, []string{flag}, "KRCI_API_URL="+closedPortAddress, "KRCI_TOKEN="+tokenValue)
+			cmd.Stdout = &stdout
+			cmd.Stderr = &stderr
+
+			// An open stdin keeps a started stdio transport running until the test context ends.
+			stdin, err := cmd.StdinPipe()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer stdin.Close()
+
+			if err := cmd.Start(); err != nil {
+				t.Fatal(err)
+			}
+
+			done := make(chan error, 1)
+			go func() { done <- cmd.Wait() }()
+
+			select {
+			case err := <-done:
+				if err != nil {
+					t.Fatalf("exit = %v, want exit code 0\nstderr: %s", err, stderr.String())
+				}
+			case <-time.After(10 * time.Second):
+				t.Fatal("the process runs on with an open stdin: a transport started")
+			}
+
+			if !strings.HasPrefix(stderr.String(), "krci-mcp-server ") {
+				t.Errorf("stderr = %q, want the version lines", stderr.String())
+			}
+
+			if stdout.Len() != 0 {
+				t.Errorf("stdout = %q, want no output", stdout.String())
+			}
+		})
+	}
+}
+
+func TestHelpPrintsTheUsageWithNoEnvironment(t *testing.T) {
+	t.Parallel()
+
+	for _, flag := range []string{"--help", "-h"} {
+		t.Run(flag, func(t *testing.T) {
+			t.Parallel()
+
+			var stdout, stderr bytes.Buffer
+
+			cmd := commandOf(t, binary, []string{flag})
+			cmd.Stdout = &stdout
+			cmd.Stderr = &stderr
+
+			if err := cmd.Run(); err != nil {
+				t.Fatalf("exit = %v, want exit code 0\nstderr: %s", err, stderr.String())
+			}
+
+			for _, want := range []string{"--version", "KRCI_API_URL", "KRCI_TOKEN_FILE"} {
+				if !strings.Contains(stderr.String(), want) {
+					t.Errorf("stderr = %q, want it to contain %q", stderr.String(), want)
+				}
+			}
+
+			if stdout.Len() != 0 {
+				t.Errorf("stdout = %q, want no output", stdout.String())
+			}
+		})
+	}
+}
+
+func TestAnUnknownArgumentStopsTheStart(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name       string
+		args       []string
+		wantStderr string
+	}{
+		{name: "unknown flag", args: []string{"--stdio"}, wantStderr: "-stdio"},
+		{name: "argument", args: []string{"serve"}, wantStderr: "serve"},
+		{name: "argument after version", args: []string{"--version", "serve"}, wantStderr: "serve"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			var stdout, stderr bytes.Buffer
+
+			cmd := commandOf(t, binary, tt.args, "KRCI_API_URL="+closedPortAddress, "KRCI_TOKEN="+tokenValue)
+			cmd.Stdout = &stdout
+			cmd.Stderr = &stderr
+
+			err := cmd.Run()
+
+			var exitErr *exec.ExitError
+			if !errors.As(err, &exitErr) || exitErr.ExitCode() <= 0 {
+				t.Fatalf("exit = %v, want an exit code that is not zero", err)
+			}
+
+			got := stderr.String()
+			if strings.Count(got, "\n") != 1 || !strings.Contains(got, tt.wantStderr) {
+				t.Errorf("stderr = %q, want one line that contains %q", got, tt.wantStderr)
+			}
+
+			if stdout.Len() != 0 {
+				t.Errorf("stdout = %q, want no output", stdout.String())
+			}
+		})
+	}
 }
 
 func TestStartStopsOnAConfigurationThatCanNeverWork(t *testing.T) {
