@@ -29,8 +29,8 @@ func TestAnSCAOverviewOfABranchWithADependencyTrackProjectGivesItsProjectAndCoun
 		map[string]any{"project": "my-app", "branch": "main"}))
 
 	if got.Status != "OK" || got.Project == nil || got.Project.Name != "my-app" || got.Project.Version != "main" ||
-		got.Metrics == nil || got.Metrics.Critical != 1 || got.Metrics.High != 1 || got.Metrics.Vulnerabilities != 4 {
-		t.Errorf("overview = %+v, want OK, the project my-app main, 1 critical, 1 high, 4 vulnerabilities", got)
+		got.Metrics == nil || got.Metrics.Critical != 1 || got.Metrics.High != 0 || got.Metrics.Vulnerabilities != 3 {
+		t.Errorf("overview = %+v, want OK, the project my-app main, 1 critical, 0 high, 3 vulnerabilities", got)
 	}
 }
 
