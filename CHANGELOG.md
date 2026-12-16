@@ -2,6 +2,40 @@
 ## [Unreleased]
 
 
+<a name="v0.3.0"></a>
+## [v0.3.0] - 2026-12-16
+### Features
+
+- Start, build and stop PipelineRuns over the noun routes
+
+### Bug Fixes
+
+- Follow no redirect that changes the method of a call
+
+### Testing
+
+- Refuse a Portal of contract 2.6.0 on each tool call
+
+### Routine
+
+- Run the evaluation set on the noun routes
+
+### Documentation
+
+- Note the encoded slash of the build Branch path
+- Name the result and input rule changes of the moved tools
+- Drop the plain error note of the sonar and sca routes
+- Name the minimum Portal version and the route moves
+
+### BREAKING CHANGE:
+
+
+A Portal of contract 3.0.0 or higher is required.
+- branch of krci_start_build is required.
+- The result of krci_stop_pipeline_run is one outcome object.
+- The results of krci_start_pipeline_run and krci_start_build have no row.
+
+
 <a name="v0.2.0"></a>
 ## [v0.2.0] - 2026-12-15
 ### Features
@@ -29,6 +63,7 @@
 
 ### Routine
 
+- Add CHANGELOG.md for v0.2.0
 - Run the evaluation set on the models in parallel
 
 ### Documentation
@@ -56,5 +91,6 @@
 - Add Live and Archived PipelineRun to the glossary
 
 
-[Unreleased]: https://github.com/KubeRocketCI/krci-mcp-server/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/KubeRocketCI/krci-mcp-server/compare/v0.3.0...HEAD
+[v0.3.0]: https://github.com/KubeRocketCI/krci-mcp-server/compare/v0.2.0...v0.3.0
 [v0.2.0]: https://github.com/KubeRocketCI/krci-mcp-server/compare/v0.1.0...v0.2.0
