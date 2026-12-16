@@ -29,6 +29,7 @@ Tool names stay. Changes of the tools:
 | `pipeline_runs` | `krci_list_pipeline_runs`, `krci_get_pipeline_run`, `krci_get_pipeline_run_logs`, `krci_start_pipeline_run`, `krci_stop_pipeline_run` |
 | `projects` | `krci_list_projects`, `krci_get_project`, `krci_list_branches`, `krci_get_branch`, `krci_start_build` |
 | `deployments` | `krci_list_deployments`, `krci_list_environments` |
+| `sca` | `krci_get_sca` |
 
 - `krci_list_projects` inputs: `namespace`, `type`, `search`, `limit`, `cursor`. Sorted by name; `search` is a part of the name, not case sensitive. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace`, `type` and `search`. An empty first page: no Project of the namespace matches the filters.
 - `krci_get_project` inputs: `project`, `namespace`. A wrong name gives `project_not_found`.
@@ -40,7 +41,8 @@ Tool names stay. Changes of the tools:
 - `krci_start_build` inputs: `project`, `branch`, `namespace`, `params`. `project` and `branch` are required; no default Branch exists. The result has no `row`. `project` takes the PipelineRun name rule of the contract: lowercase letters, digits, dashes and dots, at most 253 characters; the server refuses another name with no request. `branch` is the Git branch name; the server sends it in the URL path with each slash as `%2F`. Needs a proxy in front of the Portal that passes `%2F` unchanged. The default Branch of a Project is `defaultBranch` of `krci_get_project`. A Branch whose `available` is false gives `branch_not_ready` (its status is not `created`) or `branch_stale` (the codebase operator did not find the Git branch at its last check).
 - `krci_start_pipeline_run` inputs: `pipeline`, `namespace`, `params`. `pipeline` takes lowercase letters, digits and dashes, at most 253 characters. The result has no `row`. The Pipeline runs with its default values plus `params`; the API sets no Git, Project or Branch value. The new PipelineRun has no Project and no Branch: read it by its PipelineRun reference.
 - `krci_stop_pipeline_run` inputs: `name`, `namespace`. `name` takes lowercase letters, digits, dashes and dots, at most 253 characters. One PipelineRun for each call; the result is one outcome object, with no `results` list and no `summary`. The outcome is a result, not an error: `stopping`; `skipped` with the reason `already_done`, `already_stopping` or `not_found`; `failed` with the reason `forbidden` or `error`.
-- `namespace`: optional in each tool. Default: the default namespace of the KubeRocketCI API.
+- `krci_get_sca` inputs: `project`, `branch`; both required, no default Branch. The SCA overview of the Branch from Dependency-Track: the status `OK` or `NONE`, the Dependency-Track project and the counts of SCA findings by severity. `project` and `branch` are the name and the version of the Dependency-Track project. `NONE` is a result: Dependency-Track has no project for that Project and Branch; the route does not check that the Project exists. `branch` is the Git branch name; the server sends each slash as `%2F` and refuses `.` and `..` with no request. No `namespace`: the route reads no Kubernetes resource. Without a configured Dependency-Track the API gives `SERVICE_UNAVAILABLE`.
+- `namespace`: optional in the tools that have it. Default: the default namespace of the KubeRocketCI API.
 - `params`: optional, a map of param name to text value, sent unchanged. The KubeRocketCI API sets some params of a Build run itself and refuses a call that sets one; the error names the param. The tool description tells the model to set a param only when the user names it, and to take none from a tool result.
 
 ## Install
@@ -222,7 +224,7 @@ Start of a session, host that reads `KRCI_TOKEN`:
 - Set `KRCI_TOKEN_FILE` to the file of a Kubernetes ServiceAccount token, for example a projected token volume. Do not set `KRCI_TOKEN`.
 - The server reads the file before each call, with the whitespace at the two ends removed. A replaced file needs no restart.
 - An empty file or a file that cannot be read gives the tool error `token_unavailable`; the server sends no request.
-- Rights of the ServiceAccount in the namespace for the twelve tools:
+- Rights of the ServiceAccount in the namespace for the twelve tools of the toolsets `pipeline_runs`, `projects` and `deployments`; the toolset `sca` needs none:
 
 | API group | Resource | Verbs |
 |---|---|---|

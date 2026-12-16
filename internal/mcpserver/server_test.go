@@ -194,6 +194,7 @@ func TestToolsListGivesEachToolWithItsAnnotations(t *testing.T) {
 		"krci_list_environments":     read,
 		"krci_list_branches":         read,
 		"krci_get_branch":            read,
+		"krci_get_sca":               read,
 		"krci_start_build":           start,
 		"krci_start_pipeline_run":    start,
 		"krci_stop_pipeline_run": {
@@ -646,6 +647,30 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			arguments: map[string]any{"project": "my-app", "branch": strings.Repeat("b", 253)},
 			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app/branches/" + strings.Repeat("b", 253)},
 		},
+		{
+			name:      "each field",
+			tool:      "krci_get_sca",
+			arguments: map[string]any{"project": "my-app", "branch": "main"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app/branches/main/sca"},
+		},
+		{
+			name:      "Git branch name with slashes",
+			tool:      "krci_get_sca",
+			arguments: map[string]any{"project": "my-app", "branch": "release/1.0/hotfix"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app/branches/release%2F1.0%2Fhotfix/sca"},
+		},
+		{
+			name:      "Git branch name with URL characters",
+			tool:      "krci_get_sca",
+			arguments: map[string]any{"project": "my-app", "branch": "fix/50%-off?#1"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app/branches/fix%2F50%25-off%3F%231/sca"},
+		},
+		{
+			name:      "Project name with dots",
+			tool:      "krci_get_sca",
+			arguments: map[string]any{"project": "shop.v2-app", "branch": "main"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/shop.v2-app/branches/main/sca"},
+		},
 	}
 
 	for _, tt := range tests {
@@ -749,6 +774,7 @@ var validCalls = map[string]map[string]any{
 	"krci_list_environments":     {"deployment": "billing"},
 	"krci_list_branches":         {"project": "my-app"},
 	"krci_get_branch":            {"project": "my-app", "branch": "release/1.0"},
+	"krci_get_sca":               {"project": "my-app", "branch": "main"},
 }
 
 func TestAnAPIErrorIsAnIsErrorResultWithTheErrorObjectUnchanged(t *testing.T) {
@@ -1084,6 +1110,11 @@ func TestInputThatFailsTheInputSchemaIsAnIsErrorResultWithNoRequest(t *testing.T
 		{"Branch read with no project", "krci_get_branch", map[string]any{"branch": "main"}},
 		{"null branch", "krci_get_branch", map[string]any{"project": "my-app", "branch": nil}},
 		{"branch as a number", "krci_get_branch", map[string]any{"project": "my-app", "branch": 1}},
+		{"SCA read with no branch", "krci_get_sca", map[string]any{"project": "my-app"}},
+		{"SCA read with no project", "krci_get_sca", map[string]any{"branch": "main"}},
+		{"SCA read with a null branch", "krci_get_sca", map[string]any{"project": "my-app", "branch": nil}},
+		{"SCA read with a branch as a number", "krci_get_sca", map[string]any{"project": "my-app", "branch": 1}},
+		{"SCA read with a namespace", "krci_get_sca", map[string]any{"project": "my-app", "branch": "main", "namespace": "team-a"}},
 	}
 
 	for _, tt := range tests {

@@ -1,0 +1,10 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main/sca",
+    "status": 503,
+    "files": [
+      "sca-main-503.json"
+    ]
+  }
+]
