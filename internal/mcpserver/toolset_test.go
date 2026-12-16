@@ -22,6 +22,7 @@ func TestEachToolsetHasItsTools(t *testing.T) {
 		"projects": {
 			"krci_get_branch", "krci_get_project", "krci_list_branches", "krci_list_projects", "krci_start_build",
 		},
+		"sca": {"krci_get_sca"},
 	}
 
 	source, err := token.Static("toolset-test-token")

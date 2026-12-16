@@ -1,0 +1,30 @@
+{
+  "status": "OK",
+  "project": {
+    "uuid": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+    "name": "my-app",
+    "version": "main",
+    "classifier": "APPLICATION",
+    "active": true,
+    "isLatest": false,
+    "lastInheritedRiskScore": 12,
+    "metrics": {
+      "critical": 1,
+      "high": 1,
+      "medium": 1,
+      "low": 1,
+      "unassigned": 0,
+      "vulnerabilities": 4,
+      "components": 42
+    }
+  },
+  "metrics": {
+    "critical": 1,
+    "high": 1,
+    "medium": 1,
+    "low": 1,
+    "unassigned": 0,
+    "vulnerabilities": 4,
+    "components": 42
+  }
+}

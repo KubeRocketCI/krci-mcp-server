@@ -1,0 +1,18 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main/sca",
+    "status": 200,
+    "files": [
+      "sca-main.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/release%2F1.0/sca",
+    "status": 200,
+    "files": [
+      "sca-release-1.0-none.json"
+    ]
+  }
+]

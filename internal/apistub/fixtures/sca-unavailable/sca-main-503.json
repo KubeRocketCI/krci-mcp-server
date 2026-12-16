@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "SERVICE_UNAVAILABLE",
+    "message": "Dependency-Track integration is not configured"
+  }
+}
