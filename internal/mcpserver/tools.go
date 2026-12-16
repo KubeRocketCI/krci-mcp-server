@@ -16,7 +16,7 @@ var toolsets = []toolset{
 	}},
 	{name: "projects", tools: []serverTool{listProjects, getProject, listBranches, getBranch, startBuild}},
 	{name: "deployments", tools: []serverTool{listDeployments, listEnvironments}},
-	{name: "sca", tools: []serverTool{getSCA}},
+	{name: "sca", tools: []serverTool{getSCA, listSCAFindings, listSCAComponents}},
 }
 
 var (

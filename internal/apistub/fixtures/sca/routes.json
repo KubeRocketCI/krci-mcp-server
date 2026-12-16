@@ -14,5 +14,57 @@
     "files": [
       "sca-release-1.0-none.json"
     ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main/sca/findings",
+    "status": 200,
+    "files": [
+      "sca-findings-main.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main/sca/findings",
+    "queries": [
+      "severity=CRITICAL"
+    ],
+    "status": 200,
+    "files": [
+      "sca-findings-main-severity-critical.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main/sca/findings",
+    "queries": [
+      "severity=CRITICAL%2CHIGH"
+    ],
+    "status": 200,
+    "files": [
+      "sca-findings-main-severity-critical-high.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main/sca/components",
+    "queries": [
+      "pageNumber=1&pageSize=2"
+    ],
+    "status": 200,
+    "files": [
+      "sca-components-main-page-1.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main/sca/components",
+    "queries": [
+      "pageNumber=2&pageSize=2"
+    ],
+    "status": 200,
+    "files": [
+      "sca-components-main-page-2.json"
+    ]
   }
 ]

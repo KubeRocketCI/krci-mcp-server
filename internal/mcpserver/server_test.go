@@ -195,6 +195,8 @@ func TestToolsListGivesEachToolWithItsAnnotations(t *testing.T) {
 		"krci_list_branches":         read,
 		"krci_get_branch":            read,
 		"krci_get_sca":               read,
+		"krci_list_sca_findings":     read,
+		"krci_list_sca_components":   read,
 		"krci_start_build":           start,
 		"krci_start_pipeline_run":    start,
 		"krci_stop_pipeline_run": {
@@ -671,6 +673,75 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			arguments: map[string]any{"project": "shop.v2-app", "branch": "main"},
 			want:      request{method: http.MethodGet, path: "/rest/v1/projects/shop.v2-app/branches/main/sca"},
 		},
+		{
+			name: "each field",
+			tool: "krci_list_sca_findings",
+			arguments: map[string]any{
+				"project": "my-app", "branch": "main", "suppressed": true, "source": "NVD", "severity": "CRITICAL,HIGH",
+			},
+			want: request{
+				method: http.MethodGet,
+				path:   "/rest/v1/projects/my-app/branches/main/sca/findings",
+				query:  "severity=CRITICAL%2CHIGH&source=NVD&suppressed=true",
+			},
+		},
+		{
+			name:      "mandatory fields only",
+			tool:      "krci_list_sca_findings",
+			arguments: map[string]any{"project": "my-app", "branch": "main"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app/branches/main/sca/findings"},
+		},
+		{
+			name:      "suppressed false",
+			tool:      "krci_list_sca_findings",
+			arguments: map[string]any{"project": "my-app", "branch": "main", "suppressed": false},
+			want: request{
+				method: http.MethodGet, path: "/rest/v1/projects/my-app/branches/main/sca/findings", query: "suppressed=false",
+			},
+		},
+		{
+			name:      "Git branch name with slashes",
+			tool:      "krci_list_sca_findings",
+			arguments: map[string]any{"project": "my-app", "branch": "release/1.0/hotfix"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app/branches/release%2F1.0%2Fhotfix/sca/findings"},
+		},
+		{
+			name: "each field",
+			tool: "krci_list_sca_components",
+			arguments: map[string]any{
+				"project": "my-app", "branch": "main", "pageNumber": 2, "pageSize": 50,
+				"onlyOutdated": true, "onlyDirect": true, "severity": "CRITICAL,HIGH",
+			},
+			want: request{
+				method: http.MethodGet,
+				path:   "/rest/v1/projects/my-app/branches/main/sca/components",
+				query:  "onlyDirect=true&onlyOutdated=true&pageNumber=2&pageSize=50&severity=CRITICAL%2CHIGH",
+			},
+		},
+		{
+			name:      "mandatory fields only",
+			tool:      "krci_list_sca_components",
+			arguments: map[string]any{"project": "my-app", "branch": "main"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/projects/my-app/branches/main/sca/components"},
+		},
+		{
+			name:      "onlyOutdated and onlyDirect false",
+			tool:      "krci_list_sca_components",
+			arguments: map[string]any{"project": "my-app", "branch": "main", "onlyOutdated": false, "onlyDirect": false},
+			want: request{
+				method: http.MethodGet,
+				path:   "/rest/v1/projects/my-app/branches/main/sca/components",
+				query:  "onlyDirect=false&onlyOutdated=false",
+			},
+		},
+		{
+			name:      "Git branch name with slashes",
+			tool:      "krci_list_sca_components",
+			arguments: map[string]any{"project": "my-app", "branch": "release/1.0/hotfix"},
+			want: request{
+				method: http.MethodGet, path: "/rest/v1/projects/my-app/branches/release%2F1.0%2Fhotfix/sca/components",
+			},
+		},
 	}
 
 	for _, tt := range tests {
@@ -775,6 +846,8 @@ var validCalls = map[string]map[string]any{
 	"krci_list_branches":         {"project": "my-app"},
 	"krci_get_branch":            {"project": "my-app", "branch": "release/1.0"},
 	"krci_get_sca":               {"project": "my-app", "branch": "main"},
+	"krci_list_sca_findings":     {"project": "my-app", "branch": "main"},
+	"krci_list_sca_components":   {"project": "my-app", "branch": "main"},
 }
 
 func TestAnAPIErrorIsAnIsErrorResultWithTheErrorObjectUnchanged(t *testing.T) {
@@ -1115,6 +1188,31 @@ func TestInputThatFailsTheInputSchemaIsAnIsErrorResultWithNoRequest(t *testing.T
 		{"SCA read with a null branch", "krci_get_sca", map[string]any{"project": "my-app", "branch": nil}},
 		{"SCA read with a branch as a number", "krci_get_sca", map[string]any{"project": "my-app", "branch": 1}},
 		{"SCA read with a namespace", "krci_get_sca", map[string]any{"project": "my-app", "branch": "main", "namespace": "team-a"}},
+		{"SCA findings with no branch", "krci_list_sca_findings", map[string]any{"project": "my-app"}},
+		{"SCA findings with no project", "krci_list_sca_findings", map[string]any{"branch": "main"}},
+		{"SCA findings with a null branch", "krci_list_sca_findings", map[string]any{"project": "my-app", "branch": nil}},
+		{"SCA findings with a namespace", "krci_list_sca_findings",
+			map[string]any{"project": "my-app", "branch": "main", "namespace": "team-a"}},
+		{"SCA findings suppressed as text", "krci_list_sca_findings",
+			map[string]any{"project": "my-app", "branch": "main", "suppressed": "true"}},
+		{"SCA findings severity as a list", "krci_list_sca_findings",
+			map[string]any{"project": "my-app", "branch": "main", "severity": []any{"CRITICAL"}}},
+		{"SCA findings with a field of the components", "krci_list_sca_findings",
+			map[string]any{"project": "my-app", "branch": "main", "onlyDirect": true}},
+		{"SCA components with no branch", "krci_list_sca_components", map[string]any{"project": "my-app"}},
+		{"SCA components with no project", "krci_list_sca_components", map[string]any{"branch": "main"}},
+		{"SCA components with a namespace", "krci_list_sca_components",
+			map[string]any{"project": "my-app", "branch": "main", "namespace": "team-a"}},
+		{"SCA components page number as text", "krci_list_sca_components",
+			map[string]any{"project": "my-app", "branch": "main", "pageNumber": "2"}},
+		{"SCA components page size as text", "krci_list_sca_components",
+			map[string]any{"project": "my-app", "branch": "main", "pageSize": "2"}},
+		{"SCA components onlyOutdated as text", "krci_list_sca_components",
+			map[string]any{"project": "my-app", "branch": "main", "onlyOutdated": "true"}},
+		{"SCA components onlyDirect as text", "krci_list_sca_components",
+			map[string]any{"project": "my-app", "branch": "main", "onlyDirect": "false"}},
+		{"SCA components with a field of the findings", "krci_list_sca_components",
+			map[string]any{"project": "my-app", "branch": "main", "suppressed": true}},
 	}
 
 	for _, tt := range tests {

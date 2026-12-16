@@ -29,6 +29,8 @@ var operations = map[string]struct {
 	"krci_list_branches":         {method: "get", path: "/v1/projects/{project}/branches"},
 	"krci_get_branch":            {method: "get", path: "/v1/projects/{project}/branches/{branch}"},
 	"krci_get_sca":               {method: "get", path: "/v1/projects/{project}/branches/{branch}/sca"},
+	"krci_list_sca_findings":     {method: "get", path: "/v1/projects/{project}/branches/{branch}/sca/findings"},
+	"krci_list_sca_components":   {method: "get", path: "/v1/projects/{project}/branches/{branch}/sca/components"},
 }
 
 type fieldSchema struct {
