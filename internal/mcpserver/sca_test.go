@@ -2,6 +2,8 @@ package mcpserver_test
 
 import (
 	"net/http"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -56,6 +58,134 @@ func TestAnSCAOverviewWhenDependencyTrackIsNotConfiguredIsTheErrorOfTheAPI(t *te
 	}
 }
 
+type scaFindings struct {
+	Status string `json:"status"`
+	Items  []struct {
+		Component struct {
+			Name string `json:"name"`
+		} `json:"component"`
+		Vulnerability struct {
+			VulnID   string `json:"vulnId"`
+			Severity string `json:"severity"`
+		} `json:"vulnerability"`
+		Analysis struct {
+			State string `json:"state"`
+		} `json:"analysis"`
+		Matrix string `json:"matrix"`
+	} `json:"items"`
+	Truncated bool `json:"truncated"`
+}
+
+func TestSCAFindingsOfABranchAreTheFullAnswerOfTheRouteMostSevereFirst(t *testing.T) {
+	t.Parallel()
+
+	server, _ := serveScenario(t, "sca")
+	got := decodeResult[scaFindings](t, callTool(t, connect(t, server.URL, staticSource(t)), "krci_list_sca_findings",
+		map[string]any{"project": "my-app", "branch": "main"}))
+
+	severities := make([]string, 0, len(got.Items))
+	components := make([]string, 0, len(got.Items))
+
+	for _, item := range got.Items {
+		severities = append(severities, item.Vulnerability.Severity)
+		components = append(components, item.Component.Name)
+
+		if item.Analysis.State == "" || item.Matrix == "" {
+			t.Errorf("item %+v lacks analysis.state or matrix: the result must hold the fields that the CLI drops", item)
+		}
+	}
+
+	if got.Status != "OK" || got.Truncated ||
+		!slices.Equal(severities, []string{"CRITICAL", "HIGH", "MEDIUM", "LOW"}) ||
+		!slices.Equal(components, []string{"lodash", "axios", "express", "react"}) {
+		t.Errorf("findings = %v %v, status %q, truncated %v", severities, components, got.Status, got.Truncated)
+	}
+}
+
+func TestSCAFindingsWithASeverityFilterAreTheFindingsOfThoseSeverities(t *testing.T) {
+	t.Parallel()
+
+	server, _ := serveScenario(t, "sca")
+	got := decodeResult[scaFindings](t, callTool(t, connect(t, server.URL, staticSource(t)), "krci_list_sca_findings",
+		map[string]any{"project": "my-app", "branch": "main", "severity": "CRITICAL,HIGH"}))
+
+	ids := make([]string, 0, len(got.Items))
+	for _, item := range got.Items {
+		ids = append(ids, item.Vulnerability.VulnID)
+	}
+
+	if !slices.Equal(ids, []string{"CVE-2022-002", "CVE-2023-001"}) {
+		t.Errorf("vulnerability ids = %v, want the CRITICAL and the HIGH finding", ids)
+	}
+}
+
+type scaComponents struct {
+	Status string `json:"status"`
+	Items  []struct {
+		Name           string `json:"name"`
+		RepositoryMeta *struct {
+			LatestVersion string `json:"latestVersion"`
+		} `json:"repositoryMeta"`
+	} `json:"items"`
+	TotalCount int  `json:"totalCount"`
+	Truncated  bool `json:"truncated"`
+}
+
+func TestSCAComponentsOfABranchAreReadPageByPageWithTheTotalCount(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		pageNumber int
+		want       []string
+	}{
+		{1, []string{"lodash", "axios"}},
+		{2, []string{"express", "react"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(strconv.Itoa(tt.pageNumber), func(t *testing.T) {
+			t.Parallel()
+
+			server, _ := serveScenario(t, "sca")
+			got := decodeResult[scaComponents](t, callTool(t, connect(t, server.URL, staticSource(t)),
+				"krci_list_sca_components",
+				map[string]any{"project": "my-app", "branch": "main", "pageNumber": tt.pageNumber, "pageSize": 2}))
+
+			var names []string
+
+			for _, item := range got.Items {
+				names = append(names, item.Name)
+
+				if item.RepositoryMeta == nil || item.RepositoryMeta.LatestVersion != "2.0.0" {
+					t.Errorf("component %s has repositoryMeta %+v, want latestVersion 2.0.0", item.Name, item.RepositoryMeta)
+				}
+			}
+
+			if got.Status != "OK" || got.TotalCount != 42 || got.Truncated || !slices.Equal(names, tt.want) {
+				t.Errorf("page = %v of %d, status %q, truncated %v; want %v of 42", names, got.TotalCount, got.Status, got.Truncated, tt.want)
+			}
+		})
+	}
+}
+
+func TestSCAFindingsAndComponentsWhenDependencyTrackIsNotConfiguredAreTheErrorOfTheAPI(t *testing.T) {
+	t.Parallel()
+
+	for _, tool := range []string{"krci_list_sca_findings", "krci_list_sca_components"} {
+		t.Run(tool, func(t *testing.T) {
+			t.Parallel()
+
+			server, _ := serveScenario(t, "sca-unavailable")
+			code, reason, message := serverError(t, callTool(t, connect(t, server.URL, staticSource(t)), tool,
+				map[string]any{"project": "my-app", "branch": "main"}))
+
+			if code != "SERVICE_UNAVAILABLE" || reason != "" || message != "Dependency-Track integration is not configured" {
+				t.Errorf("error = %q %q %q, want SERVICE_UNAVAILABLE, no reason, the integration message", code, reason, message)
+			}
+		})
+	}
+}
+
 func TestAnSCACallWithANameThatBreaksItsRuleIsAnIsErrorResultWithNoRequest(t *testing.T) {
 	t.Parallel()
 
@@ -76,24 +206,26 @@ func TestAnSCACallWithANameThatBreaksItsRuleIsAnIsErrorResultWithNoRequest(t *te
 		{"Project of 254 characters", "project", map[string]any{"project": strings.Repeat("a", 254), "branch": "main"}},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			t.Parallel()
+	for _, tool := range []string{"krci_get_sca", "krci_list_sca_findings", "krci_list_sca_components"} {
+		for _, tt := range tests {
+			t.Run(tool+" "+tt.name, func(t *testing.T) {
+				t.Parallel()
 
-			api, stub := newStubAPI(t, respondJSON(http.StatusOK, `{}`))
-			result := callTool(t, connect(t, api.URL, staticSource(t)), "krci_get_sca", tt.arguments)
+				api, stub := newStubAPI(t, respondJSON(http.StatusOK, `{}`))
+				result := callTool(t, connect(t, api.URL, staticSource(t)), tool, tt.arguments)
 
-			if !result.IsError {
-				t.Errorf("result has no isError: %s", text(t, result))
-			}
+				if !result.IsError {
+					t.Errorf("result has no isError: %s", text(t, result))
+				}
 
-			if got := text(t, result); !strings.Contains(got, "/properties/"+tt.field) {
-				t.Errorf("result %q does not name the field %s", got, tt.field)
-			}
+				if got := text(t, result); !strings.Contains(got, "/properties/"+tt.field) {
+					t.Errorf("result %q does not name the field %s", got, tt.field)
+				}
 
-			if got := len(stub.all()); got != 0 {
-				t.Errorf("the API got %d requests, want none", got)
-			}
-		})
+				if got := len(stub.all()); got != 0 {
+					t.Errorf("the API got %d requests, want none", got)
+				}
+			})
+		}
 	}
 }
