@@ -1,0 +1,48 @@
+{
+  "status": "OK",
+  "items": [
+    {
+      "component": {
+        "uuid": "uuid-lodash",
+        "name": "lodash",
+        "version": "1.0.0"
+      },
+      "vulnerability": {
+        "vulnId": "CVE-2022-002",
+        "source": "NVD",
+        "severity": "CRITICAL"
+      },
+      "analysis": {
+        "state": "NOT_SET",
+        "isSuppressed": false
+      },
+      "attribution": {
+        "analyzerIdentity": "INTERNAL_ANALYZER",
+        "attributedOn": 1
+      },
+      "matrix": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee:uuid-lodash:CVE-2022-002"
+    },
+    {
+      "component": {
+        "uuid": "uuid-axios",
+        "name": "axios",
+        "version": "1.0.0"
+      },
+      "vulnerability": {
+        "vulnId": "CVE-2023-001",
+        "source": "NVD",
+        "severity": "HIGH"
+      },
+      "analysis": {
+        "state": "NOT_SET",
+        "isSuppressed": false
+      },
+      "attribution": {
+        "analyzerIdentity": "INTERNAL_ANALYZER",
+        "attributedOn": 1
+      },
+      "matrix": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee:uuid-axios:CVE-2023-001"
+    }
+  ],
+  "truncated": false
+}
