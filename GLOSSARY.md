@@ -1,6 +1,6 @@
 # KubeRocketCI MCP Server
 
-The MCP surface of KubeRocketCI: an AI assistant finds Projects, Branches, Deployments and Environments, and finds, starts, follows and diagnoses pipeline runs through the KubeRocketCI API.
+The MCP surface of KubeRocketCI: an AI assistant finds Projects, Branches, Deployments and Environments, reads SCA results and SAST results, and finds, starts, follows and diagnoses pipeline runs through the KubeRocketCI API.
 
 ## Language
 
