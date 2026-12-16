@@ -53,6 +53,33 @@ Go:
 go install github.com/KubeRocketCI/krci-mcp-server/cmd/krci-mcp-server@latest
 ```
 
+## Version
+
+```console
+$ krci-mcp-server --version
+krci-mcp-server 0.3.0
+KubeRocketCI API contract 3.0.0
+```
+
+- Output on stderr; stdout carries only the MCP protocol. Exit code 0.
+- Needs no environment variable. Starts no transport and sends no request.
+- Server version: the release version; the module version for `go install`; `dev` for a build with no version.
+- Contract version: `info.version` of the contract copy, `internal/krciapi/openapi/spec.json`.
+- `--help`: the usage on stderr, exit code 0. Another flag or an argument stops the start: one line on stderr, exit code not zero.
+
+## Compatibility
+
+| Server | Contract copy | Portal commit of the copy | KubeRocketCI API that the server accepts | First KubeRocketCI release that serves the contract |
+|---|---|---|---|---|
+| v0.3.0 | 3.0.0 | `14bbcb8` | Contract 3.0.0 or a newer 3.x | None yet |
+| v0.2.0 | 2.6.0 | `87a3a7e` | Contract 2.6.0 or a newer 2.x | None yet |
+| v0.1.0 | 1.3.0 | `28f8c9a` | No contract version check; the routes of contract 1.3.0 | None yet |
+
+- Sources: the release tags, `CHANGELOG.md`, `PORTAL_API_VERSION` of the `Makefile` at each tag; `RELEASES.md` and `deploy-templates/Chart.yaml` of `edp-install`; the tags of `krci-portal`.
+- The three Portal commits are on `main` of `krci-portal` after its tag `v0.10.0`, in no Portal release.
+- KubeRocketCI 3.16.1, the latest release, ships Portal 0.10.0: contract 1.0.0, no `contractVersion` in `GET /rest/v1/config`, no `/v1/pipelineruns/{name}` routes. v0.2.0 and v0.3.0 give each tool call `api_version_mismatch` against it.
+- Rule from v0.2.0 on: the same major version and the same or a newer minor version. The patch version is not compared.
+
 ## Configuration
 
 | Variable | Value |
@@ -68,7 +95,7 @@ go install github.com/KubeRocketCI/krci-mcp-server/cmd/krci-mcp-server@latest
 
 ## Connect a host
 
-The Portal dialog "Connect an AI assistant" gives the same snippets with the address of the Portal. No snippet holds a token value: the host reads `KRCI_TOKEN` from its environment. Replace the address with the address of your Portal.
+The Portal dialog "Connect an AI assistant" gives the Claude Code, VS Code and Codex snippets with the address of the Portal. No snippet holds a token value: the host reads `KRCI_TOKEN` from its environment, or the server reads the token file that `KRCI_TOKEN_FILE` names. Replace the address with the address of your Portal.
 
 Claude Code, `.mcp.json`:
 
@@ -121,7 +148,54 @@ KRCI_API_URL = "https://portal.example.com"
 
 </details>
 
-Start of a session:
+<details>
+<summary>Cursor, <code>.cursor/mcp.json</code> or <code>~/.cursor/mcp.json</code></summary>
+
+```json
+{
+  "mcpServers": {
+    "krci": {
+      "type": "stdio",
+      "command": "krci-mcp-server",
+      "env": {
+        "KRCI_API_URL": "https://portal.example.com",
+        "KRCI_TOKEN": "${env:KRCI_TOKEN}"
+      }
+    }
+  }
+}
+```
+
+- The two file places, the `type`, `command` and `env` keys and the `${env:NAME}` form, resolved in `command`, `args`, `env`, `url` and `headers`: <https://cursor.com/docs/mcp>.
+- Start Cursor from the shell that sets `KRCI_TOKEN`. Whether Cursor started from the desktop reads the variables of a login shell: not confirmed.
+
+</details>
+
+<details>
+<summary>Claude Desktop, <code>claude_desktop_config.json</code></summary>
+
+```json
+{
+  "mcpServers": {
+    "krci": {
+      "command": "/absolute/path/to/krci-mcp-server",
+      "env": {
+        "KRCI_API_URL": "https://portal.example.com",
+        "KRCI_TOKEN_FILE": "/absolute/path/to/krci-token"
+      }
+    }
+  }
+}
+```
+
+- Claude Desktop does not pass `KRCI_TOKEN` of a shell: a stdio server gets only a limited, platform-dependent set of environment variables, plus the `env` of its entry: <https://modelcontextprotocol.io/docs/2026-07-28/tools/debugging>, Environment variables.
+- The token goes to a file: Copy Token in the Portal, write the token to the file, make the file readable only by you. A new token in the file needs no restart: the server reads the file before each call.
+- `command` is an absolute path: `PATH` can be one of the variables that Claude Desktop does not pass. Whether Claude Desktop expands `~` or a variable in `command` or `env`: not confirmed.
+- File place, macOS `~/Library/Application Support/Claude/claude_desktop_config.json`, Windows `%APPDATA%\Claude\claude_desktop_config.json`: <https://modelcontextprotocol.io/docs/2026-07-28/develop/build-server>, Testing your server with Claude for Desktop.
+
+</details>
+
+Start of a session, host that reads `KRCI_TOKEN`:
 
 1. In the Portal: Copy Token.
 1. In the shell that starts the host: `export KRCI_TOKEN=<token>`.
@@ -132,6 +206,7 @@ Start of a session:
 | Host | Token | Source | Renewal |
 |---|---|---|---|
 | Interactive | Portal user token: Copy Token | `KRCI_TOKEN` | Copy a new token, set `KRCI_TOKEN`, start the host again |
+| Interactive, no shell environment (Claude Desktop) | Portal user token: Copy Token | `KRCI_TOKEN_FILE` | Copy a new token, write it to the file |
 | Headless (CI job, in-cluster agent) | Kubernetes ServiceAccount token | `KRCI_TOKEN_FILE` | The platform replaces the file |
 
 ### Renewal for an interactive host
