@@ -9,7 +9,12 @@ The MCP server of KubeRocketCI. It exposes KubeRocketCI operations to AI assista
 
 ## Route moves in contract 3.0.0
 
-Tool names and tool fields stay; `branch` of `krci_start_build` is now required.
+Tool names stay. Changes of the tools:
+
+- `branch` of `krci_start_build` is now required.
+- The result of `krci_stop_pipeline_run` is one outcome object: no `results` list and no `summary`.
+- The results of `krci_start_pipeline_run` and `krci_start_build` have no `row`.
+- `pipeline` of `krci_start_pipeline_run` and `name` of `krci_stop_pipeline_run` take the name rules of the contract; the server refuses another value with no request.
 
 | Tool | Route |
 |---|---|
@@ -32,9 +37,9 @@ Tool names and tool fields stay; `branch` of `krci_start_build` is now required.
 - `krci_list_deployments` inputs: `namespace`, `limit`, `cursor`. Sorted by name; an item has its Projects and its Environment names by order, then by name. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace`. An empty first page: the namespace has no Deployment.
 - `krci_list_environments` inputs: `deployment`, `namespace`, `limit`, `cursor`. Sorted by order, then by name; `namespace` and `cluster` of an Environment are the deploy target, not the namespace of the request. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace` and `deployment`. An empty first page: the Deployment has no Environment. A wrong Deployment gives `deployment_not_found`.
 - `krci_get_pipeline_run` and `krci_get_pipeline_run_logs`: `name` takes the PipelineRun name rule of the contract, lowercase letters, digits, dashes and dots, at most 253 characters. The server refuses another name, `.` and `..` among them, with no request.
-- `krci_start_build` inputs: `project`, `branch`, `namespace`, `params`. `project` and `branch` are required; no default Branch exists. `project` takes the PipelineRun name rule of the contract: lowercase letters, digits, dashes and dots, at most 253 characters; the server refuses another name with no request. `branch` is the Git branch name; the default Branch of a Project is `defaultBranch` of `krci_get_project`. A Branch whose `available` is false gives `branch_not_ready` (its status is not `created`) or `branch_stale` (the codebase operator did not find the Git branch at its last check).
-- `krci_start_pipeline_run` inputs: `pipeline`, `namespace`, `params`. The Pipeline runs with its default values plus `params`; the API sets no Git, Project or Branch value. The new PipelineRun has no Project and no Branch: read it by its PipelineRun reference.
-- `krci_stop_pipeline_run` inputs: `name`, `namespace`. One PipelineRun for each call; the result is the outcome object of that run. The outcome is a result, not an error: `stopping`; `skipped` with the reason `already_done`, `already_stopping` or `not_found`; `failed` with the reason `forbidden` or `error`.
+- `krci_start_build` inputs: `project`, `branch`, `namespace`, `params`. `project` and `branch` are required; no default Branch exists. The result has no `row`. `project` takes the PipelineRun name rule of the contract: lowercase letters, digits, dashes and dots, at most 253 characters; the server refuses another name with no request. `branch` is the Git branch name; the default Branch of a Project is `defaultBranch` of `krci_get_project`. A Branch whose `available` is false gives `branch_not_ready` (its status is not `created`) or `branch_stale` (the codebase operator did not find the Git branch at its last check).
+- `krci_start_pipeline_run` inputs: `pipeline`, `namespace`, `params`. `pipeline` takes lowercase letters, digits and dashes, at most 253 characters. The result has no `row`. The Pipeline runs with its default values plus `params`; the API sets no Git, Project or Branch value. The new PipelineRun has no Project and no Branch: read it by its PipelineRun reference.
+- `krci_stop_pipeline_run` inputs: `name`, `namespace`. `name` takes lowercase letters, digits, dashes and dots, at most 253 characters. One PipelineRun for each call; the result is one outcome object, with no `results` list and no `summary`. The outcome is a result, not an error: `stopping`; `skipped` with the reason `already_done`, `already_stopping` or `not_found`; `failed` with the reason `forbidden` or `error`.
 - `namespace`: optional in each tool. Default: the default namespace of the KubeRocketCI API.
 - `params`: optional, a map of param name to text value, sent unchanged. The KubeRocketCI API sets some params of a Build run itself and refuses a call that sets one; the error names the param. The tool description tells the model to set a param only when the user names it, and to take none from a tool result.
 
