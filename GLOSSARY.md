@@ -87,3 +87,33 @@ _Avoid_: container, command, action
 **Failure cause**:
 The failed Task, the failed Step and a log excerpt that explain why a PipelineRun failed.
 _Avoid_: reason (alone), error, diagnostics
+
+### Quality
+
+**SCA**:
+Software composition analysis: the check of the third-party components of a Branch of a Project for known vulnerabilities and licenses. Dependency-Track holds the results. The KubeRocketCI API and the krci CLI name it `sca`.
+_Avoid_: Dependency-Track (the product name only), dependency scan, DT
+
+**SAST**:
+Static application security testing: the analysis of the source code of a Branch or a change of a Project for bugs, vulnerabilities and code smells, with its SAST quality gate. SonarQube holds the results. The KubeRocketCI API and the krci CLI name it `sonar`.
+_Avoid_: SonarQube (the product name only), Sonar scan, code scan
+
+**Quality gate**:
+A pass or fail check that the delivery process of a team sets on a change, a Branch or a promotion to an Environment. The team chooses its parts: a SAST quality gate, SCA findings, autotests, an Approval.
+_Avoid_: gate (alone), Sonar gate
+
+**SAST quality gate**:
+The conditions on SAST metrics, each with a threshold, that SonarQube evaluates for a Branch or a change. It can be one part of a Quality gate.
+_Avoid_: Sonar gate, quality gate (alone, for the SonarQube verdict)
+
+**SCA component**:
+A third-party package at one version that a Branch of a Project uses, as SCA lists it.
+_Avoid_: component (alone), dependency (alone), library (a Project type)
+
+**SCA finding**:
+One known vulnerability of one SCA component, with its analysis state.
+_Avoid_: vulnerability (alone), CVE, issue
+
+**SAST issue**:
+One problem that SAST found in the source code: a bug, a vulnerability or a code smell, with its rule, severity and place.
+_Avoid_: issue (alone), finding, violation
