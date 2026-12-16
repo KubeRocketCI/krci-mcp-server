@@ -1,0 +1,65 @@
+{
+  "total": 3,
+  "p": 1,
+  "ps": 2,
+  "paging": {
+    "pageIndex": 1,
+    "pageSize": 2,
+    "total": 3
+  },
+  "issues": [
+    {
+      "key": "f5a00962-09f4-4d9b-8a8b-176be50fc21e",
+      "component": "my-app:pkg/hello/report.go",
+      "project": "my-app",
+      "rule": "go:S1135",
+      "message": "Complete the task associated to this TODO comment.",
+      "line": 7,
+      "severity": "INFO",
+      "type": "CODE_SMELL",
+      "status": "OPEN",
+      "effort": "0min",
+      "debt": "0min",
+      "creationDate": "2026-12-16T13:42:27+0000",
+      "updateDate": "2026-12-16T13:42:27+0000",
+      "flows": [],
+      "tags": [
+        "cwe"
+      ]
+    },
+    {
+      "key": "9dcdd746-72a9-4288-8442-d45d6814dcb0",
+      "component": "my-app:pkg/hello/report.go",
+      "project": "my-app",
+      "rule": "go:S1656",
+      "message": "Remove or correct this useless self-assignment.",
+      "line": 21,
+      "severity": "MAJOR",
+      "type": "BUG",
+      "status": "OPEN",
+      "effort": "3min",
+      "debt": "3min",
+      "creationDate": "2026-12-16T13:42:27+0000",
+      "updateDate": "2026-12-16T13:42:27+0000",
+      "flows": [],
+      "tags": []
+    }
+  ],
+  "components": [
+    {
+      "key": "my-app:pkg/hello/report.go",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "report.go",
+      "longName": "pkg/hello/report.go",
+      "path": "pkg/hello/report.go"
+    },
+    {
+      "key": "my-app",
+      "enabled": true,
+      "qualifier": "TRK",
+      "name": "my-app",
+      "longName": "my-app"
+    }
+  ]
+}

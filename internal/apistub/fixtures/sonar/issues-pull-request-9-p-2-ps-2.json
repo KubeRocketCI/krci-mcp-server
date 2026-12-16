@@ -1,0 +1,46 @@
+{
+  "total": 3,
+  "p": 2,
+  "ps": 2,
+  "paging": {
+    "pageIndex": 2,
+    "pageSize": 2,
+    "total": 3
+  },
+  "issues": [
+    {
+      "key": "ed569c1e-7422-4990-85fd-7c1aeb3649d9",
+      "component": "my-app:pkg/hello/report.go",
+      "project": "my-app",
+      "rule": "go:S3923",
+      "message": "Remove this conditional structure or edit its code blocks so that they're not all the same.",
+      "line": 31,
+      "severity": "MAJOR",
+      "type": "BUG",
+      "status": "OPEN",
+      "effort": "15min",
+      "debt": "15min",
+      "creationDate": "2026-12-16T13:42:27+0000",
+      "updateDate": "2026-12-16T13:42:27+0000",
+      "flows": [],
+      "tags": []
+    }
+  ],
+  "components": [
+    {
+      "key": "my-app:pkg/hello/report.go",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "report.go",
+      "longName": "pkg/hello/report.go",
+      "path": "pkg/hello/report.go"
+    },
+    {
+      "key": "my-app",
+      "enabled": true,
+      "qualifier": "TRK",
+      "name": "my-app",
+      "longName": "my-app"
+    }
+  ]
+}

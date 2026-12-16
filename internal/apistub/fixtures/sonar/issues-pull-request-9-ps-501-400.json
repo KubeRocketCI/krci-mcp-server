@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "BAD_REQUEST",
+    "reason": "invalid_input",
+    "message": "The input is not valid. `ps` must be 500 or less."
+  }
+}
