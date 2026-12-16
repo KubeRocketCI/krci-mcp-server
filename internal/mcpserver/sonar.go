@@ -129,14 +129,14 @@ var (
 // sonarIssuesQuery converts to the generated parameters of the call SonarqubeGetProjectIssues:
 // a field change in the contract copy fails the build.
 type sonarIssuesQuery struct {
-	Resolved    *restapi.SonarqubeGetProjectIssuesParamsResolved `json:"resolved,omitempty" jsonschema:"true: only resolved SAST issues. Default false: only unresolved SAST issues."`
+	Resolved    *restapi.SonarqubeGetProjectIssuesParamsResolved `json:"resolved,omitempty" jsonschema:"The text true or false, not a JSON boolean. true: only resolved SAST issues. Default false: only unresolved SAST issues."`
 	Types       *string                                          `json:"types,omitempty" jsonschema:"Comma list of SAST issue types: BUG, VULNERABILITY, CODE_SMELL. For example BUG,VULNERABILITY."`
 	Severities  *string                                          `json:"severities,omitempty" jsonschema:"Comma list of severities: BLOCKER, CRITICAL, MAJOR, MINOR, INFO. For example BLOCKER,CRITICAL."`
 	Statuses    *string                                          `json:"statuses,omitempty" jsonschema:"Comma list of SAST issue statuses: OPEN, CONFIRMED, REOPENED, RESOLVED, CLOSED. For example OPEN,REOPENED."`
 	P           *int                                             `json:"p,omitempty" jsonschema:"The page, counted from 1. Default 1."`
 	Ps          *int                                             `json:"ps,omitempty" jsonschema:"The SAST issues of a page, 1 to 500. Default 25."`
 	S           *string                                          `json:"s,omitempty" jsonschema:"The sort field of SonarQube, for example SEVERITY, FILE_LINE or CREATION_DATE."`
-	Asc         *restapi.SonarqubeGetProjectIssuesParamsAsc      `json:"asc,omitempty" jsonschema:"true: ascending order. false: descending order."`
+	Asc         *restapi.SonarqubeGetProjectIssuesParamsAsc      `json:"asc,omitempty" jsonschema:"The text true or false, not a JSON boolean. true: ascending order. false: descending order."`
 	PullRequest *string                                          `json:"pullRequest,omitempty" jsonschema:"The change number of a Review run, as digits. Not with branch."`
 	Branch      *string                                          `json:"branch,omitempty" jsonschema:"The Git branch name of a Build run, as the Git server names it. Not with pullRequest."`
 }
@@ -159,6 +159,7 @@ var listSonarIssues = tool[listSonarIssuesInput]{
 			"`types` takes a comma list of `BUG`, `VULNERABILITY`, `CODE_SMELL`. " +
 			"`severities` takes a comma list of `BLOCKER`, `CRITICAL`, `MAJOR`, `MINOR`, `INFO`. " +
 			"`statuses` takes a comma list of `OPEN`, `CONFIRMED`, `REOPENED`, `RESOLVED`, `CLOSED`. " +
+			"`resolved` and `asc` take the text `true` or `false`, not a JSON boolean. " +
 			"`resolved` is `false` by default: resolved SAST issues are left out. " +
 			"`ps` is 1 to 500, default 25; `p` is the page, from 1. " +
 			sonarAddressLines + " " +
