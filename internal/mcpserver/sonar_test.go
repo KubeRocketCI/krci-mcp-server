@@ -1,18 +1,23 @@
 package mcpserver_test
 
 import (
+	"maps"
 	"net/http"
 	"slices"
 	"strings"
 	"testing"
 )
 
-var sonarReadTools = []string{"krci_get_sonar_project", "krci_get_sonar_quality_gate"}
+var sonarReadTools = []string{"krci_get_sonar_project", "krci_get_sonar_quality_gate", "krci_list_sonar_issues"}
 
 func sonarPath(tool, key string) string {
 	path := "/rest/v1/sonar/projects/" + key
-	if tool == "krci_get_sonar_quality_gate" {
+
+	switch tool {
+	case "krci_get_sonar_quality_gate":
 		path += "/quality-gate"
+	case "krci_list_sonar_issues":
+		path += "/issues"
 	}
 
 	return path
@@ -256,5 +261,242 @@ func TestASonarReadOfAnAnalysisThatDoesNotExistIsTheErrorNotFound(t *testing.T) 
 				t.Errorf("text = %s, want the error object of the API unchanged: %s", got, want)
 			}
 		})
+	}
+}
+
+func TestASonarIssuesReadIsOneRequestWithTheFilterAndPageFieldsOfTheAPI(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name      string
+		arguments map[string]any
+		query     string
+	}{
+		{"types", map[string]any{"types": "BUG,VULNERABILITY"}, "types=BUG%2CVULNERABILITY"},
+		{"severities", map[string]any{"severities": "BLOCKER,CRITICAL"}, "severities=BLOCKER%2CCRITICAL"},
+		{"statuses", map[string]any{"statuses": "OPEN,REOPENED"}, "statuses=OPEN%2CREOPENED"},
+		{"resolved true", map[string]any{"resolved": "true"}, "resolved=true"},
+		{"resolved false", map[string]any{"resolved": "false"}, "resolved=false"},
+		{"page", map[string]any{"p": 2}, "p=2"},
+		{"page size", map[string]any{"ps": 500}, "ps=500"},
+		{"sort", map[string]any{"s": "FILE_LINE"}, "s=FILE_LINE"},
+		{"ascending", map[string]any{"asc": "true"}, "asc=true"},
+		{"descending", map[string]any{"asc": "false"}, "asc=false"},
+		{
+			"every field",
+			map[string]any{
+				"pullRequest": "9", "types": "BUG", "severities": "MAJOR", "statuses": "OPEN", "resolved": "false",
+				"p": 2, "ps": 2, "s": "SEVERITY", "asc": "false",
+			},
+			"asc=false&p=2&ps=2&pullRequest=9&resolved=false&s=SEVERITY&severities=MAJOR&statuses=OPEN&types=BUG",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			arguments := map[string]any{"projectKey": "my-app"}
+			maps.Copy(arguments, tt.arguments)
+
+			api, stub := newStubAPI(t, respondJSON(http.StatusOK, `{}`))
+			result := callTool(t, connect(t, api.URL, staticSource(t)), "krci_list_sonar_issues", arguments)
+
+			if result.IsError {
+				t.Fatalf("isError result: %s", text(t, result))
+			}
+
+			requests := stub.all()
+			if len(requests) != 1 {
+				t.Fatalf("%d requests, want 1", len(requests))
+			}
+
+			want := request{
+				method: http.MethodGet, path: "/rest/v1/sonar/projects/my-app/issues", query: tt.query, bearer: tokenValue,
+			}
+			if requests[0] != want {
+				t.Errorf("request = %+v, want %+v", requests[0], want)
+			}
+		})
+	}
+}
+
+func TestASonarIssuesReadWithAFilterValueOfAWrongTypeIsAnIsErrorResultThatNamesTheFieldWithNoRequest(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name      string
+		field     string
+		arguments map[string]any
+	}{
+		{"resolved not true or false", "resolved", map[string]any{"resolved": "yes"}},
+		{"resolved as a boolean", "resolved", map[string]any{"resolved": true}},
+		{"asc not true or false", "asc", map[string]any{"asc": "up"}},
+		{"asc as a boolean", "asc", map[string]any{"asc": true}},
+		{"page as text", "p", map[string]any{"p": "2"}},
+		{"page size as text", "ps", map[string]any{"ps": "2"}},
+		{"page size with a fraction", "ps", map[string]any{"ps": 2.5}},
+		{"types as a list", "types", map[string]any{"types": []string{"BUG"}}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			arguments := map[string]any{"projectKey": "my-app"}
+			maps.Copy(arguments, tt.arguments)
+
+			api, stub := newStubAPI(t, respondJSON(http.StatusOK, `{}`))
+			result := callTool(t, connect(t, api.URL, staticSource(t)), "krci_list_sonar_issues", arguments)
+
+			if !result.IsError {
+				t.Errorf("result has no isError: %s", text(t, result))
+			}
+
+			if got := text(t, result); !strings.Contains(got, tt.field) {
+				t.Errorf("result %q does not name the field %s", got, tt.field)
+			}
+
+			if got := len(stub.all()); got != 0 {
+				t.Errorf("the API got %d requests, want none", got)
+			}
+		})
+	}
+}
+
+type sonarIssues struct {
+	Total  int `json:"total"`
+	P      int `json:"p"`
+	Ps     int `json:"ps"`
+	Paging struct {
+		PageIndex int `json:"pageIndex"`
+		PageSize  int `json:"pageSize"`
+		Total     int `json:"total"`
+	} `json:"paging"`
+	Issues []struct {
+		Rule      string `json:"rule"`
+		Component string `json:"component"`
+		Line      int    `json:"line"`
+		Severity  string `json:"severity"`
+		Type      string `json:"type"`
+		Message   string `json:"message"`
+	} `json:"issues"`
+	Components []struct {
+		Key      string `json:"key"`
+		LongName string `json:"longName"`
+	} `json:"components"`
+}
+
+func (s sonarIssues) rules() []string {
+	rules := make([]string, len(s.Issues))
+	for i, issue := range s.Issues {
+		rules[i] = issue.Rule
+	}
+
+	return rules
+}
+
+func TestSonarIssuesOfAReviewRunAreTheRuleTheFileAndTheLineOfEachIssue(t *testing.T) {
+	t.Parallel()
+
+	server, _ := serveScenario(t, "sonar")
+	session := connect(t, server.URL, staticSource(t))
+
+	got := decodeResult[sonarIssues](t, callTool(t, session, "krci_list_sonar_issues",
+		map[string]any{"projectKey": "my-app", "pullRequest": "9"}))
+
+	if got.Total != 3 || !slices.Equal(got.rules(), []string{"go:S1135", "go:S1656", "go:S3923"}) {
+		t.Fatalf("issues = %+v, want the three issues of the pull request 9", got.rules())
+	}
+
+	if issue := got.Issues[1]; issue.Component != "my-app:pkg/hello/report.go" || issue.Line != 21 ||
+		issue.Type != "BUG" || issue.Severity != "MAJOR" {
+		t.Errorf("issue = %+v, want a MAJOR BUG of report.go at the line 21", issue)
+	}
+
+	if len(got.Components) != 2 || got.Components[0].LongName != "pkg/hello/report.go" {
+		t.Errorf("components = %+v, want report.go and the project", got.Components)
+	}
+}
+
+func TestSonarIssuesWithAFilterAreTheIssuesOfThatFilter(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name      string
+		arguments map[string]any
+		want      []string
+	}{
+		{"types BUG", map[string]any{"types": "BUG"}, []string{"go:S1656", "go:S3923"}},
+		{"severities INFO", map[string]any{"severities": "INFO"}, []string{"go:S1135"}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			server, _ := serveScenario(t, "sonar")
+			arguments := map[string]any{"projectKey": "my-app", "pullRequest": "9"}
+			maps.Copy(arguments, tt.arguments)
+
+			got := decodeResult[sonarIssues](t, callTool(t, connect(t, server.URL, staticSource(t)),
+				"krci_list_sonar_issues", arguments))
+
+			if !slices.Equal(got.rules(), tt.want) || got.Total != len(tt.want) {
+				t.Errorf("issues = %v of %d, want %v", got.rules(), got.Total, tt.want)
+			}
+		})
+	}
+}
+
+func TestSonarIssuesReadPageByPageGiveTheTotalAndTheIssuesOfThePage(t *testing.T) {
+	t.Parallel()
+
+	server, _ := serveScenario(t, "sonar")
+	session := connect(t, server.URL, staticSource(t))
+
+	first := decodeResult[sonarIssues](t, callTool(t, session, "krci_list_sonar_issues",
+		map[string]any{"projectKey": "my-app", "pullRequest": "9", "ps": 2}))
+	second := decodeResult[sonarIssues](t, callTool(t, session, "krci_list_sonar_issues",
+		map[string]any{"projectKey": "my-app", "pullRequest": "9", "ps": 2, "p": 2}))
+
+	if first.Total != 3 || first.P != 1 || first.Ps != 2 || len(first.Issues) != 2 {
+		t.Errorf("page 1 = %+v, want 2 of 3 issues", first)
+	}
+
+	if second.Total != 3 || second.P != 2 || second.Ps != 2 || !slices.Equal(second.rules(), []string{"go:S3923"}) {
+		t.Errorf("page 2 = %+v, want the third issue", second)
+	}
+}
+
+func TestSonarIssuesOfABuildRunWithNoIssueAreAnEmptyList(t *testing.T) {
+	t.Parallel()
+
+	server, _ := serveScenario(t, "sonar")
+
+	got := decodeResult[sonarIssues](t, callTool(t, connect(t, server.URL, staticSource(t)), "krci_list_sonar_issues",
+		map[string]any{"projectKey": "my-app", "branch": "main"}))
+
+	if got.Total != 0 || len(got.Issues) != 0 {
+		t.Errorf("issues = %+v, want none", got)
+	}
+}
+
+func TestSonarIssuesWithAPageSizeAboveTheLimitAreTheErrorOfTheAPI(t *testing.T) {
+	t.Parallel()
+
+	server, _ := serveScenario(t, "sonar")
+
+	result := callTool(t, connect(t, server.URL, staticSource(t)), "krci_list_sonar_issues",
+		map[string]any{"projectKey": "my-app", "pullRequest": "9", "ps": 501})
+
+	if code, reason, _ := serverError(t, result); code != "BAD_REQUEST" || reason != "invalid_input" {
+		t.Errorf("error = %q %q, want BAD_REQUEST invalid_input", code, reason)
+	}
+
+	want := `{"code":"BAD_REQUEST","reason":"invalid_input","message":"The input is not valid. ` +
+		"`ps` must be 500 or less.\"}"
+	if got := text(t, result); got != want {
+		t.Errorf("text = %s, want the error object of the API unchanged: %s", got, want)
 	}
 }

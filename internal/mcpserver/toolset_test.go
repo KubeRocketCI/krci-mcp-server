@@ -23,7 +23,7 @@ func TestEachToolsetHasItsTools(t *testing.T) {
 			"krci_get_branch", "krci_get_project", "krci_list_branches", "krci_list_projects", "krci_start_build",
 		},
 		"sca":   {"krci_get_sca", "krci_list_sca_components", "krci_list_sca_findings"},
-		"sonar": {"krci_get_sonar_project", "krci_get_sonar_quality_gate"},
+		"sonar": {"krci_get_sonar_project", "krci_get_sonar_quality_gate", "krci_list_sonar_issues"},
 	}
 
 	source, err := token.Static("toolset-test-token")

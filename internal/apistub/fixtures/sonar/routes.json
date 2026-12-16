@@ -119,5 +119,82 @@
     "files": [
       "gate-my-ap-404.json"
     ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app/issues",
+    "queries": [
+      "pullRequest=9"
+    ],
+    "status": 200,
+    "files": [
+      "issues-pull-request-9.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app/issues",
+    "queries": [
+      "pullRequest=9&types=BUG"
+    ],
+    "status": 200,
+    "files": [
+      "issues-pull-request-9-types-bug.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app/issues",
+    "queries": [
+      "pullRequest=9&severities=INFO"
+    ],
+    "status": 200,
+    "files": [
+      "issues-pull-request-9-severities-info.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app/issues",
+    "queries": [
+      "ps=2&pullRequest=9"
+    ],
+    "status": 200,
+    "files": [
+      "issues-pull-request-9-ps-2.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app/issues",
+    "queries": [
+      "p=2&ps=2&pullRequest=9"
+    ],
+    "status": 200,
+    "files": [
+      "issues-pull-request-9-p-2-ps-2.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app/issues",
+    "queries": [
+      "ps=501&pullRequest=9"
+    ],
+    "status": 400,
+    "files": [
+      "issues-pull-request-9-ps-501-400.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/sonar/projects/my-app/issues",
+    "queries": [
+      "branch=main"
+    ],
+    "status": 200,
+    "files": [
+      "issues-branch-main.json"
+    ]
   }
 ]

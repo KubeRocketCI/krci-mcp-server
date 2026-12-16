@@ -204,6 +204,7 @@ func TestToolsListGivesEachToolWithItsAnnotations(t *testing.T) {
 		},
 		"krci_get_sonar_project":      read,
 		"krci_get_sonar_quality_gate": read,
+		"krci_list_sonar_issues":      read,
 	}
 
 	if len(tools) != len(want) {
@@ -853,6 +854,7 @@ var validCalls = map[string]map[string]any{
 
 	"krci_get_sonar_project":      {"projectKey": "my-app", "branch": "main"},
 	"krci_get_sonar_quality_gate": {"projectKey": "my-app", "pullRequest": "9"},
+	"krci_list_sonar_issues":      {"projectKey": "my-app", "pullRequest": "9"},
 }
 
 func TestAnAPIErrorIsAnIsErrorResultWithTheErrorObjectUnchanged(t *testing.T) {
