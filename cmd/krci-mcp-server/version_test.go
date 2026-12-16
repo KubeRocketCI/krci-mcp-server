@@ -20,7 +20,11 @@ func TestServerVersion(t *testing.T) {
 	}{
 		{name: "version set at build time", stamped: "v0.4.0", info: module("v0.3.0"), want: "v0.4.0"},
 		{name: "go install of a tag", stamped: "dev", info: module("v0.3.0"), want: "v0.3.0"},
-		{name: "go build of a working tree", stamped: "dev", info: module("(devel)"), want: "dev"},
+		{
+			name: "go build in a Git checkout", stamped: "dev",
+			info: module("v0.3.1-0.20261216153455-9c7479e4e571+dirty"), want: "v0.3.1-0.20261216153455-9c7479e4e571+dirty",
+		},
+		{name: "go build with no version control information", stamped: "dev", info: module("(devel)"), want: "dev"},
 		{name: "no module version", stamped: "dev", info: module(""), want: "dev"},
 		{name: "no build information", stamped: "dev", info: nil, want: "dev"},
 	}

@@ -71,7 +71,7 @@ KubeRocketCI API contract 3.0.0
 
 - Output on stderr; stdout carries only the MCP protocol. Exit code 0.
 - Needs no environment variable. Starts no transport and sends no request.
-- Server version: the release version; the module version for `go install`; `dev` for a build with no version.
+- Server version: the release version; the module version for `go install`; for `go build` in a Git checkout, the version that Go stamps from the checkout, a pseudo-version such as `v0.3.1-0.20261216153455-9c7479e4e571`, with `+dirty` when the tree has uncommitted changes; `dev` for a build with no version and no version control information, or with `-buildvcs=false`.
 - Contract version: `info.version` of the contract copy, `internal/krciapi/openapi/spec.json`.
 - `--help`: the usage on stderr, exit code 0. Another flag or an argument stops the start: one line on stderr, exit code not zero.
 
