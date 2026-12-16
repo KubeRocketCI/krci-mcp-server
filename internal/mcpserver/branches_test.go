@@ -236,6 +236,32 @@ func TestABranchCallWithANameThatBreaksItsRuleIsAnIsErrorResultWithNoRequest(t *
 		{"Project of one dot", "krci_list_branches", "project", map[string]any{"project": "."}},
 		{"Project in uppercase", "krci_list_branches", "project", map[string]any{"project": "My-App"}},
 		{"Project of 254 characters", "krci_list_branches", "project", map[string]any{"project": strings.Repeat("a", 254)}},
+		{"create with an empty name", "krci_create_branch", "name", map[string]any{"project": "my-app", "name": ""}},
+		{"create with a name of 254 characters", "krci_create_branch", "name",
+			map[string]any{"project": "my-app", "name": strings.Repeat("b", 254)}},
+		{"create with an empty fromCommit", "krci_create_branch", "fromCommit",
+			map[string]any{"project": "my-app", "name": "feature/x", "fromCommit": ""}},
+		{"create with a fromCommit of 254 characters", "krci_create_branch", "fromCommit",
+			map[string]any{"project": "my-app", "name": "feature/x", "fromCommit": strings.Repeat("c", 254)}},
+		{"create with a Build pipeline in uppercase", "krci_create_branch", "buildPipeline",
+			map[string]any{"project": "my-app", "name": "feature/x", "buildPipeline": "Build-Default"}},
+		{"create with a Build pipeline with a slash", "krci_create_branch", "buildPipeline",
+			map[string]any{"project": "my-app", "name": "feature/x", "buildPipeline": "build/default"}},
+		{"create with an empty Build pipeline", "krci_create_branch", "buildPipeline",
+			map[string]any{"project": "my-app", "name": "feature/x", "buildPipeline": ""}},
+		{"create with a Review pipeline of 254 characters", "krci_create_branch", "reviewPipeline",
+			map[string]any{"project": "my-app", "name": "feature/x", "reviewPipeline": strings.Repeat("r", 254)}},
+		{"create with a Review pipeline that ends with a dash", "krci_create_branch", "reviewPipeline",
+			map[string]any{"project": "my-app", "name": "feature/x", "reviewPipeline": "review-"}},
+		{"create with a namespace with a dot", "krci_create_branch", "namespace",
+			map[string]any{"project": "my-app", "name": "feature/x", "namespace": "team.a"}},
+		{"create with a namespace in uppercase", "krci_create_branch", "namespace",
+			map[string]any{"project": "my-app", "name": "feature/x", "namespace": "Team-A"}},
+		{"create with an empty Project", "krci_create_branch", "project", map[string]any{"project": "", "name": "feature/x"}},
+		{"create with a Project of two dots", "krci_create_branch", "project", map[string]any{"project": "..", "name": "feature/x"}},
+		{"create with a Project with a slash", "krci_create_branch", "project",
+			map[string]any{"project": "my-app/branches", "name": "feature/x"}},
+		{"create with a Project in uppercase", "krci_create_branch", "project", map[string]any{"project": "My-App", "name": "feature/x"}},
 		{"build of an empty Branch", "krci_start_build", "branch", map[string]any{"project": "my-app", "branch": ""}},
 		{"build of a Branch of one dot", "krci_start_build", "branch", map[string]any{"project": "my-app", "branch": "."}},
 		{"build of a Branch of two dots", "krci_start_build", "branch", map[string]any{"project": "my-app", "branch": ".."}},
@@ -262,6 +288,48 @@ func TestABranchCallWithANameThatBreaksItsRuleIsAnIsErrorResultWithNoRequest(t *
 				t.Errorf("the API got %d requests, want none", got)
 			}
 		})
+	}
+}
+
+func TestABranchCreateGivesTheBranchObjectOfTheRoute(t *testing.T) {
+	t.Parallel()
+
+	server, _ := serveScenario(t, "branch-create")
+	got := decodeResult[branch](t, callTool(t, connect(t, server.URL, staticSource(t)), "krci_create_branch",
+		map[string]any{"project": "my-app", "name": "release/1.0"}))
+
+	wantURL := "https://portal.example.com/c/main/projects/team-a/my-app?tab=branches"
+	if got.Name != "release/1.0" || got.Project != "my-app" || got.Default || got.Status != "created" ||
+		got.Stale || got.PortalURL != wantURL {
+		t.Errorf("Branch = %+v, want release/1.0 of my-app, not default, created, not stale, portalUrl %s", got, wantURL)
+	}
+}
+
+func TestABranchCreateWithAGitBranchNameOfABranchOfTheProjectIsTheErrorBranchExists(t *testing.T) {
+	t.Parallel()
+
+	server, _ := serveScenario(t, "branch-create-exists")
+	code, reason, message := serverError(t, callTool(t, connect(t, server.URL, staticSource(t)), "krci_create_branch",
+		map[string]any{"project": "my-app", "name": "main"}))
+
+	wantMessage := "The Project my-app has a Branch with the Git branch main. " +
+		"A create needs a Git branch name that no Branch of the Project has."
+	if code != "CONFLICT" || reason != "branch_exists" || message != wantMessage {
+		t.Errorf("error = %q %q %q, want CONFLICT branch_exists %q", code, reason, message, wantMessage)
+	}
+}
+
+func TestABranchCreateWithNoPermissionIsTheErrorPermissionDenied(t *testing.T) {
+	t.Parallel()
+
+	server, _ := serveScenario(t, "branch-create-forbidden")
+	code, reason, message := serverError(t, callTool(t, connect(t, server.URL, staticSource(t)), "krci_create_branch",
+		map[string]any{"project": "my-app", "name": "feature/x"}))
+
+	wantMessage := "The Caller has no permission to get Projects in the namespace team-a. " +
+		"A platform administrator gives this permission. A call with the same token fails."
+	if code != "FORBIDDEN" || reason != "permission_denied" || message != wantMessage {
+		t.Errorf("error = %q %q %q, want FORBIDDEN permission_denied %q", code, reason, message, wantMessage)
 	}
 }
 

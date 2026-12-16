@@ -181,6 +181,13 @@ func branchToolCall(
 		return "krci_list_branches", queryArguments, true
 	}
 
+	if branch == "" && route.Method == http.MethodPost {
+		arguments = bodyArguments(route, "krci_create_branch")
+		arguments["project"] = project
+
+		return "krci_create_branch", arguments, true
+	}
+
 	escaped, ok := strings.CutPrefix(branch, "/")
 	if !ok {
 		t.Fatalf("no tool for the route %s %s", route.Method, route.Path)

@@ -1,0 +1,13 @@
+[
+  {
+    "method": "POST",
+    "path": "/rest/v1/projects/my-app/branches",
+    "body": {
+      "name": "release/1.0"
+    },
+    "status": 201,
+    "files": [
+      "branch-release-1.0.json"
+    ]
+  }
+]

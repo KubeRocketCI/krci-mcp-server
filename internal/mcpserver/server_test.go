@@ -198,6 +198,7 @@ func TestToolsListGivesEachToolWithItsAnnotations(t *testing.T) {
 		"krci_list_sca_findings":     read,
 		"krci_list_sca_components":   read,
 		"krci_start_build":           start,
+		"krci_create_branch":         start,
 		"krci_start_pipeline_run":    start,
 		"krci_stop_pipeline_run": {
 			"readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": true,
@@ -451,6 +452,62 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 				method: http.MethodPost,
 				path:   "/rest/v1/projects/my-app/branches/" + strings.Repeat("b", 253) + "/builds",
 				body:   `{}`,
+			},
+		},
+		{
+			name: "each field",
+			tool: "krci_create_branch",
+			arguments: map[string]any{
+				"namespace": "team-a", "project": "my-app", "name": "feature/login", "fromCommit": "0123456789abcdef0123456789abcdef01234567",
+				"buildPipeline": "gitlab-go-gin-app-build-default", "reviewPipeline": "gitlab-go-gin-app-review",
+			},
+			want: request{
+				method: http.MethodPost,
+				path:   "/rest/v1/projects/my-app/branches",
+				body: `{"buildPipeline":"gitlab-go-gin-app-build-default","fromCommit":"0123456789abcdef0123456789abcdef01234567",` +
+					`"name":"feature/login","namespace":"team-a","reviewPipeline":"gitlab-go-gin-app-review"}`,
+			},
+		},
+		{
+			name:      "mandatory fields only",
+			tool:      "krci_create_branch",
+			arguments: map[string]any{"project": "my-app", "name": "feature/login"},
+			want: request{
+				method: http.MethodPost, path: "/rest/v1/projects/my-app/branches", body: `{"name":"feature/login"}`,
+			},
+		},
+		{
+			name:      "Git branch name with two slashes",
+			tool:      "krci_create_branch",
+			arguments: map[string]any{"project": "my-app", "name": "release/0.4.3/hotfix"},
+			want: request{
+				method: http.MethodPost, path: "/rest/v1/projects/my-app/branches", body: `{"name":"release/0.4.3/hotfix"}`,
+			},
+		},
+		{
+			name:      "Git branch name with URL characters",
+			tool:      "krci_create_branch",
+			arguments: map[string]any{"project": "my-app", "name": "fix/50%-off?#1"},
+			want: request{
+				method: http.MethodPost, path: "/rest/v1/projects/my-app/branches", body: `{"name":"fix/50%-off?#1"}`,
+			},
+		},
+		{
+			name:      "Git branch name of 253 characters",
+			tool:      "krci_create_branch",
+			arguments: map[string]any{"project": "my-app", "name": strings.Repeat("b", 253)},
+			want: request{
+				method: http.MethodPost, path: "/rest/v1/projects/my-app/branches", body: `{"name":"` + strings.Repeat("b", 253) + `"}`,
+			},
+		},
+		{
+			name:      "Project name with dots of 253 characters",
+			tool:      "krci_create_branch",
+			arguments: map[string]any{"project": "my.app-" + strings.Repeat("a", 246), "name": "main"},
+			want: request{
+				method: http.MethodPost,
+				path:   "/rest/v1/projects/my.app-" + strings.Repeat("a", 246) + "/branches",
+				body:   `{"name":"main"}`,
 			},
 		},
 		{
@@ -840,6 +897,7 @@ var validCalls = map[string]map[string]any{
 	"krci_get_pipeline_run":      {"name": "review-my-app-x7k2p"},
 	"krci_get_pipeline_run_logs": {"name": "review-my-app-x7k2p", "task": "build"},
 	"krci_start_build":           {"project": "my-app", "branch": "main"},
+	"krci_create_branch":         {"project": "my-app", "name": "release/1.0"},
 	"krci_start_pipeline_run":    {"pipeline": "gitlab-run-autotests"},
 	"krci_stop_pipeline_run":     {"name": "gitlab-run-autotests-run-tscs8"},
 	"krci_list_projects":         {},
@@ -1159,6 +1217,18 @@ func TestInputThatFailsTheInputSchemaIsAnIsErrorResultWithNoRequest(t *testing.T
 		{"no branch", "krci_start_build", map[string]any{"project": "my-app"}},
 		{"null branch", "krci_start_build", map[string]any{"project": "my-app", "branch": nil}},
 		{"field not in the tool", "krci_start_build", map[string]any{"project": "my-app", "branch": "main", "dryRun": true}},
+		{"Branch create with no name", "krci_create_branch", map[string]any{"project": "my-app"}},
+		{"Branch create with no project", "krci_create_branch", map[string]any{"name": "feature/login"}},
+		{"Branch create with a null name", "krci_create_branch", map[string]any{"project": "my-app", "name": nil}},
+		{"Branch create with a name as a number", "krci_create_branch", map[string]any{"project": "my-app", "name": 1}},
+		{"Branch create with a null fromCommit", "krci_create_branch",
+			map[string]any{"project": "my-app", "name": "feature/login", "fromCommit": nil}},
+		{"Branch create with a release", "krci_create_branch",
+			map[string]any{"project": "my-app", "name": "feature/login", "release": true}},
+		{"Branch create with a Security pipeline", "krci_create_branch",
+			map[string]any{"project": "my-app", "name": "feature/login", "securityPipeline": "gitlab-security"}},
+		{"Branch create with a version", "krci_create_branch",
+			map[string]any{"project": "my-app", "name": "feature/login", "version": "0.1.0-SNAPSHOT"}},
 		{"no pipeline", "krci_start_pipeline_run", map[string]any{"params": map[string]any{"makefile-target": "smoke"}}},
 		{"dryRun", "krci_start_pipeline_run", map[string]any{"pipeline": "gitlab-run-autotests", "dryRun": true}},
 		{"labels", "krci_start_pipeline_run",
