@@ -63,8 +63,6 @@ func New(address string, tokens token.Source) (*Client, error) {
 //   - *Error: the call failed. Object is the text for the Caller.
 //   - the error of ctx: ctx ended before the call.
 //   - any other error: request built no HTTP request. A defect of the tool, not of the call.
-//
-// The sonar and sca routes send error bodies with no error envelope: api_response_invalid.
 func (c *Client) Call(ctx context.Context, request Request) (json.RawMessage, error) {
 	// The time limit includes the token read and the contract version read.
 	deadline := time.Now().Add(c.timeLimit)
