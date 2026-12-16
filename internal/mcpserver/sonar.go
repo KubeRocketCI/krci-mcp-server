@@ -162,6 +162,10 @@ var listSonarIssues = tool[listSonarIssuesInput]{
 			"`resolved` is `false` by default: resolved SAST issues are left out. " +
 			"`ps` is 1 to 500, default 25; `p` is the page, from 1. " +
 			sonarAddressLines + " " +
+			"An empty `issues` list does not prove that the analysis exists: " +
+			"a wrong key or `pullRequest` also gives an empty list. " +
+			"`krci_get_sonar_project` gives the error `NOT_FOUND` for them. " +
+			sonarUnavailableLine + " " +
 			dataLine,
 		Annotations: readAnnotations,
 	},
