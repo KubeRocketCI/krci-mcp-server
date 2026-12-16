@@ -1021,6 +1021,54 @@ func TestARedirectLoopEndsWithAPIResponseInvalid(t *testing.T) {
 	}
 }
 
+func TestARedirectThatChangesTheMethodOfAMutatingCallIsNotFollowed(t *testing.T) {
+	t.Parallel()
+
+	calls := map[string]struct {
+		call   krciapi.Request
+		target string
+	}{
+		"POST": {
+			call: func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+				return api.PipelineRunStart(ctx, restapi.PipelineRunStartJSONRequestBody{Pipeline: "demo-tests"})
+			},
+			target: "/rest/v1/pipelineruns",
+		},
+		"PATCH": {
+			call: func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+				return api.PipelineRunUpdate(ctx, "demo-build-1", restapi.PipelineRunUpdateJSONRequestBody{State: restapi.Stopped})
+			},
+			target: "/rest/v1/pipelineruns/demo-build-1",
+		},
+	}
+
+	for method, tt := range calls {
+		for _, status := range []int{http.StatusMovedPermanently, http.StatusFound, http.StatusSeeOther} {
+			t.Run(fmt.Sprintf("%s answered with %d", method, status), func(t *testing.T) {
+				t.Parallel()
+
+				api, rec := newAPI(t, func(w http.ResponseWriter, req *http.Request) {
+					if req.Method == http.MethodGet {
+						respondJSON(http.StatusOK, `{"kind":"PipelineRun","name":"demo-build-1"}`)(w, req)
+						return
+					}
+
+					http.Redirect(w, req, tt.target, status)
+				})
+				client := newClient(t, api.URL, staticSource(t, tokenValue))
+
+				if reason, _ := serverError(t, callError(t, client, tt.call)); reason != "api_response_invalid" {
+					t.Errorf("reason = %q, want api_response_invalid", reason)
+				}
+
+				if got := len(rec.all()); got != 1 {
+					t.Errorf("the API got %d requests, want 1", got)
+				}
+			})
+		}
+	}
+}
+
 func TestACallThatTheCallerCancelsReturnsTheContextError(t *testing.T) {
 	t.Parallel()
 

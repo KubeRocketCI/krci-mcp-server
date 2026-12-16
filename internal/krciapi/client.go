@@ -223,9 +223,10 @@ func (c *Client) contextErrorOr(caller context.Context, deadline time.Time, othe
 	return otherwise
 }
 
-// A 307 or 308 sends the request body again: a redirect goes only to a contract route of the API address.
+// A redirect goes only to a contract route of the API address, with the method of the call:
+// a 307 or 308 sends the request body again, a 301, 302 or 303 turns POST or PATCH into GET and is not followed.
 func (c *Client) checkRedirect(req *http.Request, via []*http.Request) error {
-	if len(via) >= maxRedirects || !c.inRoutes(req.URL) {
+	if len(via) >= maxRedirects || req.Method != via[0].Method || !c.inRoutes(req.URL) {
 		return http.ErrUseLastResponse
 	}
 
