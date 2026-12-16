@@ -6,7 +6,7 @@ The MCP server of KubeRocketCI. It exposes KubeRocketCI operations to AI assista
 - Each tool is one call of the KubeRocketCI API, with the field names of the API and the `krci` CLI.
 - Each call carries the token of the Caller. Kubernetes RBAC and the KubeRocketCI API decide access.
 - The `sca` and `sonar` toolsets read through the server-wide Dependency-Track and SonarQube credentials of the Portal, with no Kubernetes read: any valid token reads the SCA and SAST results of every Project.
-- Minimum Portal: contract version 3.0.0. A Portal with a lower contract version, or with none, gives each tool call `api_version_mismatch` and no tool request.
+- Minimum Portal: contract version 3.1.0. A Portal with a lower contract version, or with none, gives each tool call `api_version_mismatch` and no tool request.
 
 ## Route moves in contract 3.0.0
 
@@ -28,7 +28,7 @@ Tool names stay. Changes of the tools:
 | Toolset | Tools |
 |---|---|
 | `pipeline_runs` | `krci_list_pipeline_runs`, `krci_get_pipeline_run`, `krci_get_pipeline_run_logs`, `krci_start_pipeline_run`, `krci_stop_pipeline_run` |
-| `projects` | `krci_list_projects`, `krci_get_project`, `krci_list_branches`, `krci_get_branch`, `krci_start_build` |
+| `projects` | `krci_list_projects`, `krci_get_project`, `krci_list_branches`, `krci_get_branch`, `krci_create_branch`, `krci_start_build` |
 | `deployments` | `krci_list_deployments`, `krci_list_environments` |
 | `sca` | `krci_get_sca`, `krci_list_sca_findings`, `krci_list_sca_components` |
 | `sonar` | `krci_get_sonar_project`, `krci_get_sonar_quality_gate`, `krci_list_sonar_issues` |
@@ -37,6 +37,7 @@ Tool names stay. Changes of the tools:
 - `krci_get_project` inputs: `project`, `namespace`. A wrong name gives `project_not_found`.
 - `krci_list_branches` inputs: `project`, `namespace`, `limit`, `cursor`. Sorted by the Git branch name. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace` and `project`. An empty first page: the Project has no Branch. A wrong Project gives `project_not_found`.
 - `krci_get_branch` inputs: `project`, `branch`, `namespace`. `branch` is the Git branch name; the server sends each slash as `%2F` and refuses `.` and `..` with no request. Needs a proxy in front of the Portal that passes `%2F` unchanged; through a proxy that decodes it, a Git branch name with a slash gives `NOT_FOUND` with no `reason`. A wrong name gives `branch_not_found`; a Git branch name of two Branches gives `branch_ambiguous`.
+- `krci_create_branch` inputs: `project`, `name`, `fromCommit`, `buildPipeline`, `reviewPipeline`, `namespace`. `project` and `name` are required. `name` is the Git branch name, 1 to 253 characters, each slash as it is; `fromCommit` is a Git branch name or a full commit hash, default the Git branch of the default Branch; `buildPipeline` and `reviewPipeline` take the Pipeline name rule of the contract, default from the default Branch. Set the three optional fields only when the user names them. The result is the Branch object of `krci_get_branch`. The call does not wait and the server does not poll: read the Branch with `krci_get_branch` until `available` is true. The API does not check `fromCommit` or a Pipeline name: a `fromCommit` that does not resolve gives a Branch with the `status` `failed` and the reason in `message`. A Git branch that exists in the Git repository and has no Branch in the Project is onboarded: the call gives 201. A name of a Branch of the Project gives `branch_exists`; a wrong Project gives `project_not_found`. After a timeout or a 5xx error the Branch can exist: read it before a second create. Not read only, not destructive, not idempotent.
 - `krci_list_deployments` inputs: `namespace`, `limit`, `cursor`. Sorted by name; an item has its Projects and its Environment names by order, then by name. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace`. An empty first page: the namespace has no Deployment.
 - `krci_list_environments` inputs: `deployment`, `namespace`, `limit`, `cursor`. Sorted by order, then by name; `namespace` and `cluster` of an Environment are the deploy target, not the namespace of the request. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace` and `deployment`. An empty first page: the Deployment has no Environment. A wrong Deployment gives `deployment_not_found`.
 - `krci_get_pipeline_run` and `krci_get_pipeline_run_logs`: `name` takes the PipelineRun name rule of the contract, lowercase letters, digits, dashes and dots, at most 253 characters. The server refuses another name, `.` and `..` among them, with no request.
@@ -231,7 +232,7 @@ Start of a session, host that reads `KRCI_TOKEN`:
 - Set `KRCI_TOKEN_FILE` to the file of a Kubernetes ServiceAccount token, for example a projected token volume. Do not set `KRCI_TOKEN`.
 - The server reads the file before each call, with the whitespace at the two ends removed. A replaced file needs no restart.
 - An empty file or a file that cannot be read gives the tool error `token_unavailable`; the server sends no request.
-- Rights of the ServiceAccount in the namespace for the twelve tools of the toolsets `pipeline_runs`, `projects` and `deployments`; the toolsets `sca` and `sonar` need none:
+- Rights of the ServiceAccount in the namespace for the thirteen tools of the toolsets `pipeline_runs`, `projects` and `deployments`; the toolsets `sca` and `sonar` need none:
 
 | API group | Resource | Verbs |
 |---|---|---|
@@ -246,6 +247,7 @@ Start of a session, host that reads `KRCI_TOKEN`:
 | `v2.edp.epam.com` | `stages` | `list` |
 
 - A missing right on PipelineRuns, TaskRuns, Projects, Deployments (`cdpipelines`) or Environments (`stages`), on TriggerTemplates in `krci_list_environments`, or on Branches (`codebasebranches`) in `krci_list_branches` and `krci_get_branch`, gives the error `permission_denied` with the namespace and the verb. A missing right on a different resource gives `FORBIDDEN` with no `reason`.
+- The table has no rights for `krci_create_branch`: the rights are those of its route, `POST /v1/projects/{project}/branches`.
 
 Pod of the headless host:
 
