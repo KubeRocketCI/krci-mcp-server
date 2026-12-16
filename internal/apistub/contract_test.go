@@ -666,6 +666,7 @@ func TestNoFixedFileHoldsARealNameOrAddress(t *testing.T) {
 var composedScenarios = map[string][]string{
 	"build-from-project-search": {"projects", "projects-hello-app", "branches", "build-passes"},
 	"sca-of-a-branch":           {"projects", "sca"},
+	"sast-of-a-change":          {"sonar"},
 }
 
 func TestEachFileOfAComposedScenarioIsAFileOfOneOfItsSources(t *testing.T) {

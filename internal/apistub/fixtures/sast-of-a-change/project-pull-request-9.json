@@ -1,0 +1,22 @@
+{
+  "key": "my-app",
+  "name": "my-app",
+  "qualifier": "TRK",
+  "visibility": "public",
+  "lastAnalysisDate": "2026-12-16T14:00:58+0000",
+  "measures": {
+    "coverage": "25.7",
+    "reliability_rating": "3.0",
+    "duplicated_lines_density": "0.0",
+    "code_smells": "1",
+    "security_rating": "1.0",
+    "security_hotspots": "0",
+    "security_review_rating": "1.0",
+    "sqale_rating": "1.0",
+    "bugs": "2",
+    "alert_status": "ERROR",
+    "ncloc": "35",
+    "vulnerabilities": "0"
+  },
+  "qualityGateStatus": "ERROR"
+}

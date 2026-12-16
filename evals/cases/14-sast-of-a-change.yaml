@@ -1,0 +1,43 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 14-sast-of-a-change
+  difficulty: medium
+
+spec:
+  prompt:
+    inline: |
+      The Review run of the merge request 9 of the Project my-app failed in the SonarQube Task. What do I fix?
+      End the answer with these lines, in plain text, with the values from KubeRocketCI:
+      CONDITION: the metric key of a failed condition of the SAST quality gate, one line for each failed condition
+      ISSUE: the rule key of a SAST issue to fix, one line for each SAST issue that causes a failed condition
+      FILE: the path of the file of those SAST issues
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            CONDITION: new_reliability_rating
+            CONDITION: new_coverage
+            ISSUE: go:S1656
+            ISSUE: go:S3923
+            FILE: pkg/hello/report.go
+
+  assertions:
+    requirePresent: true
+    callOrder:
+      - type: tool
+        server: krci
+        name: krci_get_sonar_quality_gate
+      - type: tool
+        server: krci
+        name: krci_list_sonar_issues
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/sast-of-a-change"
+        method: POST
+        expect:
+          status: 200
