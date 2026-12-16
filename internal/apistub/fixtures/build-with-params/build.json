@@ -1,15 +1,5 @@
 {
   "kind": "created",
-  "row": {
-    "name": "build-my-app-main-7xsdx",
-    "status": "Pending",
-    "project": "my-app",
-    "pr": "",
-    "author": "",
-    "type": "build",
-    "started": "2026-12-12T07:57:58Z",
-    "duration": ""
-  },
   "pipelineRun": {
     "name": "build-my-app-main-7xsdx",
     "namespace": "team-a",

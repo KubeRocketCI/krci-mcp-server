@@ -1,14 +1,14 @@
 [
   {
     "method": "POST",
-    "path": "/rest/v1/pipelineruns/start",
+    "path": "/rest/v1/pipelineruns",
     "body": {
       "pipeline": "gitlab-run-autotests",
       "params": {
         "makefile-target": "smoke"
       }
     },
-    "status": 200,
+    "status": 201,
     "files": [
       "start.json"
     ]

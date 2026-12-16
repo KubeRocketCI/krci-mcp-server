@@ -6,12 +6,14 @@
     "readOnlyHint": false,
     "title": "Stop a PipelineRun"
   },
-  "description": "Stops one PipelineRun of KubeRocketCI that is in progress, by its PipelineRun reference. `results` has one item; its field `result` is the outcome, a result and not an error. `stopping`: KubeRocketCI stops the PipelineRun. `skipped`: no stop; `reason` is `already_done` (the PipelineRun is not in progress), `already_stopping` or `not_found`. `failed`: no stop; `reason` is `forbidden` (the KubeRocketCI API refused the access of the Caller to the PipelineRun) or `error`. A second call for the same PipelineRun stops nothing more.",
+  "description": "Stops one PipelineRun of KubeRocketCI that is in progress, by its PipelineRun reference. The field `result` is the outcome, a result and not an error. `stopping`: KubeRocketCI stops the PipelineRun. `skipped`: no stop; `reason` is `already_done` (the PipelineRun is not in progress), `already_stopping` or `not_found`. `failed`: no stop; `reason` is `forbidden` (the KubeRocketCI API refused the access of the Caller to the PipelineRun) or `error`. A second call for the same PipelineRun stops nothing more.",
   "inputSchema": {
     "additionalProperties": false,
     "properties": {
       "name": {
-        "description": "The name of the PipelineRun.",
+        "description": "The name of the PipelineRun: lowercase letters, digits, dashes and dots, at most 253 characters.",
+        "maxLength": 253,
+        "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$",
         "type": "string"
       },
       "namespace": {

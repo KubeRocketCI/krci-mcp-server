@@ -1,7 +1,7 @@
 [
   {
     "method": "POST",
-    "path": "/rest/v1/pipelineruns/build",
+    "path": "/rest/v1/projects/my-app/branches/main/builds",
     "body": {
       "params": {
         "git-source-url": "git@gitlab.example.com:other/repo.git"

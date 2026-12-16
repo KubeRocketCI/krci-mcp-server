@@ -25,13 +25,13 @@
   },
   {
     "method": "POST",
-    "path": "/rest/v1/pipelineruns/build",
+    "path": "/rest/v1/projects/my-app/branches/main/builds",
     "body": {
       "params": {
         "image": "docker.io/golang:1.27-trixie"
       }
     },
-    "status": 200,
+    "status": 201,
     "files": [
       "build.json"
     ]

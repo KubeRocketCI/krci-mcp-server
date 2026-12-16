@@ -75,7 +75,7 @@
   },
   {
     "method": "POST",
-    "path": "/rest/v1/pipelineruns/build",
+    "path": "/rest/v1/projects/my-app/branches/main/builds",
     "status": 403,
     "files": [
       "build-403.json"

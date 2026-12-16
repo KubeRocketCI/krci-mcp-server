@@ -236,6 +236,11 @@ func TestABranchCallWithANameThatBreaksItsRuleIsAnIsErrorResultWithNoRequest(t *
 		{"Project of one dot", "krci_list_branches", "project", map[string]any{"project": "."}},
 		{"Project in uppercase", "krci_list_branches", "project", map[string]any{"project": "My-App"}},
 		{"Project of 254 characters", "krci_list_branches", "project", map[string]any{"project": strings.Repeat("a", 254)}},
+		{"build of an empty Branch", "krci_start_build", "branch", map[string]any{"project": "my-app", "branch": ""}},
+		{"build of a Branch of one dot", "krci_start_build", "branch", map[string]any{"project": "my-app", "branch": "."}},
+		{"build of a Branch of two dots", "krci_start_build", "branch", map[string]any{"project": "my-app", "branch": ".."}},
+		{"build of a Branch of 254 characters", "krci_start_build", "branch",
+			map[string]any{"project": "my-app", "branch": strings.Repeat("b", 254)}},
 	}
 
 	for _, tt := range tests {

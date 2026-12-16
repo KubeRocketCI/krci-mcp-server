@@ -1,7 +1,7 @@
 [
   {
     "method": "POST",
-    "path": "/rest/v1/pipelineruns/start",
+    "path": "/rest/v1/pipelineruns",
     "body": {
       "pipeline": "gitlab-run-autotest"
     },

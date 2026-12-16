@@ -289,6 +289,11 @@ func TestTheContractCheckFailsOnAnAnswerThatIsNotInTheContract(t *testing.T) {
 			`{"error": {"code": "NOT_FOUND", "reason": "pipelinerun_not_found", "message": "m"}}`, false},
 		{"an error object with no message", "GET", "/rest/v1/pipelineruns/r", 404, `{"error": {"code": "NOT_FOUND"}}`, true},
 		{"a status that the call does not have", "GET", "/rest/v1/pipelineruns/r", 409, `{}`, true},
+		{"a stop outcome", "PATCH", "/rest/v1/pipelineruns/r", 200, `{"namespace": "n", "name": "r", "result": "stopping"}`, false},
+		{"a stop outcome with no result", "PATCH", "/rest/v1/pipelineruns/r", 200, `{"namespace": "n", "name": "r"}`, true},
+		{"a start answer", "POST", "/rest/v1/pipelineruns", 201, `{"kind": "created", "pipelineRun": ` + run + `}`, false},
+		{"a start answer with the status 200", "POST", "/rest/v1/pipelineruns", 200,
+			`{"kind": "created", "pipelineRun": ` + run + `}`, true},
 		{"a call that the contract does not have", "DELETE", "/rest/v1/pipelineruns/r", 200, `{}`, true},
 		{"a path with no /rest prefix", "GET", "/v1/pipelineruns", 200, `{}`, true},
 	}
@@ -358,6 +363,8 @@ func TestTheRequestCheckFailsOnABodyFieldThatIsNotInTheContract(t *testing.T) {
 
 	spec := contractCopy(t)
 
+	const buildPath = "/rest/v1/projects/my-app/branches/main/builds"
+
 	tests := []struct {
 		name    string
 		method  string
@@ -365,13 +372,15 @@ func TestTheRequestCheckFailsOnABodyFieldThatIsNotInTheContract(t *testing.T) {
 		body    string
 		wantErr bool
 	}{
-		{"a request field", "POST", "/rest/v1/pipelineruns/build", `{"params": {"image": "golang:1.27"}}`, false},
-		{"a field that the call does not have", "POST", "/rest/v1/pipelineruns/build", `{"param": {"image": "golang:1.27"}}`, true},
-		{"a text value where the contract has an object", "POST", "/rest/v1/pipelineruns/build", `{"params": "image"}`, true},
-		{"a number as a param value", "POST", "/rest/v1/pipelineruns/build", `{"params": {"image": 1}}`, true},
+		{"a request field", "POST", buildPath, `{"params": {"image": "golang:1.27"}}`, false},
+		{"a field that the call does not have", "POST", buildPath, `{"param": {"image": "golang:1.27"}}`, true},
+		{"a path parameter as a body field", "POST", buildPath, `{"branch": "main"}`, true},
+		{"a text value where the contract has an object", "POST", buildPath, `{"params": "image"}`, true},
+		{"a number as a param value", "POST", buildPath, `{"params": {"image": 1}}`, true},
 		{"a call with no request body", "GET", "/rest/v1/pipelineruns", `{"params": {}}`, true},
-		{"a request field that is null", "POST", "/rest/v1/pipelineruns/build", `{"project": "my-app", "branch": null}`, false},
-		{"a null field that the call does not have", "POST", "/rest/v1/pipelineruns/build", `{"brnach": null}`, true},
+		{"a request field that is null", "POST", buildPath, `{"params": {"image": "golang:1.27"}, "namespace": null}`, false},
+		{"a null field that the call does not have", "POST", buildPath, `{"namspace": null}`, true},
+		{"a value that is not in the enum", "PATCH", "/rest/v1/pipelineruns/r", `{"state": "running"}`, true},
 	}
 
 	for _, tt := range tests {

@@ -1,15 +1,5 @@
 {
   "kind": "created",
-  "row": {
-    "name": "build-my-app-release-1-0-nppsv",
-    "status": "Pending",
-    "project": "my-app",
-    "pr": "",
-    "author": "",
-    "type": "build",
-    "started": "2026-12-15T09:10:21Z",
-    "duration": ""
-  },
   "pipelineRun": {
     "name": "build-my-app-release-1-0-nppsv",
     "namespace": "team-a",

@@ -1,13 +1,9 @@
 [
   {
-    "method": "POST",
-    "path": "/rest/v1/pipelineruns/stop",
+    "method": "PATCH",
+    "path": "/rest/v1/pipelineruns/gitlab-run-autotests-run-zzzzz",
     "body": {
-      "runs": [
-        {
-          "name": "gitlab-run-autotests-run-zzzzz"
-        }
-      ]
+      "state": "stopped"
     },
     "status": 200,
     "files": [

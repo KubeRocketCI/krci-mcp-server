@@ -1,15 +1,5 @@
 {
   "kind": "created",
-  "row": {
-    "name": "build-my-app-main-q2gdh",
-    "status": "Pending",
-    "project": "my-app",
-    "pr": "",
-    "author": "",
-    "type": "build",
-    "started": "2026-12-11T16:00:57Z",
-    "duration": ""
-  },
   "pipelineRun": {
     "name": "build-my-app-main-q2gdh",
     "namespace": "team-a",

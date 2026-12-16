@@ -25,8 +25,8 @@
   },
   {
     "method": "POST",
-    "path": "/rest/v1/pipelineruns/build",
-    "status": 200,
+    "path": "/rest/v1/projects/my-app/branches/main/builds",
+    "status": 201,
     "files": [
       "build.json"
     ]
