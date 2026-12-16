@@ -1471,6 +1471,24 @@ type BranchListParams struct {
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
+// BranchCreateJSONBody defines body for BranchCreate for application/json ContentType.
+type BranchCreateJSONBody struct {
+	// BuildPipeline Default: the Build pipeline of the Default Branch, or the name derived from the Git server and the Project. The call does not check that the Pipeline exists.
+	BuildPipeline *string `json:"buildPipeline,omitempty"`
+
+	// FromCommit A Git branch name or a commit hash to start from. The call sends it to the codebase operator unchanged and checks no reference: an unknown reference shows in `status` and `message` of the Branch. Default: the Git branch name of the Default Branch.
+	FromCommit *string `json:"fromCommit,omitempty"`
+
+	// Name The Git branch name of the new Branch.
+	Name string `json:"name"`
+
+	// Namespace Default: the default namespace of the Portal.
+	Namespace *string `json:"namespace,omitempty"`
+
+	// ReviewPipeline Default: the Review pipeline of the Default Branch, or the name derived from the Git server and the Project. The call does not check that the Pipeline exists.
+	ReviewPipeline *string `json:"reviewPipeline,omitempty"`
+}
+
 // BranchGetParams defines parameters for BranchGet.
 type BranchGetParams struct {
 	// Namespace Default: the default namespace of the Portal.
@@ -1964,6 +1982,9 @@ type PipelineRunStartJSONRequestBody PipelineRunStartJSONBody
 
 // PipelineRunUpdateJSONRequestBody defines body for PipelineRunUpdate for application/json ContentType.
 type PipelineRunUpdateJSONRequestBody PipelineRunUpdateJSONBody
+
+// BranchCreateJSONRequestBody defines body for BranchCreate for application/json ContentType.
+type BranchCreateJSONRequestBody BranchCreateJSONBody
 
 // PipelineRunBuildJSONRequestBody defines body for PipelineRunBuild for application/json ContentType.
 type PipelineRunBuildJSONRequestBody PipelineRunBuildJSONBody
@@ -5243,6 +5264,24 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/projects/{project}/branches (the `BranchList` operationId).
 	BranchList(ctx context.Context, project string, params *BranchListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// BranchCreateWithBody Create a Branch of a Project
+	//
+	// Answers 201 with the Branch object. The Branch is not available at once: read it until `available` is true. The call does not wait. A Git branch name that no Branch of the Project has is created, also when the Git repository already has the Git branch. For a Git branch that exists in the Git server, the operator keeps the Git branch as it is and still fails the Branch when `fromCommit` does not resolve. The Branch takes the values of the create form of the Portal for each field that the request leaves out: the start source, the Build, Review and Security pipelines and the version come from the Default Branch of the Project. The Git server and the Project give a Build or Review pipeline name that the Default Branch has not. A Build or Review pipeline name that no source gives is a 400 that names each such field. The Security pipeline has no input and comes from the Default Branch only: when the Default Branch has none, the Branch has no Security pipeline. For the versioning types `edp` and `semver`, the version is the version of the Default Branch with the Git branch name before its postfix: `0.1.0-SNAPSHOT` gives `0.1.0-<name>-SNAPSHOT`. For other versioning types, the Branch has no version. The check for a Branch with the same Git branch name and the create are two steps: two simultaneous creates of one name can both create a Branch. When the codebase operator refuses the second, the answer is 409 `branch_exists`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/projects/{project}/branches (the `BranchCreate` operationId).
+	BranchCreateWithBody(ctx context.Context, project string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BranchCreate Create a Branch of a Project
+	//
+	// Answers 201 with the Branch object. The Branch is not available at once: read it until `available` is true. The call does not wait. A Git branch name that no Branch of the Project has is created, also when the Git repository already has the Git branch. For a Git branch that exists in the Git server, the operator keeps the Git branch as it is and still fails the Branch when `fromCommit` does not resolve. The Branch takes the values of the create form of the Portal for each field that the request leaves out: the start source, the Build, Review and Security pipelines and the version come from the Default Branch of the Project. The Git server and the Project give a Build or Review pipeline name that the Default Branch has not. A Build or Review pipeline name that no source gives is a 400 that names each such field. The Security pipeline has no input and comes from the Default Branch only: when the Default Branch has none, the Branch has no Security pipeline. For the versioning types `edp` and `semver`, the version is the version of the Default Branch with the Git branch name before its postfix: `0.1.0-SNAPSHOT` gives `0.1.0-<name>-SNAPSHOT`. For other versioning types, the Branch has no version. The check for a Branch with the same Git branch name and the create are two steps: two simultaneous creates of one name can both create a Branch. When the codebase operator refuses the second, the answer is 409 `branch_exists`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/projects/{project}/branches (the `BranchCreate` operationId).
+	BranchCreate(ctx context.Context, project string, body BranchCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// BranchGet Read one Branch of a Project by its Git branch name
 	//
 	// Corresponds with GET /v1/projects/{project}/branches/{branch} (the `BranchGet` operationId).
@@ -5569,6 +5608,44 @@ func (c *Client) ProjectGet(ctx context.Context, project string, params *Project
 // Corresponds with GET /v1/projects/{project}/branches (the `BranchList` operationId).
 func (c *Client) BranchList(ctx context.Context, project string, params *BranchListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewBranchListRequest(c.Server, project, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// BranchCreateWithBody Create a Branch of a Project
+//
+// Answers 201 with the Branch object. The Branch is not available at once: read it until `available` is true. The call does not wait. A Git branch name that no Branch of the Project has is created, also when the Git repository already has the Git branch. For a Git branch that exists in the Git server, the operator keeps the Git branch as it is and still fails the Branch when `fromCommit` does not resolve. The Branch takes the values of the create form of the Portal for each field that the request leaves out: the start source, the Build, Review and Security pipelines and the version come from the Default Branch of the Project. The Git server and the Project give a Build or Review pipeline name that the Default Branch has not. A Build or Review pipeline name that no source gives is a 400 that names each such field. The Security pipeline has no input and comes from the Default Branch only: when the Default Branch has none, the Branch has no Security pipeline. For the versioning types `edp` and `semver`, the version is the version of the Default Branch with the Git branch name before its postfix: `0.1.0-SNAPSHOT` gives `0.1.0-<name>-SNAPSHOT`. For other versioning types, the Branch has no version. The check for a Branch with the same Git branch name and the create are two steps: two simultaneous creates of one name can both create a Branch. When the codebase operator refuses the second, the answer is 409 `branch_exists`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/projects/{project}/branches (the `BranchCreate` operationId).
+func (c *Client) BranchCreateWithBody(ctx context.Context, project string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBranchCreateRequestWithBody(c.Server, project, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// BranchCreate Create a Branch of a Project
+//
+// Answers 201 with the Branch object. The Branch is not available at once: read it until `available` is true. The call does not wait. A Git branch name that no Branch of the Project has is created, also when the Git repository already has the Git branch. For a Git branch that exists in the Git server, the operator keeps the Git branch as it is and still fails the Branch when `fromCommit` does not resolve. The Branch takes the values of the create form of the Portal for each field that the request leaves out: the start source, the Build, Review and Security pipelines and the version come from the Default Branch of the Project. The Git server and the Project give a Build or Review pipeline name that the Default Branch has not. A Build or Review pipeline name that no source gives is a 400 that names each such field. The Security pipeline has no input and comes from the Default Branch only: when the Default Branch has none, the Branch has no Security pipeline. For the versioning types `edp` and `semver`, the version is the version of the Default Branch with the Git branch name before its postfix: `0.1.0-SNAPSHOT` gives `0.1.0-<name>-SNAPSHOT`. For other versioning types, the Branch has no version. The check for a Branch with the same Git branch name and the create are two steps: two simultaneous creates of one name can both create a Branch. When the codebase operator refuses the second, the answer is 409 `branch_exists`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/projects/{project}/branches (the `BranchCreate` operationId).
+func (c *Client) BranchCreate(ctx context.Context, project string, body BranchCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBranchCreateRequest(c.Server, project, body)
 	if err != nil {
 		return nil, err
 	}
@@ -6849,6 +6926,53 @@ func NewBranchListRequest(server string, project string, params *BranchListParam
 	return req, nil
 }
 
+// NewBranchCreateRequest calls the generic BranchCreate builder with application/json body
+func NewBranchCreateRequest(server string, project string, body BranchCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := runtime.JSONMarshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewBranchCreateRequestWithBody(server, project, "application/json", bodyReader)
+}
+
+// NewBranchCreateRequestWithBody constructs an http.Request for the BranchCreate method, with any body, and a specified content type
+func NewBranchCreateRequestWithBody(server string, project string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "project", project, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/v1/projects/" + pathParam0 + "/branches"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewBranchGetRequest constructs an http.Request for the BranchGet method
 func NewBranchGetRequest(server string, project string, branch string, params *BranchGetParams) (*http.Request, error) {
 	var err error
@@ -7950,6 +8074,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/projects/{project}/branches (the `BranchList` operationId).
 	BranchListWithResponse(ctx context.Context, project string, params *BranchListParams, reqEditors ...RequestEditorFn) (*BranchListResponse, error)
+
+	// BranchCreateWithBodyWithResponse Create a Branch of a Project
+	//
+	// Answers 201 with the Branch object. The Branch is not available at once: read it until `available` is true. The call does not wait. A Git branch name that no Branch of the Project has is created, also when the Git repository already has the Git branch. For a Git branch that exists in the Git server, the operator keeps the Git branch as it is and still fails the Branch when `fromCommit` does not resolve. The Branch takes the values of the create form of the Portal for each field that the request leaves out: the start source, the Build, Review and Security pipelines and the version come from the Default Branch of the Project. The Git server and the Project give a Build or Review pipeline name that the Default Branch has not. A Build or Review pipeline name that no source gives is a 400 that names each such field. The Security pipeline has no input and comes from the Default Branch only: when the Default Branch has none, the Branch has no Security pipeline. For the versioning types `edp` and `semver`, the version is the version of the Default Branch with the Git branch name before its postfix: `0.1.0-SNAPSHOT` gives `0.1.0-<name>-SNAPSHOT`. For other versioning types, the Branch has no version. The check for a Branch with the same Git branch name and the create are two steps: two simultaneous creates of one name can both create a Branch. When the codebase operator refuses the second, the answer is 409 `branch_exists`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/projects/{project}/branches (the `BranchCreate` operationId).
+	BranchCreateWithBodyWithResponse(ctx context.Context, project string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BranchCreateResponse, error)
+
+	// BranchCreateWithResponse Create a Branch of a Project
+	//
+	// Answers 201 with the Branch object. The Branch is not available at once: read it until `available` is true. The call does not wait. A Git branch name that no Branch of the Project has is created, also when the Git repository already has the Git branch. For a Git branch that exists in the Git server, the operator keeps the Git branch as it is and still fails the Branch when `fromCommit` does not resolve. The Branch takes the values of the create form of the Portal for each field that the request leaves out: the start source, the Build, Review and Security pipelines and the version come from the Default Branch of the Project. The Git server and the Project give a Build or Review pipeline name that the Default Branch has not. A Build or Review pipeline name that no source gives is a 400 that names each such field. The Security pipeline has no input and comes from the Default Branch only: when the Default Branch has none, the Branch has no Security pipeline. For the versioning types `edp` and `semver`, the version is the version of the Default Branch with the Git branch name before its postfix: `0.1.0-SNAPSHOT` gives `0.1.0-<name>-SNAPSHOT`. For other versioning types, the Branch has no version. The check for a Branch with the same Git branch name and the create are two steps: two simultaneous creates of one name can both create a Branch. When the codebase operator refuses the second, the answer is 409 `branch_exists`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/projects/{project}/branches (the `BranchCreate` operationId).
+	BranchCreateWithResponse(ctx context.Context, project string, body BranchCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*BranchCreateResponse, error)
 
 	// BranchGetWithResponse Read one Branch of a Project by its Git branch name
 	//
@@ -9828,6 +9970,153 @@ func (r BranchListResponse) ContentType() string {
 	return ""
 }
 
+type BranchCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *struct {
+		// Available True when the status is `created` and the Branch is not stale. The build call starts a build only then.
+		Available     bool    `json:"available"`
+		BuildPipeline *string `json:"buildPipeline"`
+
+		// Default True when the name is equal to the `defaultBranch` of the Project.
+		Default bool `json:"default"`
+
+		// LastSuccessfulBuild Build number. Null before the first successful build.
+		LastSuccessfulBuild *string `json:"lastSuccessfulBuild"`
+
+		// Message The detailed message of the status. For a stale Branch with the status `created`: the message of the `Stale` condition, null with no `Stale` condition.
+		Message *string `json:"message"`
+
+		// Name The Git branch name. It identifies the Branch in its Project.
+		Name string `json:"name"`
+
+		// PortalUrl Link to the Branches tab of the Project page. Null when the Portal has no cluster name.
+		PortalUrl        *string `json:"portalUrl"`
+		Project          string  `json:"project"`
+		Release          bool    `json:"release"`
+		ReviewPipeline   *string `json:"reviewPipeline"`
+		SecurityPipeline *string `json:"securityPipeline"`
+
+		// Stale True when the codebase operator did not find the Git branch in the Git repository at its last check. False for the default Branch of the Project: the operator does not check it.
+		Stale bool `json:"stale"`
+
+		// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+		Status *string `json:"status"`
+
+		// Version Null when the versioning type of the Project gives a Branch no version.
+		Version *string `json:"version"`
+	}
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *ErrorBADREQUEST
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *ErrorUNAUTHORIZED
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *ErrorFORBIDDEN
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *ErrorNOTFOUND
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *ErrorCONFLICT
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *ErrorINTERNALSERVERERROR
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r BranchCreateResponse) GetJSON201() *struct {
+	// Available True when the status is `created` and the Branch is not stale. The build call starts a build only then.
+	Available     bool    `json:"available"`
+	BuildPipeline *string `json:"buildPipeline"`
+
+	// Default True when the name is equal to the `defaultBranch` of the Project.
+	Default bool `json:"default"`
+
+	// LastSuccessfulBuild Build number. Null before the first successful build.
+	LastSuccessfulBuild *string `json:"lastSuccessfulBuild"`
+
+	// Message The detailed message of the status. For a stale Branch with the status `created`: the message of the `Stale` condition, null with no `Stale` condition.
+	Message *string `json:"message"`
+
+	// Name The Git branch name. It identifies the Branch in its Project.
+	Name string `json:"name"`
+
+	// PortalUrl Link to the Branches tab of the Project page. Null when the Portal has no cluster name.
+	PortalUrl        *string `json:"portalUrl"`
+	Project          string  `json:"project"`
+	Release          bool    `json:"release"`
+	ReviewPipeline   *string `json:"reviewPipeline"`
+	SecurityPipeline *string `json:"securityPipeline"`
+
+	// Stale True when the codebase operator did not find the Git branch in the Git repository at its last check. False for the default Branch of the Project: the operator does not check it.
+	Stale bool `json:"stale"`
+
+	// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+	Status *string `json:"status"`
+
+	// Version Null when the versioning type of the Project gives a Branch no version.
+	Version *string `json:"version"`
+} {
+	return r.JSON201
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r BranchCreateResponse) GetJSON400() *ErrorBADREQUEST {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r BranchCreateResponse) GetJSON401() *ErrorUNAUTHORIZED {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r BranchCreateResponse) GetJSON403() *ErrorFORBIDDEN {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r BranchCreateResponse) GetJSON404() *ErrorNOTFOUND {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r BranchCreateResponse) GetJSON409() *ErrorCONFLICT {
+	return r.JSON409
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r BranchCreateResponse) GetJSON500() *ErrorINTERNALSERVERERROR {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r BranchCreateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r BranchCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BranchCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r BranchCreateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type BranchGetResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -11372,6 +11661,36 @@ func (c *ClientWithResponses) BranchListWithResponse(ctx context.Context, projec
 	return ParseBranchListResponse(rsp)
 }
 
+// BranchCreateWithBodyWithResponse Create a Branch of a Project
+//
+// Answers 201 with the Branch object. The Branch is not available at once: read it until `available` is true. The call does not wait. A Git branch name that no Branch of the Project has is created, also when the Git repository already has the Git branch. For a Git branch that exists in the Git server, the operator keeps the Git branch as it is and still fails the Branch when `fromCommit` does not resolve. The Branch takes the values of the create form of the Portal for each field that the request leaves out: the start source, the Build, Review and Security pipelines and the version come from the Default Branch of the Project. The Git server and the Project give a Build or Review pipeline name that the Default Branch has not. A Build or Review pipeline name that no source gives is a 400 that names each such field. The Security pipeline has no input and comes from the Default Branch only: when the Default Branch has none, the Branch has no Security pipeline. For the versioning types `edp` and `semver`, the version is the version of the Default Branch with the Git branch name before its postfix: `0.1.0-SNAPSHOT` gives `0.1.0-<name>-SNAPSHOT`. For other versioning types, the Branch has no version. The check for a Branch with the same Git branch name and the create are two steps: two simultaneous creates of one name can both create a Branch. When the codebase operator refuses the second, the answer is 409 `branch_exists`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/projects/{project}/branches (the `BranchCreate` operationId).
+func (c *ClientWithResponses) BranchCreateWithBodyWithResponse(ctx context.Context, project string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BranchCreateResponse, error) {
+	rsp, err := c.BranchCreateWithBody(ctx, project, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBranchCreateResponse(rsp)
+}
+
+// BranchCreateWithResponse Create a Branch of a Project
+//
+// Answers 201 with the Branch object. The Branch is not available at once: read it until `available` is true. The call does not wait. A Git branch name that no Branch of the Project has is created, also when the Git repository already has the Git branch. For a Git branch that exists in the Git server, the operator keeps the Git branch as it is and still fails the Branch when `fromCommit` does not resolve. The Branch takes the values of the create form of the Portal for each field that the request leaves out: the start source, the Build, Review and Security pipelines and the version come from the Default Branch of the Project. The Git server and the Project give a Build or Review pipeline name that the Default Branch has not. A Build or Review pipeline name that no source gives is a 400 that names each such field. The Security pipeline has no input and comes from the Default Branch only: when the Default Branch has none, the Branch has no Security pipeline. For the versioning types `edp` and `semver`, the version is the version of the Default Branch with the Git branch name before its postfix: `0.1.0-SNAPSHOT` gives `0.1.0-<name>-SNAPSHOT`. For other versioning types, the Branch has no version. The check for a Branch with the same Git branch name and the create are two steps: two simultaneous creates of one name can both create a Branch. When the codebase operator refuses the second, the answer is 409 `branch_exists`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/projects/{project}/branches (the `BranchCreate` operationId).
+func (c *ClientWithResponses) BranchCreateWithResponse(ctx context.Context, project string, body BranchCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*BranchCreateResponse, error) {
+	rsp, err := c.BranchCreate(ctx, project, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBranchCreateResponse(rsp)
+}
+
 // BranchGetWithResponse Read one Branch of a Project by its Git branch name
 //
 // Returns a wrapper object for the known response body format(s).
@@ -12739,6 +13058,106 @@ func ParseBranchListResponse(rsp *http.Response) (*BranchListResponse, error) {
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest ErrorINTERNALSERVERERROR
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBranchCreateResponse parses an HTTP response from a BranchCreateWithResponse call
+func ParseBranchCreateResponse(rsp *http.Response) (*BranchCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BranchCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest struct {
+			// Available True when the status is `created` and the Branch is not stale. The build call starts a build only then.
+			Available     bool    `json:"available"`
+			BuildPipeline *string `json:"buildPipeline"`
+
+			// Default True when the name is equal to the `defaultBranch` of the Project.
+			Default bool `json:"default"`
+
+			// LastSuccessfulBuild Build number. Null before the first successful build.
+			LastSuccessfulBuild *string `json:"lastSuccessfulBuild"`
+
+			// Message The detailed message of the status. For a stale Branch with the status `created`: the message of the `Stale` condition, null with no `Stale` condition.
+			Message *string `json:"message"`
+
+			// Name The Git branch name. It identifies the Branch in its Project.
+			Name string `json:"name"`
+
+			// PortalUrl Link to the Branches tab of the Project page. Null when the Portal has no cluster name.
+			PortalUrl        *string `json:"portalUrl"`
+			Project          string  `json:"project"`
+			Release          bool    `json:"release"`
+			ReviewPipeline   *string `json:"reviewPipeline"`
+			SecurityPipeline *string `json:"securityPipeline"`
+
+			// Stale True when the codebase operator did not find the Git branch in the Git repository at its last check. False for the default Branch of the Project: the operator does not check it.
+			Stale bool `json:"stale"`
+
+			// Status The status that the platform reports, for example `created`, `in_progress`, `failed`.
+			Status *string `json:"status"`
+
+			// Version Null when the versioning type of the Project gives a Branch no version.
+			Version *string `json:"version"`
+		}
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ErrorBADREQUEST
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ErrorUNAUTHORIZED
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ErrorFORBIDDEN
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ErrorNOTFOUND
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ErrorCONFLICT
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest ErrorINTERNALSERVERERROR
