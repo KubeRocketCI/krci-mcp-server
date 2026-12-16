@@ -6,12 +6,20 @@
     "readOnlyHint": false,
     "title": "Start a Build run"
   },
-  "description": "Starts a Build run of a Branch of a Project in KubeRocketCI. The field `pipelineRun` of the result is the new PipelineRun, with its PipelineRun reference and `portalUrl`; the field `row` is deprecated. After a timeout or a 5xx error, the Build run can exist. Before a second start, call `krci_list_pipeline_runs` with the Project, the Branch and the type Build. A second start while a Build run is in progress returns `build_in_progress` with the name of that PipelineRun. `branch_not_ready`: the `status` of the Branch is not `created`. `branch_stale`: the codebase operator did not find the Git branch in the Git repository at its last check; after a push of the Git branch, a Build run can start at the next check. With either error, `available` of the Branch is false: give the error message to the user, and start again only when `krci_get_branch` gives `available` true. The KubeRocketCI API sets some params of the Build run itself; it refuses a call with one of them in `params`, and the error names the param. With no way to wait, give the PipelineRun reference and the Portal link to the user and stop.",
+  "description": "Starts a Build run of a Branch of a Project in KubeRocketCI. The default Branch of the Project is `defaultBranch` of `krci_get_project`. The field `pipelineRun` of the result is the new PipelineRun, with its PipelineRun reference and `portalUrl`. After a timeout or a 5xx error, the Build run can exist. Before a second start, call `krci_list_pipeline_runs` with the Project, the Branch and the type Build. A second start while a Build run is in progress returns `build_in_progress` with the name of that PipelineRun. `branch_not_ready`: the `status` of the Branch is not `created`. `branch_stale`: the codebase operator did not find the Git branch in the Git repository at its last check; after a push of the Git branch, a Build run can start at the next check. With either error, `available` of the Branch is false: give the error message to the user, and start again only when `krci_get_branch` gives `available` true. The KubeRocketCI API sets some params of the Build run itself; it refuses a call with one of them in `params`, and the error names the param. With no way to wait, give the PipelineRun reference and the Portal link to the user and stop.",
   "inputSchema": {
     "additionalProperties": false,
     "properties": {
       "branch": {
-        "description": "The Git branch name, as the Git server names it. Default: the default Branch of the Project.",
+        "description": "The Git branch name, as the Git server names it, with each slash as it is. At most 253 characters.",
+        "maxLength": 253,
+        "minLength": 1,
+        "not": {
+          "enum": [
+            ".",
+            ".."
+          ]
+        },
         "type": "string"
       },
       "namespace": {
@@ -26,14 +34,15 @@
         "type": "object"
       },
       "project": {
-        "description": "The Project name: lowercase letters, digits and dashes, at most 253 characters.",
+        "description": "The Project name: lowercase letters, digits, dashes and dots, at most 253 characters.",
         "maxLength": 253,
-        "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
+        "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$",
         "type": "string"
       }
     },
     "required": [
-      "project"
+      "project",
+      "branch"
     ],
     "type": "object"
   },

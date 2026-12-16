@@ -92,8 +92,8 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 	}
 
 	// Before the Project read: a Branch route starts with the path of its Project.
-	if tool, ok := branchToolCall(t, route, arguments); ok {
-		return tool, arguments
+	if tool, branchArguments, ok := branchToolCall(t, route, arguments); ok {
+		return tool, branchArguments
 	}
 
 	if project, ok := strings.CutPrefix(route.Path, projectsPath+"/"); ok {
@@ -109,12 +109,10 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 	rest := strings.TrimPrefix(route.Path, pipelineRunsPath)
 
 	switch {
-	case route.Method == http.MethodPost && rest == "/build":
-		return "krci_start_build", bodyArguments(route, "krci_start_build")
-	case route.Method == http.MethodPost && rest == "/start":
+	case route.Method == http.MethodPost && rest == "":
 		return "krci_start_pipeline_run", bodyArguments(route, "krci_start_pipeline_run")
-	case route.Method == http.MethodPost && rest == "/stop":
-		return "krci_stop_pipeline_run", stopArguments(t, route)
+	case route.Method == http.MethodPatch && strings.Count(rest, "/") == 1:
+		return "krci_stop_pipeline_run", stopArguments(t, route, strings.TrimPrefix(rest, "/"))
 	case route.Method != http.MethodGet:
 		t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
 	case rest == "":
@@ -132,33 +130,45 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 	return "krci_get_pipeline_run", arguments
 }
 
-// branchToolCall adds the path parameters of a Branch route to arguments. The route path holds a slash of
+// branchToolCall gives the tool of a Branch route and its arguments: the query arguments for a read,
+// the body arguments for a build, each with the path parameters. The route path holds a slash of
 // the Git branch name as %2F.
-func branchToolCall(t *testing.T, route apistub.Route, arguments map[string]any) (tool string, ok bool) {
+func branchToolCall(
+	t *testing.T, route apistub.Route, queryArguments map[string]any,
+) (tool string, arguments map[string]any, ok bool) {
 	t.Helper()
 
 	rest, ok := strings.CutPrefix(route.Path, projectsPath+"/")
 	if !ok {
-		return "", false
+		return "", nil, false
 	}
 
 	project, branch, ok := strings.Cut(rest, "/branches")
 	if !ok {
-		return "", false
+		return "", nil, false
 	}
 
-	if route.Method != http.MethodGet || project == "" || strings.Contains(project, "/") {
+	if project == "" || strings.Contains(project, "/") {
 		t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
 	}
 
-	arguments["project"] = project
+	if branch == "" && route.Method == http.MethodGet {
+		queryArguments["project"] = project
 
-	if branch == "" {
-		return "krci_list_branches", true
+		return "krci_list_branches", queryArguments, true
 	}
 
 	escaped, ok := strings.CutPrefix(branch, "/")
-	if !ok || escaped == "" || strings.Contains(escaped, "/") {
+	if !ok {
+		t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
+	}
+
+	escaped, build := strings.CutSuffix(escaped, "/builds")
+
+	switch {
+	case escaped == "" || strings.Contains(escaped, "/"),
+		build && route.Method != http.MethodPost,
+		!build && route.Method != http.MethodGet:
 		t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
 	}
 
@@ -167,9 +177,14 @@ func branchToolCall(t *testing.T, route apistub.Route, arguments map[string]any)
 		t.Fatalf("the route %s %s: %v", route.Method, route.Path, err)
 	}
 
-	arguments["branch"] = name
+	tool, arguments = "krci_get_branch", queryArguments
+	if build {
+		tool, arguments = "krci_start_build", bodyArguments(route, "krci_start_build")
+	}
 
-	return "krci_get_branch", true
+	arguments["project"], arguments["branch"] = project, name
+
+	return tool, arguments, true
 }
 
 // bodyArguments gives a valid call of tool with the body fields of the route: the names of the tool input fields.
@@ -189,25 +204,19 @@ func bodyArguments(route apistub.Route, tool string) map[string]any {
 	return arguments
 }
 
-// The tool input fields are the fields of the one run in the body of the route.
-func stopArguments(t *testing.T, route apistub.Route) map[string]any {
+// stopArguments gives the name of the path and the body fields of the route, except state: the tool sets state.
+func stopArguments(t *testing.T, route apistub.Route, name string) map[string]any {
 	t.Helper()
 
-	runs, _ := route.Body["runs"].([]any)
-	if len(runs) == 0 {
-		return maps.Clone(validCalls["krci_stop_pipeline_run"])
+	if state, ok := route.Body["state"]; ok && state != "stopped" {
+		t.Fatalf("the route %s %s has the state %v in its body; the tool sends stopped", route.Method, route.Path, state)
 	}
 
-	if len(runs) != 1 {
-		t.Fatalf("the route %s %s has %d runs in its body, want 1", route.Method, route.Path, len(runs))
-	}
+	arguments := bodyArguments(route, "krci_stop_pipeline_run")
+	delete(arguments, "state")
+	arguments["name"] = name
 
-	run, ok := runs[0].(map[string]any)
-	if !ok {
-		t.Fatalf("the run in the body of the route %s %s is no object", route.Method, route.Path)
-	}
-
-	return maps.Clone(run)
+	return arguments
 }
 
 func TestEachFixedFileGoesToTheCallerThroughItsTool(t *testing.T) {
@@ -322,6 +331,7 @@ func TestAStartedPipelineRunHasItsReferenceItsPortalLinkAndNoProject(t *testing.
 			}
 
 			var started struct {
+				Kind        string `json:"kind"`
 				PipelineRun struct {
 					Name      string  `json:"name"`
 					Namespace string  `json:"namespace"`
@@ -333,6 +343,10 @@ func TestAStartedPipelineRunHasItsReferenceItsPortalLinkAndNoProject(t *testing.
 			}
 			if err := json.Unmarshal([]byte(text(t, result)), &started); err != nil {
 				t.Fatal(err)
+			}
+
+			if started.Kind != "created" {
+				t.Errorf("kind = %q, want created", started.Kind)
 			}
 
 			run := started.PipelineRun
@@ -381,23 +395,16 @@ func TestEachStopOutcomeIsAResultNotAnError(t *testing.T) {
 				t.Fatalf("isError result: %s", text(t, result))
 			}
 
-			var stop struct {
-				Results []struct {
-					Namespace string `json:"namespace"`
-					Name      string `json:"name"`
-					Result    string `json:"result"`
-					Reason    string `json:"reason"`
-				} `json:"results"`
+			var got struct {
+				Namespace string `json:"namespace"`
+				Name      string `json:"name"`
+				Result    string `json:"result"`
+				Reason    string `json:"reason"`
 			}
-			if err := json.Unmarshal([]byte(text(t, result)), &stop); err != nil {
+			if err := json.Unmarshal([]byte(text(t, result)), &got); err != nil {
 				t.Fatal(err)
 			}
 
-			if len(stop.Results) != 1 {
-				t.Fatalf("%d outcomes, want 1", len(stop.Results))
-			}
-
-			got := stop.Results[0]
 			if got.Namespace != "team-a" || got.Name != tt.name || got.Result != tt.wantResult || got.Reason != tt.wantReason {
 				t.Errorf("outcome = %+v, want team-a %s %q %q", got, tt.name, tt.wantResult, tt.wantReason)
 			}

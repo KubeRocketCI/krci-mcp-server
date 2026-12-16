@@ -317,7 +317,7 @@ func TestARequestAfterTheEndOfTheCallIsNotSent(t *testing.T) {
 	for range 20 {
 		err := callWithin(t, client, func(_ context.Context, api restapi.ClientInterface) (*http.Response, error) {
 			time.Sleep(limit + 20*time.Millisecond)
-			return api.PipelineRunBuild(outer, restapi.PipelineRunBuildJSONRequestBody{Namespace: new("krci")})
+			return api.PipelineRunBuild(outer, "demo", "main", restapi.PipelineRunBuildJSONRequestBody{Namespace: new("krci")})
 		})
 
 		apiErr, ok := errors.AsType[*krciapi.Error](err)
@@ -432,7 +432,6 @@ func listPipelineRuns(ctx context.Context, api restapi.ClientInterface) (*http.R
 func TestEachCallGoesToRestV1WithTheTokenOfTheCaller(t *testing.T) {
 	t.Parallel()
 
-	project := "demo"
 	calls := map[string]krciapi.Request{
 		"GET /rest/v1/pipelineruns": listPipelineRuns,
 		"GET /rest/v1/pipelineruns/demo-build-1": func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
@@ -441,8 +440,12 @@ func TestEachCallGoesToRestV1WithTheTokenOfTheCaller(t *testing.T) {
 		"GET /rest/v1/pipelineruns/demo-build-1/logs": func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
 			return api.PipelineRunLogs(ctx, "demo-build-1", &restapi.PipelineRunLogsParams{Task: "build"})
 		},
-		"POST /rest/v1/pipelineruns/build": func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
-			return api.PipelineRunBuild(ctx, restapi.PipelineRunBuildJSONRequestBody{Namespace: new("krci"), Project: &project})
+		"POST /rest/v1/projects/demo/branches/main/builds": buildPipelineRun,
+		"POST /rest/v1/pipelineruns": func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+			return api.PipelineRunStart(ctx, restapi.PipelineRunStartJSONRequestBody{Pipeline: "demo-tests"})
+		},
+		"PATCH /rest/v1/pipelineruns/demo-build-1": func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+			return api.PipelineRunUpdate(ctx, "demo-build-1", restapi.PipelineRunUpdateJSONRequestBody{State: restapi.Stopped})
 		},
 	}
 
@@ -887,7 +890,7 @@ func TestABodyOverTheSizeLimitGivesAPIResponseInvalid(t *testing.T) {
 }
 
 func buildPipelineRun(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
-	return api.PipelineRunBuild(ctx, restapi.PipelineRunBuildJSONRequestBody{Namespace: new("krci")})
+	return api.PipelineRunBuild(ctx, "demo", "main", restapi.PipelineRunBuildJSONRequestBody{Namespace: new("krci")})
 }
 
 func TestARedirectToAnotherOriginIsNotFollowed(t *testing.T) {
@@ -925,7 +928,7 @@ func TestARedirectToAnotherOriginIsNotFollowed(t *testing.T) {
 			t.Parallel()
 
 			other, otherRec := newAPI(t, respondJSON(http.StatusOK, `{"items":[]}`))
-			target := strings.Replace(other.URL, "127.0.0.1", tt.hostName, 1) + "/rest/v1/pipelineruns/build"
+			target := strings.Replace(other.URL, "127.0.0.1", tt.hostName, 1) + "/rest/v1/projects/demo/branches/main/builds"
 
 			api, apiRec := newAPI(t, func(w http.ResponseWriter, req *http.Request) {
 				http.Redirect(w, req, target, tt.status)
@@ -958,7 +961,7 @@ func TestARedirectOutsideTheRoutesOfTheAPIIsNotFollowed(t *testing.T) {
 			t.Parallel()
 
 			api, rec := newAPI(t, func(w http.ResponseWriter, req *http.Request) {
-				if !strings.HasPrefix(req.URL.Path, "/rest/v1/pipelineruns") {
+				if !strings.HasSuffix(req.URL.Path, "/builds") {
 					respondJSON(http.StatusOK, `{"items":[]}`)(w, req)
 					return
 				}

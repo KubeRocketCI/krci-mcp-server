@@ -392,9 +392,9 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			},
 			want: request{
 				method: http.MethodPost,
-				path:   "/rest/v1/pipelineruns/build",
-				body: `{"branch":"feature/login","namespace":"team-a",` +
-					`"params":{"COMMIT_MESSAGE":"Release 1.4.0: add login","image":"golang:1.27-trixie"},"project":"my-app"}`,
+				path:   "/rest/v1/projects/my-app/branches/feature%2Flogin/builds",
+				body: `{"namespace":"team-a",` +
+					`"params":{"COMMIT_MESSAGE":"Release 1.4.0: add login","image":"golang:1.27-trixie"}}`,
 			},
 		},
 		{
@@ -403,24 +403,48 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			arguments: map[string]any{"namespace": "team-a", "project": "my-app", "branch": "feature/login"},
 			want: request{
 				method: http.MethodPost,
-				path:   "/rest/v1/pipelineruns/build",
-				body:   `{"branch":"feature/login","namespace":"team-a","project":"my-app"}`,
+				path:   "/rest/v1/projects/my-app/branches/feature%2Flogin/builds",
+				body:   `{"namespace":"team-a"}`,
 			},
 		},
 		{
 			name:      "mandatory fields only",
 			tool:      "krci_start_build",
-			arguments: map[string]any{"project": "my-app"},
-			want:      request{method: http.MethodPost, path: "/rest/v1/pipelineruns/build", body: `{"project":"my-app"}`},
+			arguments: map[string]any{"project": "my-app", "branch": "main"},
+			want:      request{method: http.MethodPost, path: "/rest/v1/projects/my-app/branches/main/builds", body: `{}`},
 		},
 		{
-			name:      "Project name of 253 characters",
+			name:      "Project name with dots of 253 characters",
 			tool:      "krci_start_build",
-			arguments: map[string]any{"project": "my-app-" + strings.Repeat("a", 246)},
+			arguments: map[string]any{"project": "my.app-" + strings.Repeat("a", 246), "branch": "main"},
 			want: request{
 				method: http.MethodPost,
-				path:   "/rest/v1/pipelineruns/build",
-				body:   `{"project":"my-app-` + strings.Repeat("a", 246) + `"}`,
+				path:   "/rest/v1/projects/my.app-" + strings.Repeat("a", 246) + "/branches/main/builds",
+				body:   `{}`,
+			},
+		},
+		{
+			name:      "Git branch name with URL characters",
+			tool:      "krci_start_build",
+			arguments: map[string]any{"project": "my-app", "branch": "fix/50%-off?#1"},
+			want: request{
+				method: http.MethodPost, path: "/rest/v1/projects/my-app/branches/fix%2F50%25-off%3F%231/builds", body: `{}`,
+			},
+		},
+		{
+			name:      "Git branch name of dots and a slash",
+			tool:      "krci_start_build",
+			arguments: map[string]any{"project": "my-app", "branch": "a/.."},
+			want:      request{method: http.MethodPost, path: "/rest/v1/projects/my-app/branches/a%2F../builds", body: `{}`},
+		},
+		{
+			name:      "Git branch name of 253 characters",
+			tool:      "krci_start_build",
+			arguments: map[string]any{"project": "my-app", "branch": strings.Repeat("b", 253)},
+			want: request{
+				method: http.MethodPost,
+				path:   "/rest/v1/projects/my-app/branches/" + strings.Repeat("b", 253) + "/builds",
+				body:   `{}`,
 			},
 		},
 		{
@@ -432,7 +456,7 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			},
 			want: request{
 				method: http.MethodPost,
-				path:   "/rest/v1/pipelineruns/start",
+				path:   "/rest/v1/pipelineruns",
 				body: `{"namespace":"team-a",` +
 					`"params":{"base-image":"maven:3.9.9-eclipse-temurin-21","makefile-target":"smoke"},"pipeline":"gitlab-run-autotests"}`,
 			},
@@ -443,7 +467,7 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			arguments: map[string]any{"namespace": "team-a", "pipeline": "gitlab-run-autotests"},
 			want: request{
 				method: http.MethodPost,
-				path:   "/rest/v1/pipelineruns/start",
+				path:   "/rest/v1/pipelineruns",
 				body:   `{"namespace":"team-a","pipeline":"gitlab-run-autotests"}`,
 			},
 		},
@@ -452,7 +476,15 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			tool:      "krci_start_pipeline_run",
 			arguments: map[string]any{"pipeline": "gitlab-run-autotests"},
 			want: request{
-				method: http.MethodPost, path: "/rest/v1/pipelineruns/start", body: `{"pipeline":"gitlab-run-autotests"}`,
+				method: http.MethodPost, path: "/rest/v1/pipelineruns", body: `{"pipeline":"gitlab-run-autotests"}`,
+			},
+		},
+		{
+			name:      "Pipeline name of 253 characters",
+			tool:      "krci_start_pipeline_run",
+			arguments: map[string]any{"pipeline": "gitlab-" + strings.Repeat("a", 246)},
+			want: request{
+				method: http.MethodPost, path: "/rest/v1/pipelineruns", body: `{"pipeline":"gitlab-` + strings.Repeat("a", 246) + `"}`,
 			},
 		},
 		{
@@ -460,9 +492,9 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			tool:      "krci_stop_pipeline_run",
 			arguments: map[string]any{"name": "gitlab-run-autotests-run-tscs8", "namespace": "team-a"},
 			want: request{
-				method: http.MethodPost,
-				path:   "/rest/v1/pipelineruns/stop",
-				body:   `{"runs":[{"name":"gitlab-run-autotests-run-tscs8","namespace":"team-a"}]}`,
+				method: http.MethodPatch,
+				path:   "/rest/v1/pipelineruns/gitlab-run-autotests-run-tscs8",
+				body:   `{"namespace":"team-a","state":"stopped"}`,
 			},
 		},
 		{
@@ -470,9 +502,19 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			tool:      "krci_stop_pipeline_run",
 			arguments: map[string]any{"name": "gitlab-run-autotests-run-tscs8"},
 			want: request{
-				method: http.MethodPost,
-				path:   "/rest/v1/pipelineruns/stop",
-				body:   `{"runs":[{"name":"gitlab-run-autotests-run-tscs8"}]}`,
+				method: http.MethodPatch,
+				path:   "/rest/v1/pipelineruns/gitlab-run-autotests-run-tscs8",
+				body:   `{"state":"stopped"}`,
+			},
+		},
+		{
+			name:      "PipelineRun name with dots of 253 characters",
+			tool:      "krci_stop_pipeline_run",
+			arguments: map[string]any{"name": "build.v2-" + strings.Repeat("a", 244)},
+			want: request{
+				method: http.MethodPatch,
+				path:   "/rest/v1/pipelineruns/build.v2-" + strings.Repeat("a", 244),
+				body:   `{"state":"stopped"}`,
 			},
 		},
 		{
@@ -1003,7 +1045,9 @@ func TestInputThatFailsTheInputSchemaIsAnIsErrorResultWithNoRequest(t *testing.T
 		{"null namespace", "krci_get_pipeline_run", map[string]any{"name": "review-my-app-x7k2p", "namespace": nil}},
 		{"no task", "krci_get_pipeline_run_logs", map[string]any{"name": "review-my-app-x7k2p"}},
 		{"no project", "krci_start_build", map[string]any{"branch": "main"}},
-		{"field not in the tool", "krci_start_build", map[string]any{"project": "my-app", "dryRun": true}},
+		{"no branch", "krci_start_build", map[string]any{"project": "my-app"}},
+		{"null branch", "krci_start_build", map[string]any{"project": "my-app", "branch": nil}},
+		{"field not in the tool", "krci_start_build", map[string]any{"project": "my-app", "branch": "main", "dryRun": true}},
 		{"no pipeline", "krci_start_pipeline_run", map[string]any{"params": map[string]any{"makefile-target": "smoke"}}},
 		{"dryRun", "krci_start_pipeline_run", map[string]any{"pipeline": "gitlab-run-autotests", "dryRun": true}},
 		{"labels", "krci_start_pipeline_run",
@@ -1014,6 +1058,7 @@ func TestInputThatFailsTheInputSchemaIsAnIsErrorResultWithNoRequest(t *testing.T
 		{"a list of runs", "krci_stop_pipeline_run",
 			map[string]any{"runs": []any{map[string]any{"name": "gitlab-run-autotests-run-tscs8"}}}},
 		{"dryRun", "krci_stop_pipeline_run", map[string]any{"name": "gitlab-run-autotests-run-tscs8", "dryRun": true}},
+		{"state", "krci_stop_pipeline_run", map[string]any{"name": "gitlab-run-autotests-run-tscs8", "state": "stopped"}},
 		{"status not in the list", "krci_list_pipeline_runs", map[string]any{"status": "Broken"}},
 		{"limit as text", "krci_list_pipeline_runs", map[string]any{"limit": "5"}},
 		{"Project type not in the list", "krci_list_projects", map[string]any{"type": "service"}},
@@ -1095,7 +1140,7 @@ func TestANameThatBreaksTheNameRuleIsAnIsErrorResultThatNamesTheField(t *testing
 	}
 }
 
-func TestAPipelineRunOrBuildNameThatBreaksItsRuleIsAnIsErrorResultWithNoRequest(t *testing.T) {
+func TestAPipelineRunProjectOrPipelineNameThatBreaksItsRuleIsAnIsErrorResultWithNoRequest(t *testing.T) {
 	t.Parallel()
 
 	names := map[string]string{
@@ -1121,7 +1166,9 @@ func TestAPipelineRunOrBuildNameThatBreaksItsRuleIsAnIsErrorResultWithNoRequest(
 	}{
 		{"krci_get_pipeline_run", "name", map[string]any{}, nil},
 		{"krci_get_pipeline_run_logs", "name", map[string]any{"task": "build"}, nil},
-		{"krci_start_build", "project", map[string]any{"branch": "main"}, map[string]string{"dot": "my.app"}},
+		{"krci_stop_pipeline_run", "name", map[string]any{}, nil},
+		{"krci_start_build", "project", map[string]any{"branch": "main"}, nil},
+		{"krci_start_pipeline_run", "pipeline", map[string]any{}, map[string]string{"dot": "gitlab.run-autotests"}},
 	}
 
 	for _, f := range fields {

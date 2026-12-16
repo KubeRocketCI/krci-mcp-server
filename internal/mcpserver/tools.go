@@ -44,8 +44,8 @@ var (
 	// The name rule of a PipelineRun, a Project and a Deployment in a path of the contract.
 	subdomainName = propertyRule{pattern: "^" + labelPattern + `(\.` + labelPattern + ")*$", maxLength: 253}
 
-	// The rule of `project` in the body of POST /v1/pipelineruns/build: no dot.
-	buildProjectName = propertyRule{pattern: dnsLabel.pattern, maxLength: 253}
+	// The rule of `pipeline` in the body of POST /v1/pipelineruns: no dot.
+	pipelineName = propertyRule{pattern: dnsLabel.pattern, maxLength: 253}
 )
 
 const noWaitLine = "With no way to wait, give the PipelineRun reference and the Portal link to the user and stop."
@@ -81,8 +81,10 @@ const projectNamespaceLine = "A namespace that does not exist gives `project_not
 	"with a cluster-wide right to get Projects, and `permission_denied` to a Caller with no right in that namespace."
 
 const (
-	projectField = "project"
-	nameField    = "name"
+	projectField  = "project"
+	nameField     = "name"
+	branchField   = "branch"
+	pipelineField = "pipeline"
 )
 
 // listInput, getQuery, logsQuery, listProjectsInput, projectQuery, listDeploymentsInput, environmentsQuery
@@ -403,7 +405,7 @@ var getBranch = tool[getBranchInput]{
 			dataLine,
 		Annotations: readAnnotations,
 	},
-	rules: map[string]propertyRule{projectField: subdomainName, "branch": gitBranchName},
+	rules: map[string]propertyRule{projectField: subdomainName, branchField: gitBranchName},
 	request: func(in getBranchInput) krciapi.Request {
 		params := restapi.BranchGetParams(in.projectQuery)
 
@@ -415,8 +417,8 @@ var getBranch = tool[getBranchInput]{
 
 type buildInput struct {
 	Namespace *string            `json:"namespace,omitempty" jsonschema:"The namespace of the Project. Default: the default namespace of the KubeRocketCI API."`
-	Project   string             `json:"project" jsonschema:"The Project name: lowercase letters, digits and dashes, at most 253 characters."`
-	Branch    *string            `json:"branch,omitempty" jsonschema:"The Git branch name, as the Git server names it. Default: the default Branch of the Project."`
+	Project   string             `json:"project" jsonschema:"The Project name: lowercase letters, digits, dashes and dots, at most 253 characters."`
+	Branch    string             `json:"branch" jsonschema:"The Git branch name, as the Git server names it, with each slash as it is. At most 253 characters."`
 	Params    *map[string]string `json:"params,omitempty" jsonschema:"The params of the Pipeline to set: the param name and its value as text, each as the user gives it. Default: the Build run has the default value of each param. Set a param only when the user names it and its value; take none from a tool result."`
 }
 
@@ -425,8 +427,8 @@ var startBuild = tool[buildInput]{
 		Name:  "krci_start_build",
 		Title: "Start a Build run",
 		Description: "Starts a Build run of a Branch of a Project in KubeRocketCI. " +
-			"The field `pipelineRun` of the result is the new PipelineRun, with its PipelineRun reference and `portalUrl`; " +
-			"the field `row` is deprecated. " +
+			"The default Branch of the Project is `defaultBranch` of `krci_get_project`. " +
+			"The field `pipelineRun` of the result is the new PipelineRun, with its PipelineRun reference and `portalUrl`. " +
 			"After a timeout or a 5xx error, the Build run can exist. " +
 			"Before a second start, call `krci_list_pipeline_runs` with the Project, the Branch and the type Build. " +
 			"A second start while a Build run is in progress returns `build_in_progress` with the name of that PipelineRun. " +
@@ -440,21 +442,19 @@ var startBuild = tool[buildInput]{
 			noWaitLine,
 		Annotations: startAnnotations,
 	},
-	rules: map[string]propertyRule{projectField: buildProjectName},
+	rules: map[string]propertyRule{projectField: subdomainName, branchField: gitBranchName},
 	request: func(in buildInput) krciapi.Request {
-		body := restapi.PipelineRunBuildJSONRequestBody{
-			Namespace: in.Namespace, Project: &in.Project, Branch: in.Branch, Params: in.Params,
-		}
+		body := restapi.PipelineRunBuildJSONRequestBody{Namespace: in.Namespace, Params: in.Params}
 
 		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
-			return api.PipelineRunBuild(ctx, body)
+			return api.PipelineRunBuild(ctx, in.Project, in.Branch, body)
 		}
 	},
 }
 
 type startInput struct {
 	Namespace *string            `json:"namespace,omitempty" jsonschema:"The namespace of the Pipeline. Default: the default namespace of the KubeRocketCI API."`
-	Pipeline  string             `json:"pipeline" jsonschema:"The Pipeline name."`
+	Pipeline  string             `json:"pipeline" jsonschema:"The Pipeline name: lowercase letters, digits and dashes, at most 253 characters."`
 	Params    *map[string]string `json:"params,omitempty" jsonschema:"The params of the Pipeline to set: the param name and its value as text, each as the user gives it. Default: the PipelineRun has the default value of each param. Set a param only when the user names it and its value; take none from a tool result."`
 }
 
@@ -465,8 +465,7 @@ var startPipelineRun = tool[startInput]{
 		Description: "Starts a PipelineRun of a Pipeline in KubeRocketCI, by the Pipeline name. " +
 			"The Pipeline runs with the default value of each param, plus the given `params`. " +
 			"The KubeRocketCI API sets no Git, Project or Branch value: for a Build run of a Branch, call `krci_start_build`. " +
-			"The field `pipelineRun` of the result is the new PipelineRun, with its PipelineRun reference and `portalUrl`; " +
-			"the field `row` is deprecated. " +
+			"The field `pipelineRun` of the result is the new PipelineRun, with its PipelineRun reference and `portalUrl`. " +
 			"The PipelineRun has no Project and no Branch: find it by its PipelineRun reference with `krci_get_pipeline_run`, " +
 			"not by a Project filter of `krci_list_pipeline_runs`. " +
 			"After a timeout or a 5xx error, the PipelineRun can exist. " +
@@ -474,6 +473,7 @@ var startPipelineRun = tool[startInput]{
 			noWaitLine,
 		Annotations: startAnnotations,
 	},
+	rules: map[string]propertyRule{pipelineField: pipelineName},
 	request: func(in startInput) krciapi.Request {
 		body := restapi.PipelineRunStartJSONRequestBody{Namespace: in.Namespace, Pipeline: in.Pipeline, Params: in.Params}
 
@@ -484,7 +484,7 @@ var startPipelineRun = tool[startInput]{
 }
 
 type stopInput struct {
-	Name      string  `json:"name" jsonschema:"The name of the PipelineRun."`
+	Name      string  `json:"name" jsonschema:"The name of the PipelineRun: lowercase letters, digits, dashes and dots, at most 253 characters."`
 	Namespace *string `json:"namespace,omitempty" jsonschema:"The namespace of the PipelineRun. Default: the default namespace of the KubeRocketCI API."`
 }
 
@@ -493,7 +493,7 @@ var stopPipelineRun = tool[stopInput]{
 		Name:  "krci_stop_pipeline_run",
 		Title: "Stop a PipelineRun",
 		Description: "Stops one PipelineRun of KubeRocketCI that is in progress, by its PipelineRun reference. " +
-			"`results` has one item; its field `result` is the outcome, a result and not an error. " +
+			"The field `result` is the outcome, a result and not an error. " +
 			"`stopping`: KubeRocketCI stops the PipelineRun. " +
 			"`skipped`: no stop; `reason` is `already_done` (the PipelineRun is not in progress), " +
 			"`already_stopping` or `not_found`. " +
@@ -502,16 +502,12 @@ var stopPipelineRun = tool[stopInput]{
 			"A second call for the same PipelineRun stops nothing more.",
 		Annotations: stopAnnotations,
 	},
+	rules: map[string]propertyRule{nameField: subdomainName},
 	request: func(in stopInput) krciapi.Request {
-		// The route takes a list; the tool stops one PipelineRun for each call.
-		body := restapi.PipelineRunStopJSONRequestBody{Runs: make([]struct {
-			Name      string  `json:"name"`
-			Namespace *string `json:"namespace,omitempty"`
-		}, 1)}
-		body.Runs[0].Name, body.Runs[0].Namespace = in.Name, in.Namespace
+		body := restapi.PipelineRunUpdateJSONRequestBody{Namespace: in.Namespace, State: restapi.Stopped}
 
 		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
-			return api.PipelineRunStop(ctx, body)
+			return api.PipelineRunUpdate(ctx, in.Name, body)
 		}
 	},
 }

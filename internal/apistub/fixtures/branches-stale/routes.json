@@ -17,11 +17,7 @@
   },
   {
     "method": "POST",
-    "path": "/rest/v1/pipelineruns/build",
-    "body": {
-      "project": "my-app",
-      "branch": "patch/retries"
-    },
+    "path": "/rest/v1/projects/my-app/branches/patch%2Fretries/builds",
     "status": 409,
     "files": [
       "build-patch-retries-409.json"

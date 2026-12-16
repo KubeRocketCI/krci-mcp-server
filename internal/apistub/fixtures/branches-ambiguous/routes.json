@@ -17,11 +17,7 @@
   },
   {
     "method": "POST",
-    "path": "/rest/v1/pipelineruns/build",
-    "body": {
-      "project": "my-app",
-      "branch": "feature/greeting"
-    },
+    "path": "/rest/v1/projects/my-app/branches/feature%2Fgreeting/builds",
     "status": 409,
     "files": [
       "build-feature-greeting-409.json"

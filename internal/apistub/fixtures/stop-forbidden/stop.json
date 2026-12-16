@@ -1,15 +1,6 @@
 {
-  "results": [
-    {
-      "namespace": "team-a",
-      "name": "gitlab-run-autotests-run-tscs8",
-      "result": "failed",
-      "reason": "forbidden"
-    }
-  ],
-  "summary": {
-    "stopping": 0,
-    "skipped": 0,
-    "failed": 1
-  }
+  "namespace": "team-a",
+  "name": "gitlab-run-autotests-run-tscs8",
+  "result": "failed",
+  "reason": "forbidden"
 }

@@ -1,15 +1,5 @@
 {
   "kind": "created",
-  "row": {
-    "name": "gitlab-run-autotests-run-cgbhq",
-    "status": "Pending",
-    "project": "",
-    "pr": "",
-    "author": "",
-    "type": "tests",
-    "started": "2026-12-12T13:10:23Z",
-    "duration": ""
-  },
   "pipelineRun": {
     "name": "gitlab-run-autotests-run-cgbhq",
     "namespace": "team-a",

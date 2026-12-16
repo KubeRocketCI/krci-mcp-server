@@ -2,8 +2,6 @@ package mcpserver_test
 
 import (
 	"encoding/json"
-	"errors"
-	"fmt"
 	"maps"
 	"net/http"
 	"os"
@@ -13,15 +11,17 @@ import (
 	"testing"
 )
 
-// list: the request field that holds a list of objects; the tool input fields are the fields of one item.
-// Default: the tool input fields are the request fields.
-var operations = map[string]struct{ method, path, list string }{
+// set: the request fields that the tool sets itself; no tool input field has their names.
+var operations = map[string]struct {
+	method, path string
+	set          []string
+}{
 	"krci_list_pipeline_runs":    {method: "get", path: "/v1/pipelineruns"},
 	"krci_get_pipeline_run":      {method: "get", path: "/v1/pipelineruns/{name}"},
 	"krci_get_pipeline_run_logs": {method: "get", path: "/v1/pipelineruns/{name}/logs"},
-	"krci_start_build":           {method: "post", path: "/v1/pipelineruns/build"},
-	"krci_start_pipeline_run":    {method: "post", path: "/v1/pipelineruns/start"},
-	"krci_stop_pipeline_run":     {method: "post", path: "/v1/pipelineruns/stop", list: "runs"},
+	"krci_start_build":           {method: "post", path: "/v1/projects/{project}/branches/{branch}/builds"},
+	"krci_start_pipeline_run":    {method: "post", path: "/v1/pipelineruns"},
+	"krci_stop_pipeline_run":     {method: "patch", path: "/v1/pipelineruns/{name}", set: []string{"state"}},
 	"krci_list_projects":         {method: "get", path: "/v1/projects"},
 	"krci_get_project":           {method: "get", path: "/v1/projects/{project}"},
 	"krci_list_deployments":      {method: "get", path: "/v1/deployments"},
@@ -31,12 +31,11 @@ var operations = map[string]struct{ method, path, list string }{
 }
 
 type fieldSchema struct {
-	Type      string        `json:"type"`
-	Enum      []any         `json:"enum"`
-	Pattern   string        `json:"pattern"`
-	MinLength *int          `json:"minLength"`
-	MaxLength *int          `json:"maxLength"`
-	Items     *objectSchema `json:"items"`
+	Type      string `json:"type"`
+	Enum      []any  `json:"enum"`
+	Pattern   string `json:"pattern"`
+	MinLength *int   `json:"minLength"`
+	MaxLength *int   `json:"maxLength"`
 }
 
 type objectSchema struct {
@@ -58,20 +57,7 @@ type contractOperation struct {
 	} `json:"requestBody"`
 }
 
-func (o contractOperation) requestFields(list string) (fields map[string]fieldSchema, required []string, err error) {
-	if list != "" {
-		if o.RequestBody == nil {
-			return nil, nil, errors.New("no request body")
-		}
-
-		items := o.RequestBody.Content["application/json"].Schema.Properties[list].Items
-		if items == nil {
-			return nil, nil, fmt.Errorf("the request field %s is no list of objects", list)
-		}
-
-		return items.Properties, items.Required, nil
-	}
-
+func (o contractOperation) requestFields() (fields map[string]fieldSchema, required []string) {
 	fields = map[string]fieldSchema{}
 
 	for _, parameter := range o.Parameters {
@@ -88,7 +74,7 @@ func (o contractOperation) requestFields(list string) (fields map[string]fieldSc
 		required = append(required, body.Required...)
 	}
 
-	return fields, required, nil
+	return fields, required
 }
 
 func lengthText(length *int) string {
@@ -137,10 +123,13 @@ func TestEachToolInputFieldIsARequestFieldOfItsCallInTheContractCopy(t *testing.
 			continue
 		}
 
-		fields, contractRequired, err := operation.requestFields(call.list)
-		if err != nil {
-			t.Errorf("tool %s: %s %s: %v", name, call.method, call.path, err)
-			continue
+		fields, contractRequired := operation.requestFields()
+
+		for _, field := range call.set {
+			if _, ok := fields[field]; !ok {
+				t.Errorf("tool %s: the field %s that the tool sets is not a request field of %s %s",
+					name, field, call.method, call.path)
+			}
 		}
 
 		raw, err := json.Marshal(tool.InputSchema)
@@ -157,6 +146,11 @@ func TestEachToolInputFieldIsARequestFieldOfItsCallInTheContractCopy(t *testing.
 		}
 
 		for field, schema := range input.Properties {
+			if slices.Contains(call.set, field) {
+				t.Errorf("tool %s: the input field %s is a field that the tool sets", name, field)
+				continue
+			}
+
 			contract, ok := fields[field]
 			if !ok {
 				t.Errorf("tool %s: the input field %s is not a request field of %s %s", name, field, call.method, call.path)
@@ -189,7 +183,7 @@ func TestEachToolInputFieldIsARequestFieldOfItsCallInTheContractCopy(t *testing.
 		}
 
 		for _, field := range contractRequired {
-			if !slices.Contains(input.Required, field) {
+			if !slices.Contains(input.Required, field) && !slices.Contains(call.set, field) {
 				t.Errorf("tool %s: the contract requires %s, the tool input does not", name, field)
 			}
 		}

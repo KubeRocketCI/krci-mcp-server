@@ -6,7 +6,7 @@
     "readOnlyHint": false,
     "title": "Start a PipelineRun of a Pipeline"
   },
-  "description": "Starts a PipelineRun of a Pipeline in KubeRocketCI, by the Pipeline name. The Pipeline runs with the default value of each param, plus the given `params`. The KubeRocketCI API sets no Git, Project or Branch value: for a Build run of a Branch, call `krci_start_build`. The field `pipelineRun` of the result is the new PipelineRun, with its PipelineRun reference and `portalUrl`; the field `row` is deprecated. The PipelineRun has no Project and no Branch: find it by its PipelineRun reference with `krci_get_pipeline_run`, not by a Project filter of `krci_list_pipeline_runs`. After a timeout or a 5xx error, the PipelineRun can exist. Before a second start, call `krci_list_pipeline_runs` and read the field `pipeline` of the newest items. With no way to wait, give the PipelineRun reference and the Portal link to the user and stop.",
+  "description": "Starts a PipelineRun of a Pipeline in KubeRocketCI, by the Pipeline name. The Pipeline runs with the default value of each param, plus the given `params`. The KubeRocketCI API sets no Git, Project or Branch value: for a Build run of a Branch, call `krci_start_build`. The field `pipelineRun` of the result is the new PipelineRun, with its PipelineRun reference and `portalUrl`. The PipelineRun has no Project and no Branch: find it by its PipelineRun reference with `krci_get_pipeline_run`, not by a Project filter of `krci_list_pipeline_runs`. After a timeout or a 5xx error, the PipelineRun can exist. Before a second start, call `krci_list_pipeline_runs` and read the field `pipeline` of the newest items. With no way to wait, give the PipelineRun reference and the Portal link to the user and stop.",
   "inputSchema": {
     "additionalProperties": false,
     "properties": {
@@ -22,7 +22,9 @@
         "type": "object"
       },
       "pipeline": {
-        "description": "The Pipeline name.",
+        "description": "The Pipeline name: lowercase letters, digits and dashes, at most 253 characters.",
+        "maxLength": 253,
+        "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
         "type": "string"
       }
     },

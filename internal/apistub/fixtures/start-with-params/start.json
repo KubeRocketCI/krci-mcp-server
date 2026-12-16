@@ -1,15 +1,5 @@
 {
   "kind": "created",
-  "row": {
-    "name": "gitlab-run-autotests-run-tscs8",
-    "status": "Pending",
-    "project": "",
-    "pr": "",
-    "author": "",
-    "type": "tests",
-    "started": "2026-12-12T13:10:22Z",
-    "duration": ""
-  },
   "pipelineRun": {
     "name": "gitlab-run-autotests-run-tscs8",
     "namespace": "team-a",

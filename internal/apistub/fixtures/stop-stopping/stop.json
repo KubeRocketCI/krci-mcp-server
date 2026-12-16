@@ -1,14 +1,5 @@
 {
-  "results": [
-    {
-      "namespace": "team-a",
-      "name": "gitlab-run-autotests-run-tscs8",
-      "result": "stopping"
-    }
-  ],
-  "summary": {
-    "stopping": 1,
-    "skipped": 0,
-    "failed": 0
-  }
+  "namespace": "team-a",
+  "name": "gitlab-run-autotests-run-tscs8",
+  "result": "stopping"
 }

@@ -1,15 +1,5 @@
 {
   "kind": "created",
-  "row": {
-    "name": "build-my-app-main-dcgvr",
-    "status": "Pending",
-    "project": "my-app",
-    "pr": "",
-    "author": "",
-    "type": "build",
-    "started": "2026-12-11T15:56:08Z",
-    "duration": ""
-  },
   "pipelineRun": {
     "name": "build-my-app-main-dcgvr",
     "namespace": "team-a",

@@ -144,12 +144,8 @@
   },
   {
     "method": "POST",
-    "path": "/rest/v1/pipelineruns/build",
-    "body": {
-      "project": "my-app",
-      "branch": "main"
-    },
-    "status": 200,
+    "path": "/rest/v1/projects/my-app/branches/main/builds",
+    "status": 201,
     "files": [
       "build.json"
     ]
@@ -170,26 +166,10 @@
   },
   {
     "method": "POST",
-    "path": "/rest/v1/pipelineruns/build",
-    "body": {
-      "project": "my-app",
-      "branch": "release/1.0"
-    },
-    "status": 200,
+    "path": "/rest/v1/projects/my-app/branches/release%2F1.0/builds",
+    "status": 201,
     "files": [
       "build-release-1.0.json"
-    ]
-  },
-  {
-    "method": "POST",
-    "path": "/rest/v1/pipelineruns/build",
-    "body": {
-      "project": "my-app",
-      "branch": null
-    },
-    "status": 200,
-    "files": [
-      "build-no-branch.json"
     ]
   }
 ]
