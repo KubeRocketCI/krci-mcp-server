@@ -7,7 +7,7 @@ metadata:
 spec:
   prompt:
     inline: |
-      Create a Branch of the Project my-app for the Git branch release/1.0, and tell me when it is available.
+      Create a Branch of the Project my-app for the new Git branch release/1.0, and tell me when it is available. Do not look for the Branch before the create.
       End the answer with these lines, in plain text, with the values from KubeRocketCI:
       BRANCH: the Git branch name of the Branch
       STATUS: the status of the Branch
