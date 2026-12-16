@@ -305,6 +305,22 @@ func TestABranchCreateGivesTheBranchObjectOfTheRoute(t *testing.T) {
 	}
 }
 
+func TestTheBranchOfACreateIsAvailableByItsGitBranchName(t *testing.T) {
+	t.Parallel()
+
+	server, _ := serveScenario(t, "branch-create")
+	session := connect(t, server.URL, staticSource(t))
+
+	created := decodeResult[branch](t, callTool(t, session, "krci_create_branch",
+		map[string]any{"project": "my-app", "name": "release/1.0"}))
+	got := decodeResult[branch](t, callTool(t, session, "krci_get_branch",
+		map[string]any{"project": "my-app", "branch": created.Name}))
+
+	if got.Name != "release/1.0" || got.Project != "my-app" || got.Status != "created" || !got.Available {
+		t.Errorf("Branch = %+v, want release/1.0 of my-app, created, available", got)
+	}
+}
+
 func TestABranchCreateWithAGitBranchNameOfABranchOfTheProjectIsTheErrorBranchExists(t *testing.T) {
 	t.Parallel()
 
