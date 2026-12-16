@@ -665,6 +665,7 @@ func TestNoFixedFileHoldsARealNameOrAddress(t *testing.T) {
 // composedScenarios gives each scenario that holds copies of captured files the scenarios of those files.
 var composedScenarios = map[string][]string{
 	"build-from-project-search": {"projects", "projects-hello-app", "branches", "build-passes"},
+	"sca-of-a-branch":           {"projects", "sca"},
 }
 
 func TestEachFileOfAComposedScenarioIsAFileOfOneOfItsSources(t *testing.T) {

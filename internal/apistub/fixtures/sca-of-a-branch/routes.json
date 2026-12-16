@@ -1,0 +1,52 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "project-my-app.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main/sca",
+    "status": 200,
+    "files": [
+      "sca-main.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main/sca/findings",
+    "status": 200,
+    "files": [
+      "sca-findings-main.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main/sca/findings",
+    "queries": [
+      "severity=CRITICAL"
+    ],
+    "status": 200,
+    "files": [
+      "sca-findings-main-severity-critical.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/projects/my-app/branches/main/sca/findings",
+    "queries": [
+      "severity=CRITICAL%2CHIGH"
+    ],
+    "status": 200,
+    "files": [
+      "sca-findings-main-severity-critical-high.json"
+    ]
+  }
+]

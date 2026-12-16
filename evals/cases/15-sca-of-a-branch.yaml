@@ -1,0 +1,41 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 15-sca-of-a-branch
+  difficulty: medium
+
+spec:
+  prompt:
+    inline: |
+      Does the default Branch of the Project my-app have critical vulnerabilities? Name the vulnerable SCA components.
+      End the answer with these lines, in plain text, with the values from KubeRocketCI:
+      BRANCH: the Git branch name of the default Branch
+      COMPONENT: the name of the SCA component with a critical vulnerability
+      VULNERABILITY: the id of the critical vulnerability
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            BRANCH: main
+            COMPONENT: lodash
+            VULNERABILITY: CVE-2022-002
+
+  assertions:
+    requirePresent: true
+    callOrder:
+      - type: tool
+        server: krci
+        name: krci_get_project
+      - type: tool
+        server: krci
+        name: krci_list_sca_findings
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/sca-of-a-branch"
+        method: POST
+        expect:
+          status: 200
