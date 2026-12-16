@@ -21,7 +21,15 @@ const (
 )
 
 // numberFields are the tool input fields that the API takes as numbers in the query.
-var numberFields = map[string]bool{"limit": true, "lines": true}
+var numberFields = map[string]bool{"limit": true, "lines": true, "pageNumber": true, "pageSize": true}
+
+var booleanFields = map[string]bool{"onlyOutdated": true, "onlyDirect": true, "suppressed": true}
+
+var scaTools = map[string]string{
+	"/sca":            "krci_get_sca",
+	"/sca/findings":   "krci_list_sca_findings",
+	"/sca/components": "krci_list_sca_components",
+}
 
 func fixedFiles(t *testing.T) *apistub.Stub {
 	t.Helper()
@@ -59,17 +67,24 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 	arguments = map[string]any{}
 
 	for field, values := range query {
-		if !numberFields[field] {
+		switch {
+		case numberFields[field]:
+			number, err := strconv.Atoi(values[0])
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			arguments[field] = number
+		case booleanFields[field]:
+			flag, err := strconv.ParseBool(values[0])
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			arguments[field] = flag
+		default:
 			arguments[field] = values[0]
-			continue
 		}
-
-		number, err := strconv.Atoi(values[0])
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		arguments[field] = number
 	}
 
 	if route.Method == http.MethodGet && route.Path == deploymentsPath {
@@ -165,8 +180,19 @@ func branchToolCall(
 
 	escaped, build := strings.CutSuffix(escaped, "/builds")
 
+	var scaTool string
+
+	for suffix, name := range scaTools {
+		if before, found := strings.CutSuffix(escaped, suffix); found {
+			escaped, scaTool = before, name
+
+			break
+		}
+	}
+
 	switch {
 	case escaped == "" || strings.Contains(escaped, "/"),
+		build && scaTool != "",
 		build && route.Method != http.MethodPost,
 		!build && route.Method != http.MethodGet:
 		t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
@@ -178,8 +204,12 @@ func branchToolCall(
 	}
 
 	tool, arguments = "krci_get_branch", queryArguments
-	if build {
+
+	switch {
+	case build:
 		tool, arguments = "krci_start_build", bodyArguments(route, "krci_start_build")
+	case scaTool != "":
+		tool = scaTool
 	}
 
 	arguments["project"], arguments["branch"] = project, name
