@@ -936,6 +936,11 @@ func TestAToolCallToAnAPIOfAnotherMajorOrAnOlderMinorVersionIsTheVersionErrorWit
 			version: fmt.Sprintf("%d.4.0", major-1),
 			action:  "Update the KubeRocketCI Portal",
 		},
+		"contract version 2.6.0": {
+			config:  respondConfig(t, "2.6.0"),
+			version: "2.6.0",
+			action:  "Update the KubeRocketCI Portal",
+		},
 		"no contract version": {
 			config: respondJSON(http.StatusOK,
 				`{"clusterName":"main","defaultNamespace":"team-a","sonarWebUrl":"","dependencyTrackWebUrl":""}`),
