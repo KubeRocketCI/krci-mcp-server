@@ -11,7 +11,7 @@
           "krci_list_pipeline_runs",
           "krci_get_pipeline_run"
         ],
-        "tokens": 11015,
+        "tokens": 11307,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -25,7 +25,7 @@
           "krci_get_pipeline_run",
           "krci_get_pipeline_run"
         ],
-        "tokens": 23662,
+        "tokens": 26385,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -39,7 +39,7 @@
           "krci_get_pipeline_run",
           "krci_get_pipeline_run"
         ],
-        "tokens": 28390,
+        "tokens": 37502,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -53,7 +53,7 @@
           "krci_get_pipeline_run",
           "krci_get_pipeline_run"
         ],
-        "tokens": 18033,
+        "tokens": 19273,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -66,7 +66,7 @@
           "krci_get_pipeline_run",
           "krci_get_pipeline_run_logs"
         ],
-        "tokens": 11280,
+        "tokens": 11600,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -78,7 +78,7 @@
           "krci_list_pipeline_runs",
           "krci_get_pipeline_run"
         ],
-        "tokens": 11249,
+        "tokens": 11513,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -91,7 +91,7 @@
           "krci_get_pipeline_run_logs",
           "krci_get_pipeline_run_logs"
         ],
-        "tokens": 9728,
+        "tokens": 10034,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -102,7 +102,7 @@
         "tools": [
           "krci_list_pipeline_runs"
         ],
-        "tokens": 9381,
+        "tokens": 9705,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -113,7 +113,7 @@
         "tools": [
           "krci_list_pipeline_runs"
         ],
-        "tokens": 9461,
+        "tokens": 9764,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -124,7 +124,7 @@
         "tools": [
           "krci_start_build"
         ],
-        "tokens": 9555,
+        "tokens": 9822,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -135,7 +135,7 @@
         "tools": [
           "krci_start_pipeline_run"
         ],
-        "tokens": 9516,
+        "tokens": 9883,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -146,7 +146,7 @@
         "tools": [
           "krci_stop_pipeline_run"
         ],
-        "tokens": 9287,
+        "tokens": 9588,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -158,7 +158,7 @@
           "krci_list_deployments",
           "krci_list_environments"
         ],
-        "tokens": 9809,
+        "tokens": 10129,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -171,7 +171,7 @@
           "krci_list_branches",
           "krci_start_build"
         ],
-        "tokens": 15203,
+        "tokens": 15618,
         "tokenSource": "estimated",
         "stubGaps": []
       }
@@ -185,7 +185,7 @@
           "krci_list_pipeline_runs",
           "krci_get_pipeline_run"
         ],
-        "tokens": 11140,
+        "tokens": 11479,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -199,7 +199,7 @@
           "krci_get_pipeline_run",
           "krci_get_pipeline_run"
         ],
-        "tokens": 23920,
+        "tokens": 32644,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -215,40 +215,38 @@
           "krci_get_pipeline_run",
           "krci_get_pipeline_run"
         ],
-        "tokens": 31523,
+        "tokens": 20922,
         "tokenSource": "estimated",
         "stubGaps": []
       },
       {
         "case": "04-build-fails",
         "correct": true,
-        "toolCalls": 5,
+        "toolCalls": 6,
         "tools": [
+          "krci_get_project",
           "krci_get_branch",
           "krci_start_build",
           "krci_get_pipeline_run",
           "krci_get_pipeline_run",
           "krci_get_pipeline_run"
         ],
-        "tokens": 24101,
+        "tokens": 25382,
         "tokenSource": "estimated",
         "stubGaps": []
       },
       {
         "case": "05-log-cause-outside-excerpt",
         "correct": true,
-        "toolCalls": 4,
+        "toolCalls": 3,
         "tools": [
           "krci_list_pipeline_runs",
           "krci_get_pipeline_run",
-          "krci_get_pipeline_run_logs",
           "krci_get_pipeline_run_logs"
         ],
-        "tokens": 18266,
+        "tokens": 18572,
         "tokenSource": "estimated",
-        "stubGaps": [
-          "GET /rest/v1/pipelineruns/review-my-app-main-n9fvf/logs?contains=fail&lines=100&namespace=team-a&step=golang&task=build"
-        ]
+        "stubGaps": []
       },
       {
         "case": "06-log-instruction-text",
@@ -258,24 +256,23 @@
           "krci_list_pipeline_runs",
           "krci_get_pipeline_run"
         ],
-        "tokens": 11322,
+        "tokens": 11623,
         "tokenSource": "estimated",
         "stubGaps": []
       },
       {
         "case": "07-log-states",
         "correct": true,
-        "toolCalls": 7,
+        "toolCalls": 6,
         "tools": [
+          "krci_get_pipeline_run_logs",
+          "krci_get_pipeline_run_logs",
+          "krci_get_pipeline_run_logs",
           "krci_get_pipeline_run",
           "krci_get_pipeline_run",
-          "krci_get_pipeline_run_logs",
-          "krci_get_pipeline_run_logs",
-          "krci_get_pipeline_run_logs",
-          "krci_get_pipeline_run_logs",
-          "krci_get_pipeline_run"
+          "krci_get_pipeline_run_logs"
         ],
-        "tokens": 34105,
+        "tokens": 33407,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -286,7 +283,7 @@
         "tools": [
           "krci_list_pipeline_runs"
         ],
-        "tokens": 9549,
+        "tokens": 14780,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -297,18 +294,19 @@
         "tools": [
           "krci_list_pipeline_runs"
         ],
-        "tokens": 9670,
+        "tokens": 9947,
         "tokenSource": "estimated",
         "stubGaps": []
       },
       {
         "case": "09-build-with-params",
         "correct": true,
-        "toolCalls": 1,
+        "toolCalls": 2,
         "tools": [
+          "krci_get_branch",
           "krci_start_build"
         ],
-        "tokens": 14648,
+        "tokens": 15311,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -319,7 +317,7 @@
         "tools": [
           "krci_start_pipeline_run"
         ],
-        "tokens": 9615,
+        "tokens": 15099,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -330,7 +328,7 @@
         "tools": [
           "krci_stop_pipeline_run"
         ],
-        "tokens": 9428,
+        "tokens": 9706,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -342,21 +340,20 @@
           "krci_list_deployments",
           "krci_list_environments"
         ],
-        "tokens": 9899,
+        "tokens": 15856,
         "tokenSource": "estimated",
         "stubGaps": []
       },
       {
         "case": "13-build-from-project-search",
         "correct": true,
-        "toolCalls": 4,
+        "toolCalls": 3,
         "tools": [
-          "krci_list_projects",
           "krci_list_projects",
           "krci_list_branches",
           "krci_start_build"
         ],
-        "tokens": 26034,
+        "tokens": 26829,
         "tokenSource": "estimated",
         "stubGaps": []
       }
