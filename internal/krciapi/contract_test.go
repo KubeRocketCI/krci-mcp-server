@@ -101,7 +101,7 @@ func TestContractVersionIsARequiredTextOfTheConfigAnswerInTheContractCopy(t *tes
 				Content map[string]struct {
 					Schema struct {
 						Properties map[string]struct {
-							Type string `json:"type"`
+							Type json.RawMessage `json:"type"`
 						} `json:"properties"`
 						Required []string `json:"required"`
 					} `json:"schema"`
@@ -115,7 +115,7 @@ func TestContractVersionIsARequiredTextOfTheConfigAnswerInTheContractCopy(t *tes
 
 	schema := spec.Paths["/v1/config"]["get"].Responses["200"].Content["application/json"].Schema
 
-	if schema.Properties["contractVersion"].Type != "string" || !slices.Contains(schema.Required, "contractVersion") {
+	if string(schema.Properties["contractVersion"].Type) != `"string"` || !slices.Contains(schema.Required, "contractVersion") {
 		t.Errorf("the contract copy has no required string contractVersion in the 200 answer of GET /v1/config: " +
 			"set PORTAL_API_VERSION to a Portal commit whose contract has it, then run 'make generate'")
 	}

@@ -223,7 +223,7 @@ func (c *contract) template(apiPath, method string) (string, bool) {
 	return "", false
 }
 
-// jsonSchema converts an OpenAPI 3.0 schema to JSON Schema: nullable and the place of the shared schemas.
+// jsonSchema moves the shared schemas of an OpenAPI 3.1 schema to the place JSON Schema expects.
 func jsonSchema(node any) any {
 	switch value := node.(type) {
 	case []any:
@@ -243,12 +243,6 @@ func jsonSchema(node any) any {
 			}
 
 			object[key] = jsonSchema(item)
-		}
-
-		if object["nullable"] == true {
-			delete(object, "nullable")
-
-			return map[string]any{"anyOf": []any{object, map[string]any{"type": "null"}}}
 		}
 
 		return object
