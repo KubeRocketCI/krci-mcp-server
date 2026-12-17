@@ -30,6 +30,10 @@ _Avoid_: PR number, MR number, pull request ID, merge request IID
 One state of a change, identified by a commit SHA. A new push to the change makes a new revision.
 _Avoid_: patchset, head SHA, commit (alone)
 
+**Feature**:
+The Branches with one Git branch name across several Projects, usually named by a ticket key, with their PipelineRuns, Versions and Deployed state. The same Git branch name in each Project is a requirement of the Feature: a Branch with another name is not part of it.
+_Avoid_: epic, change set, story
+
 ### Delivery
 
 **Deployment**:
