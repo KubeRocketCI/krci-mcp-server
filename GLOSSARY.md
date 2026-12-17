@@ -116,6 +116,14 @@ _Avoid_: auto run, automatic deployment
 A pause in a Deploy run that a person approves or rejects.
 _Avoid_: ApprovalTask (the Kubernetes resource name only), gate, approval step
 
+**Rerun**:
+A PipelineRun that a Caller creates from an earlier PipelineRun, its Source run, with the same Pipeline, params, labels and workspaces. The Caller can change params.
+_Avoid_: retry, re-trigger, Run again (the Portal button label only)
+
+**Source run**:
+The PipelineRun that a Rerun copies.
+_Avoid_: original run, parent run
+
 **Task**:
 One unit of work in a PipelineRun, with its own status.
 _Avoid_: TaskRun (the Kubernetes resource name only), job, stage
