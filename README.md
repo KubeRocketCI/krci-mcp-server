@@ -6,7 +6,7 @@ The MCP server of KubeRocketCI. It exposes KubeRocketCI operations to AI assista
 - Each tool is one call of the KubeRocketCI API, with the field names of the API and the `krci` CLI.
 - Each call carries the token of the Caller. Kubernetes RBAC and the KubeRocketCI API decide access.
 - The `sca` and `sonar` toolsets read through the server-wide Dependency-Track and SonarQube credentials of the Portal, with no Kubernetes read: any valid token reads the SCA and SAST results of every Project.
-- Minimum Portal: contract version 3.1.0. A Portal with a lower contract version, or with none, gives each tool call `api_version_mismatch` and no tool request.
+- Minimum Portal: contract version 4.0.0. A Portal with a lower contract version, or with none, gives each tool call `api_version_mismatch` and no tool request.
 
 ## Route moves in contract 3.0.0
 
