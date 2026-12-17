@@ -2,6 +2,55 @@
 ## [Unreleased]
 
 
+<a name="v0.4.0"></a>
+## [v0.4.0] - 2026-12-17
+### Features
+
+- Tell the assistant to read the Branch after krci_create_branch
+- Add krci_create_branch with stub scenarios and tests
+- Add krci_list_sonar_issues, the SAST issues of an analysis
+- Add krci_get_sonar_project and krci_get_sonar_quality_gate
+- Add krci_list_sca_findings and krci_list_sca_components
+- Add krci_get_sca, the SCA overview of a Branch
+- Print the server and contract versions with --version
+
+### Code Refactoring
+
+- Share the SCA address text and use glossary terms
+
+### Testing
+
+- Tell the eval case 16 not to read the Branch before the create
+- Add the eval case 16-branch-create and name the tool in the docs
+- Read the created Branch in the branch-create scenario
+- Replace the SCA findings and components fixtures with captures
+- Replace the SCA overview fixtures with testbed captures
+- Add the eval case 14-sast-of-a-change
+- Add the eval case 15-sca-of-a-branch
+- Map the SCA routes and query fields in the fixed files test
+
+### Routine
+
+- pin portal contract at ada5281c
+- Run the evaluation set on krci_create_branch
+- Move the Portal contract to 3.1.0
+- Run the evaluation set on the SCA and SAST tools
+
+### Documentation
+
+- Add case 16 to the stub route rules of the eval README
+- Add the create right on Branches to the RBAC table
+- Add SCA and SAST results to the scope of the glossary
+- State the access of the sca and sonar toolsets
+- Describe the version of a go build in a Git checkout
+- Say that resolved and asc take the text true or false
+- Warn that an empty SAST issue list is no proof of an analysis
+- Name the outcomes of the SAST project and gate tools
+- Tell the model to read the SCA counts before a list
+- Add the glossary section Quality
+- Add --version, compatibility and Cursor, Claude Desktop
+
+
 <a name="v0.3.0"></a>
 ## [v0.3.0] - 2026-12-16
 ### Features
@@ -18,6 +67,7 @@
 
 ### Routine
 
+- Add CHANGELOG.md for v0.3.0
 - Run the evaluation set on the noun routes
 
 ### Documentation
@@ -91,6 +141,7 @@ A Portal of contract 3.0.0 or higher is required.
 - Add Live and Archived PipelineRun to the glossary
 
 
-[Unreleased]: https://github.com/KubeRocketCI/krci-mcp-server/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/KubeRocketCI/krci-mcp-server/compare/v0.4.0...HEAD
+[v0.4.0]: https://github.com/KubeRocketCI/krci-mcp-server/compare/v0.3.0...v0.4.0
 [v0.3.0]: https://github.com/KubeRocketCI/krci-mcp-server/compare/v0.2.0...v0.3.0
 [v0.2.0]: https://github.com/KubeRocketCI/krci-mcp-server/compare/v0.1.0...v0.2.0
