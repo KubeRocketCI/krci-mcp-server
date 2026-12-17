@@ -34,6 +34,10 @@ _Avoid_: patchset, head SHA, commit (alone)
 The Branches with one Git branch name across several Projects, usually named by a ticket key, with their PipelineRuns, Versions and Deployed state. The same Git branch name in each Project is a requirement of the Feature: a Branch with another name is not part of it.
 _Avoid_: epic, change set, story
 
+**Version**:
+An image tag of a Project that a Build run of a Branch recorded. The only kind of artifact that a Deploy run deploys.
+_Avoid_: artifact, build, image (alone)
+
 ### Delivery
 
 **Deployment**:
@@ -43,6 +47,26 @@ _Avoid_: CDPipeline (the Kubernetes resource name only), CD pipeline, release
 **Environment**:
 One target of a Deployment, with a namespace of its own that is set when the Environment is created.
 _Avoid_: Stage (the Kubernetes resource name only), target, namespace (for the Environment)
+
+**Version source**:
+Where an Environment takes the Versions of one Project: the Branch that the Deployment names for the Project, or, for a Project that the Deployment promotes, the Versions that the previous Environment promoted.
+_Avoid_: input stream, image stream, verified stream
+
+**Latest version**:
+The newest Version of the Version source of a Project for one Environment.
+_Avoid_: last tag, head version
+
+**Stable version**:
+The newest Version of a Project that a Deploy run of one Environment promoted.
+_Avoid_: verified version, last good version
+
+**Deployed version**:
+The Version that Argo CD is told to run for one Project in one Environment. Desired state: it does not prove that the workload runs it.
+_Avoid_: running version, current version
+
+**Deployed state**:
+For each Project of an Environment: its Deployed version, its health and its sync.
+_Avoid_: Application (the Argo CD resource name only), status (alone)
 
 ### Access
 
@@ -79,6 +103,18 @@ _Avoid_: PR run, MR pipeline, check, code review pipeline
 **Build run**:
 A PipelineRun that builds a Branch and records a Git tag for the result.
 _Avoid_: build (alone, for the run), CI run, release
+
+**Deploy run**:
+A PipelineRun that deploys one Version of every Project of a Deployment to one Environment.
+_Avoid_: deployment (for the run), release, rollout
+
+**AutoDeploy run**:
+A Deploy run that the platform starts after a Build run, with no Caller.
+_Avoid_: auto run, automatic deployment
+
+**Approval**:
+A pause in a Deploy run that a person approves or rejects.
+_Avoid_: ApprovalTask (the Kubernetes resource name only), gate, approval step
 
 **Task**:
 One unit of work in a PipelineRun, with its own status.
