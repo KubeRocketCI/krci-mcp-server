@@ -77,8 +77,10 @@
     "method": "GET",
     "path": "/rest/v1/pipelineruns/review-my-app-main-vk7ht",
     "queries": [
-      "",
-      "namespace=team-a"
+      "view=basic",
+      "namespace=team-a&view=basic",
+      "view=full",
+      "namespace=team-a&view=full"
     ],
     "status": 401,
     "files": [

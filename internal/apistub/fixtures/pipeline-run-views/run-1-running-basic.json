@@ -1,0 +1,19 @@
+{
+  "name": "build-my-app-b-main-fsqhj",
+  "namespace": "team-a",
+  "project": "my-app-b",
+  "branch": "main",
+  "changeNumber": null,
+  "type": "build",
+  "deployment": null,
+  "environment": null,
+  "status": "Running",
+  "message": "Tasks Completed: 3 (Failed: 0, Cancelled 0), Incomplete: 9, Skipped: 0",
+  "startTime": "2026-12-20T18:47:26Z",
+  "completionTime": null,
+  "commitSha": "e17a575e4953468a56769c74c1438b7a9ee7dcc7",
+  "gitTag": null,
+  "rerunOf": null,
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-b-main-fsqhj",
+  "failureCause": null
+}

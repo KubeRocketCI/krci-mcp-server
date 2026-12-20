@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"io/fs"
 	"maps"
+	"net/http"
 	"os"
 	"path"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"slices"
 	"strconv"
@@ -259,7 +261,7 @@ func TestTheContractCheckFailsOnAnAnswerThatIsNotInTheContract(t *testing.T) {
 	run := `{"name": "r", "namespace": "n", "project": null, "branch": null, "sourceBranch": null, "changeNumber": null,
 	  "changeUrl": null, "author": null, "type": null, "pipeline": null, "deployment": null, "environment": null,
 	  "status": "Failed", "message": null, "startTime": null, "completionTime": null, "commitSha": null,
-	  "rerunOf": null, "autoDeploy": false, "versions": null,
+	  "gitTag": null, "rerunOf": null, "autoDeploy": false, "versions": null,
 	  "origin": "live", "portalUrl": "https://portal.example.com/r"}`
 
 	tests := []struct {
@@ -654,6 +656,223 @@ func TestNoFixedFileHoldsARealNameOrAddress(t *testing.T) {
 				check(scenario.Name+"/"+route.Files[i], string(body))
 			}
 		}
+	}
+}
+
+var pipelineRunReadPath = regexp.MustCompile(`^/rest/v1/pipelineruns/[^/]+$`)
+
+func basicFields(t *testing.T) []string {
+	t.Helper()
+
+	raw, err := os.ReadFile(filepath.Join("..", "krciapi", "openapi", "spec.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var spec struct {
+		Components struct {
+			Schemas map[string]struct {
+				Properties map[string]json.RawMessage `json:"properties"`
+			} `json:"schemas"`
+		} `json:"components"`
+	}
+	if err := json.Unmarshal(raw, &spec); err != nil {
+		t.Fatal(err)
+	}
+
+	fields := slices.Collect(maps.Keys(spec.Components.Schemas["PipelineRunBasic"].Properties))
+	if len(fields) == 0 {
+		t.Fatal("the contract copy has no schema PipelineRunBasic")
+	}
+
+	return fields
+}
+
+func queriesOfView(route apistub.Route, view string) []string {
+	queries := make([]string, len(route.Queries))
+	for i, query := range route.Queries {
+		queries[i] = strings.Replace(query, "view=basic", "view="+view, 1)
+	}
+
+	slices.Sort(queries)
+
+	return queries
+}
+
+func TestEachBasicFixedFileOfAPipelineRunReadIsTheBasicFieldsOfTheFullFileOfTheSameRun(t *testing.T) {
+	t.Parallel()
+
+	fields := basicFields(t)
+	pairs := 0
+
+	for _, scenario := range fixedFiles(t).Scenarios() {
+		for _, basic := range scenario.Routes {
+			if basic.Method != http.MethodGet || basic.Status != http.StatusOK || !pipelineRunReadPath.MatchString(basic.Path) ||
+				!slices.ContainsFunc(basic.Queries, func(query string) bool { return strings.Contains(query, "view=basic") }) {
+				continue
+			}
+
+			wantQueries := queriesOfView(basic, "full")
+
+			at := slices.IndexFunc(scenario.Routes, func(route apistub.Route) bool {
+				if route.Method != basic.Method || route.Path != basic.Path {
+					return false
+				}
+
+				queries := slices.Clone(route.Queries)
+				slices.Sort(queries)
+
+				return slices.Equal(queries, wantQueries)
+			})
+			if at < 0 {
+				t.Errorf("%s: no route %s with the queries %q for the view full", scenario.Name, basic.Path, wantQueries)
+				continue
+			}
+
+			full := scenario.Routes[at]
+			if basic.Sequence == "" || basic.Sequence != full.Sequence {
+				t.Errorf("%s: the routes of the views basic and full of %s have the sequences %q and %q; they must be one name",
+					scenario.Name, basic.Path, basic.Sequence, full.Sequence)
+			}
+
+			if len(basic.Bodies()) != len(full.Bodies()) {
+				t.Errorf("%s: %s has %d basic files and %d full files", scenario.Name, basic.Path, len(basic.Bodies()), len(full.Bodies()))
+				continue
+			}
+
+			for i, body := range basic.Bodies() {
+				pairs++
+
+				var gotBasic, fullRun map[string]any
+				if err := json.Unmarshal(body, &gotBasic); err != nil {
+					t.Fatalf("%s/%s: %v", scenario.Name, basic.Files[i], err)
+				}
+
+				if err := json.Unmarshal(full.Bodies()[i], &fullRun); err != nil {
+					t.Fatalf("%s/%s: %v", scenario.Name, full.Files[i], err)
+				}
+
+				wantBasic := map[string]any{}
+
+				for _, field := range fields {
+					if value, ok := fullRun[field]; ok {
+						wantBasic[field] = value
+					}
+				}
+
+				if !reflect.DeepEqual(gotBasic, wantBasic) {
+					t.Errorf("%s/%s is not the PipelineRunBasic fields of %s", scenario.Name, basic.Files[i], full.Files[i])
+				}
+			}
+		}
+	}
+
+	if pairs == 0 {
+		t.Fatal("no fixed file of the view basic: the check found no pair")
+	}
+}
+
+func TestEachFullFixedFileOfAPipelineRunReadHasAFileOfTheViewBasic(t *testing.T) {
+	t.Parallel()
+
+	for _, scenario := range fixedFiles(t).Scenarios() {
+		for _, full := range scenario.Routes {
+			if full.Method != http.MethodGet || !pipelineRunReadPath.MatchString(full.Path) {
+				continue
+			}
+
+			hasView := func(view string) bool {
+				return slices.ContainsFunc(full.Queries, func(query string) bool { return strings.Contains(query, "view="+view) })
+			}
+
+			if !hasView("full") && !hasView("basic") {
+				t.Errorf("%s: the route %s has no query with a view; the tool always sends one", scenario.Name, full.Path)
+				continue
+			}
+
+			if !hasView("full") {
+				continue
+			}
+
+			counterpart := func(route apistub.Route) bool {
+				return route.Method == full.Method && route.Path == full.Path &&
+					slices.ContainsFunc(route.Queries, func(query string) bool { return strings.Contains(query, "view=basic") })
+			}
+			if !slices.ContainsFunc(scenario.Routes, counterpart) && full.Status == http.StatusOK {
+				t.Errorf("%s: the route %s serves the view full and no route serves the view basic", scenario.Name, full.Path)
+			}
+		}
+	}
+}
+
+func runObjects(node any) []map[string]any {
+	var runs []map[string]any
+
+	switch value := node.(type) {
+	case map[string]any:
+		if _, ok := value["commitSha"]; ok && value["portalUrl"] != nil {
+			runs = append(runs, value)
+		}
+
+		for _, child := range value {
+			runs = append(runs, runObjects(child)...)
+		}
+	case []any:
+		for _, child := range value {
+			runs = append(runs, runObjects(child)...)
+		}
+	}
+
+	return runs
+}
+
+func TestTheGitTagOfAFixedRunIsNullBeforeItEndsAndItsVCSTagResultAfterIt(t *testing.T) {
+	t.Parallel()
+
+	inProgress := []string{"Pending", "Running", "Cancelling"}
+	checked := 0
+
+	for _, scenario := range fixedScenarios(t) {
+		for _, route := range scenario.Routes {
+			for i, body := range route.Bodies() {
+				var decoded any
+				if err := json.Unmarshal(body, &decoded); err != nil {
+					t.Fatalf("%s/%s: %v", scenario.Name, route.Files[i], err)
+				}
+
+				for _, run := range runObjects(decoded) {
+					checked++
+
+					where := fmt.Sprintf("%s/%s: %v", scenario.Name, route.Files[i], run["name"])
+					status, _ := run["status"].(string)
+
+					if slices.Contains(inProgress, status) && run["gitTag"] != nil {
+						t.Errorf("%s has the status %s and the gitTag %v: no VCS_TAG result exists before the end", where, status, run["gitTag"])
+					}
+
+					results, ok := run["results"].([]any)
+					if !ok {
+						continue
+					}
+
+					var want any
+
+					for _, result := range results {
+						if entry, ok := result.(map[string]any); ok && entry["name"] == "VCS_TAG" {
+							want = entry["value"]
+						}
+					}
+
+					if run["gitTag"] != want {
+						t.Errorf("%s has the gitTag %v, its VCS_TAG result is %v", where, run["gitTag"], want)
+					}
+				}
+			}
+		}
+	}
+
+	if checked == 0 {
+		t.Fatal("no PipelineRun object in the fixed files")
 	}
 }
 

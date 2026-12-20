@@ -35,15 +35,31 @@
     "method": "GET",
     "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr",
     "queries": [
-      "",
-      "namespace=team-a"
+      "view=basic",
+      "namespace=team-a&view=basic"
+    ],
+    "status": 200,
+    "files": [
+      "run-1-running-basic.json",
+      "run-2-running-basic.json",
+      "run-3-succeeded-basic.json"
+    ],
+    "sequence": "build-my-app-main-dcgvr"
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-dcgvr",
+    "queries": [
+      "view=full",
+      "namespace=team-a&view=full"
     ],
     "status": 200,
     "files": [
       "run-1-running.json",
       "run-2-running.json",
       "run-3-succeeded.json"
-    ]
+    ],
+    "sequence": "build-my-app-main-dcgvr"
   },
   {
     "method": "GET",

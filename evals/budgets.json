@@ -8,12 +8,12 @@
     "claude-sonnet-5-5": 62324
   },
   "03-build-passes": {
-    "claude-haiku-5-5": 78433,
-    "claude-sonnet-5-5": 81612
+    "claude-haiku-5-5": 57818,
+    "claude-sonnet-5-5": 57995
   },
   "04-build-fails": {
-    "claude-haiku-5-5": 60493,
-    "claude-sonnet-5-5": 64106
+    "claude-haiku-5-5": 58148,
+    "claude-sonnet-5-5": 59065
   },
   "05-log-cause-outside-excerpt": {
     "claude-haiku-5-5": 47451,
@@ -24,8 +24,8 @@
     "claude-sonnet-5-5": 33683
   },
   "07-log-states": {
-    "claude-haiku-5-5": 49774,
-    "claude-sonnet-5-5": 31015
+    "claude-haiku-5-5": 44329,
+    "claude-sonnet-5-5": 43792
   },
   "08-access-forbidden": {
     "claude-haiku-5-5": 30821,

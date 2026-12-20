@@ -54,6 +54,9 @@ type Route struct {
 	Status int            `json:"status"`
 	// Files are the answers in the sequence of the requests. The last file answers each later request.
 	Files []string `json:"files"`
+	// Sequence names a count of requests that routes share. Default: the route counts its own requests.
+	// Routes of one sequence have the same method and path and the same number of files.
+	Sequence string `json:"sequence"`
 
 	bodies [][]byte
 }
@@ -118,6 +121,9 @@ type Scenario struct {
 
 	// byRequest gives the indexes of the routes of each request key.
 	byRequest map[string][]int
+
+	// counters gives, for each route, the index of the route that holds its count of requests.
+	counters []int
 }
 
 // Unmatched is a request that had no fixed file.
@@ -221,11 +227,32 @@ func load(fsys fs.FS, name string) (Scenario, error) {
 
 	used := map[string]bool{routesFile: true}
 	byRequest := map[string][]int{}
+	counters := make([]int, len(routes))
+	sequences := map[string]int{}
 
 	for i := range routes {
 		route := &routes[i]
 		if err := route.validate(); err != nil {
 			return Scenario{}, err
+		}
+
+		counters[i] = i
+
+		if route.Sequence != "" {
+			first, ok := sequences[route.Sequence]
+			if !ok {
+				sequences[route.Sequence] = i
+				first = i
+			}
+
+			head := routes[first]
+			if head.Method != route.Method || head.Path != route.Path || len(head.Files) != len(route.Files) {
+				return Scenario{}, fmt.Errorf(
+					"the sequence %s: the routes %s %s and %s %s differ in method, path or number of files",
+					route.Sequence, head.Method, head.Path, route.Method, route.Path)
+			}
+
+			counters[i] = first
 		}
 
 		if len(route.Queries) == 0 {
@@ -280,7 +307,7 @@ func load(fsys fs.FS, name string) (Scenario, error) {
 		}
 	}
 
-	return Scenario{Name: name, Routes: routes, byRequest: byRequest}, nil
+	return Scenario{Name: name, Routes: routes, byRequest: byRequest, counters: counters}, nil
 }
 
 // requestKey is equal for two requests with the same method, path and query fields.
@@ -417,8 +444,9 @@ func (s *Stub) answer(req *http.Request) (status int, body []byte, err error) {
 	index := indexes[at]
 	route := scenario.Routes[index]
 
-	next := min(s.served[index], len(route.bodies)-1)
-	s.served[index]++
+	counter := scenario.counters[index]
+	next := min(s.served[counter], len(route.bodies)-1)
+	s.served[counter]++
 
 	return route.Status, route.bodies[next], nil
 }

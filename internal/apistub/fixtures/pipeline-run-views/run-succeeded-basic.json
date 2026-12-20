@@ -1,0 +1,19 @@
+{
+  "name": "build-my-app-b-main-n9q6j",
+  "namespace": "team-a",
+  "project": "my-app-b",
+  "branch": "main",
+  "changeNumber": null,
+  "type": "build",
+  "deployment": null,
+  "environment": null,
+  "status": "Succeeded",
+  "message": "Tasks Completed: 12 (Failed: 0, Cancelled 0), Skipped: 0",
+  "startTime": "2026-12-20T17:06:29Z",
+  "completionTime": "2026-12-20T17:08:14Z",
+  "commitSha": "e17a575e4953468a56769c74c1438b7a9ee7dcc7",
+  "gitTag": "main-20261220-170648",
+  "rerunOf": null,
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-b-main-n9q6j",
+  "failureCause": null
+}

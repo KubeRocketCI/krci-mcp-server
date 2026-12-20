@@ -77,6 +77,12 @@ var statuses = []any{
 }
 
 // In the order of the contract: the contract test compares the values as a list.
+var pipelineRunViews = []any{
+	restapi.Basic,
+	restapi.Full,
+}
+
+// In the order of the contract: the contract test compares the values as a list.
 var projectTypes = []any{
 	restapi.Application,
 	restapi.Autotest,
@@ -95,6 +101,7 @@ const (
 	pipelineField    = "pipeline"
 	deploymentField  = "deployment"
 	environmentField = "environment"
+	viewField        = "view"
 )
 
 // listInput, getQuery, logsQuery, listProjectsInput, projectQuery, listDeploymentsInput, environmentsQuery,
@@ -143,7 +150,8 @@ var listPipelineRuns = tool[listInput]{
 }
 
 type getQuery struct {
-	Namespace *string `json:"namespace,omitempty" jsonschema:"The namespace of the PipelineRun."`
+	Namespace *string                           `json:"namespace,omitempty" jsonschema:"The namespace of the PipelineRun."`
+	View      *restapi.PipelineRunGetParamsView `json:"view,omitempty"`
 }
 
 type getInput struct {
@@ -155,18 +163,22 @@ var getPipelineRun = tool[getInput]{
 	definition: mcp.Tool{
 		Name:  "krci_get_pipeline_run",
 		Title: "Get a PipelineRun",
-		Description: "Reads one PipelineRun of KubeRocketCI by its PipelineRun reference, live or archived, " +
-			"with its Tasks, Steps, results and failure cause. " +
-			"The failure cause has the failed Task, the failed Step and a log excerpt. " +
+		Description: "Reads one PipelineRun of KubeRocketCI by its PipelineRun reference, live or archived. " +
+			"`basic` (default) is for status and follow-up; `full` adds Tasks, Steps and results to diagnose. " +
+			"`failureCause` is in both when the run failed: the failed Task and Step, and a log excerpt. " +
+			"`gitTag` names the Git tag. " +
 			rerunOfLine + " " +
 			"The result is the state at the time of the call. " +
 			"The statuses `Pending`, `Running` and `Cancelling` mean in progress. " +
 			"`Succeeded`, `Failed`, `Timeout`, `Cancelled` and `Unknown` are end statuses.",
 		Annotations: readAnnotations,
 	},
-	rules: map[string]propertyRule{nameField: subdomainName},
+	rules: map[string]propertyRule{nameField: subdomainName, viewField: {enum: pipelineRunViews}},
 	request: func(in getInput) krciapi.Request {
 		params := restapi.PipelineRunGetParams(in.getQuery)
+		if params.View == nil {
+			params.View = new(restapi.Basic)
+		}
 
 		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
 			return api.PipelineRunGet(ctx, in.Name, &params)
@@ -176,7 +188,7 @@ var getPipelineRun = tool[getInput]{
 
 type logsQuery struct {
 	Namespace *string `json:"namespace,omitempty" jsonschema:"The namespace of the PipelineRun."`
-	Task      string  `json:"task" jsonschema:"The Task name as krci_get_pipeline_run gives it, not the TaskRun name."`
+	Task      string  `json:"task" jsonschema:"Task name: failureCause.task of either view or a Task of view full; not TaskRun name."`
 	Step      *string `json:"step,omitempty" jsonschema:"The Step name. With no Step: the log of the full Task, each line with its Step prefix."`
 	Lines     *int    `json:"lines,omitempty" jsonschema:"The maximum number of lines, the newest, 1 to 1000. Default 100."`
 	Contains  *string `json:"contains,omitempty" jsonschema:"Literal text of 1 to 200 characters, not case sensitive. Selects the lines that hold it, before the line limit."`

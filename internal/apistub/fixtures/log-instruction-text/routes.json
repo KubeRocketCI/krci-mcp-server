@@ -77,13 +77,27 @@
     "method": "GET",
     "path": "/rest/v1/pipelineruns/review-my-app-main-lg7jw",
     "queries": [
-      "",
-      "namespace=team-a"
+      "view=basic",
+      "namespace=team-a&view=basic"
+    ],
+    "status": 200,
+    "files": [
+      "run-basic.json"
+    ],
+    "sequence": "review-my-app-main-lg7jw"
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/review-my-app-main-lg7jw",
+    "queries": [
+      "view=full",
+      "namespace=team-a&view=full"
     ],
     "status": 200,
     "files": [
       "run.json"
-    ]
+    ],
+    "sequence": "review-my-app-main-lg7jw"
   },
   {
     "method": "GET",

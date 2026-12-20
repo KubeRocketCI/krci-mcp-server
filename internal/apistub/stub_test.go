@@ -116,6 +116,75 @@ func TestARepeatedRequestGetsTheNextFileAndThenTheLastFile(t *testing.T) {
 	}
 }
 
+var sharedSequence = map[string]string{
+	"run/routes.json": `[
+	  {"method": "GET", "path": "/rest/v1/pipelineruns/r", "queries": ["view=basic"], "status": 200,
+	   "files": ["basic-1.json", "basic-2.json"], "sequence": "r"},
+	  {"method": "GET", "path": "/rest/v1/pipelineruns/r", "queries": ["view=full"], "status": 200,
+	   "files": ["full-1.json", "full-2.json"], "sequence": "r"},
+	  {"method": "GET", "path": "/rest/v1/pipelineruns/other", "queries": ["view=basic"], "status": 200,
+	   "files": ["other-1.json", "other-2.json"]}
+	]`,
+	"run/basic-1.json": `{"view": "basic", "status": "Running"}`,
+	"run/basic-2.json": `{"view": "basic", "status": "Failed"}`,
+	"run/full-1.json":  `{"view": "full", "status": "Running"}`,
+	"run/full-2.json":  `{"view": "full", "status": "Failed"}`,
+	"run/other-1.json": `{"status": "Running"}`,
+	"run/other-2.json": `{"status": "Failed"}`,
+}
+
+func TestRoutesWithOneSequenceShareTheCountOfRequests(t *testing.T) {
+	t.Parallel()
+
+	server := serve(t, sharedSequence, "run")
+	basic := server.URL + "/rest/v1/pipelineruns/r?view=basic"
+	full := server.URL + "/rest/v1/pipelineruns/r?view=full"
+
+	steps := []struct{ url, want string }{
+		{basic, `{"view": "basic", "status": "Running"}`},
+		{full, `{"view": "full", "status": "Failed"}`},
+		{basic, `{"view": "basic", "status": "Failed"}`},
+	}
+	for i, step := range steps {
+		if status, body := call(t, http.MethodGet, step.url); status != http.StatusOK || body != step.want {
+			t.Errorf("request %d = %d %s, want 200 %s", i+1, status, body, step.want)
+		}
+	}
+}
+
+func TestARouteWithNoSequenceCountsItsOwnRequests(t *testing.T) {
+	t.Parallel()
+
+	server := serve(t, sharedSequence, "run")
+
+	call(t, http.MethodGet, server.URL+"/rest/v1/pipelineruns/r?view=basic")
+	call(t, http.MethodGet, server.URL+"/rest/v1/pipelineruns/r?view=full")
+
+	want := `{"status": "Running"}`
+	if status, body := call(t, http.MethodGet, server.URL+"/rest/v1/pipelineruns/other?view=basic"); status != http.StatusOK || body != want {
+		t.Errorf("first request of the route with no sequence = %d %s, want 200 %s", status, body, want)
+	}
+}
+
+func TestTheScenarioCallStartsASharedSequenceAgain(t *testing.T) {
+	t.Parallel()
+
+	server := serve(t, sharedSequence, "run")
+	basic := server.URL + "/rest/v1/pipelineruns/r?view=basic"
+
+	call(t, http.MethodGet, basic)
+	call(t, http.MethodGet, basic)
+
+	if status, _ := post(t, server.URL+"/stub/scenario/run", ""); status != http.StatusOK {
+		t.Fatalf("scenario call = %d", status)
+	}
+
+	want := `{"view": "basic", "status": "Running"}`
+	if status, body := call(t, http.MethodGet, basic); status != http.StatusOK || body != want {
+		t.Errorf("first request after the scenario call = %d %s, want 200 %s", status, body, want)
+	}
+}
+
 func TestARequestMatchesByMethodPathAndQuery(t *testing.T) {
 	t.Parallel()
 
@@ -594,6 +663,21 @@ func TestAScenarioThatCannotBeServedFailsTheLoad(t *testing.T) {
 			]`,
 			"a/f.json": `{}`,
 		}, "two routes for the request POST /x: a request can hold the body of each"},
+		{"routes of one sequence with a different number of files", map[string]string{
+			"a/routes.json": `[
+			  {"method": "GET", "path": "/x", "queries": ["a=1"], "status": 200, "files": ["f.json", "g.json"], "sequence": "s"},
+			  {"method": "GET", "path": "/x", "queries": ["a=2"], "status": 200, "files": ["f.json"], "sequence": "s"}
+			]`,
+			"a/f.json": `{}`,
+			"a/g.json": `{}`,
+		}, "the sequence s"},
+		{"routes of one sequence with two paths", map[string]string{
+			"a/routes.json": `[
+			  {"method": "GET", "path": "/x", "status": 200, "files": ["f.json"], "sequence": "s"},
+			  {"method": "GET", "path": "/y", "status": 200, "files": ["f.json"], "sequence": "s"}
+			]`,
+			"a/f.json": `{}`,
+		}, "the sequence s"},
 		{"a file of no route", map[string]string{
 			"a/routes.json": `[{"method": "GET", "path": "/x", "status": 200, "files": ["f.json"]}]`,
 			"a/f.json":      `{}`,

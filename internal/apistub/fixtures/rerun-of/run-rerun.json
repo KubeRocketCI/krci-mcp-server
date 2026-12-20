@@ -16,6 +16,7 @@
   "startTime": "2026-12-18T12:39:11Z",
   "completionTime": "2026-12-18T12:39:14Z",
   "commitSha": null,
+  "gitTag": null,
   "rerunOf": "build-my-app-main-lr45c",
   "autoDeploy": false,
   "versions": null,

@@ -16,6 +16,7 @@
   "startTime": "2026-12-20T17:12:01Z",
   "completionTime": null,
   "commitSha": null,
+  "gitTag": null,
   "rerunOf": "build-my-app-main-q2gdh",
   "autoDeploy": false,
   "versions": null,

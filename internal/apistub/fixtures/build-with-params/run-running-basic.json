@@ -1,0 +1,19 @@
+{
+  "name": "build-my-app-main-7xsdx",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "changeNumber": null,
+  "type": "build",
+  "deployment": null,
+  "environment": null,
+  "status": "Running",
+  "message": "Tasks Completed: 6 (Failed: 0, Cancelled 0), Incomplete: 6, Skipped: 0",
+  "startTime": "2026-12-12T07:57:58Z",
+  "completionTime": null,
+  "commitSha": null,
+  "gitTag": null,
+  "rerunOf": null,
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-7xsdx",
+  "failureCause": null
+}

@@ -132,6 +132,10 @@ _Avoid_: TaskRun (the Kubernetes resource name only), job, stage
 One command sequence in a Task, with its own status and log.
 _Avoid_: container, command, action
 
+**View**:
+The fields that a read of a PipelineRun returns: `basic` for its status and its follow-up, `full` for its Tasks, Steps and results too. The Failure cause is in both when the run failed. The MCP tool defaults to `basic`; the KubeRocketCI API defaults to `full`.
+_Avoid_: detail level, verbosity, projection, mode
+
 **Failure cause**:
 The failed Task, the failed Step and a log excerpt that explain why a PipelineRun failed.
 _Avoid_: reason (alone), error, diagnostics

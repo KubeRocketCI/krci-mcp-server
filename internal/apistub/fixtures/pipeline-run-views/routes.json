@@ -1,0 +1,56 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-b-main-fsqhj",
+    "queries": [
+      "view=basic",
+      "namespace=team-a&view=basic"
+    ],
+    "status": 200,
+    "files": [
+      "run-1-running-basic.json",
+      "run-2-failed-basic.json"
+    ],
+    "sequence": "build-my-app-b-main-fsqhj"
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-b-main-fsqhj",
+    "queries": [
+      "view=full",
+      "namespace=team-a&view=full"
+    ],
+    "status": 200,
+    "files": [
+      "run-1-running.json",
+      "run-2-failed.json"
+    ],
+    "sequence": "build-my-app-b-main-fsqhj"
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-b-main-n9q6j",
+    "queries": [
+      "view=basic",
+      "namespace=team-a&view=basic"
+    ],
+    "status": 200,
+    "files": [
+      "run-succeeded-basic.json"
+    ],
+    "sequence": "build-my-app-b-main-n9q6j"
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-b-main-n9q6j",
+    "queries": [
+      "view=full",
+      "namespace=team-a&view=full"
+    ],
+    "status": 200,
+    "files": [
+      "run-succeeded.json"
+    ],
+    "sequence": "build-my-app-b-main-n9q6j"
+  }
+]
