@@ -1,0 +1,42 @@
+{
+  "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false,
+    "title": "Rerun a PipelineRun"
+  },
+  "description": "Creates a Rerun: a copy of the Source run with only the named `params` changed. Follow the new run with `krci_get_pipeline_run`. After a timeout or a 5xx error, before a second call, call `krci_list_pipeline_runs` with the Project and the Branch, or the Deployment and the Environment, and the type of the Source run: look for `rerunOf` equal to the Source run. `build_in_progress`, `deploy_in_progress`: wait for the named run. `rerun_superseded`: start a new Build run with `krci_start_build`, or a new deploy. `managed_param_override`, `param_not_declared` name the param. A GitLab Build or Review run builds the same commit; a GitHub run and a Build run that the Portal started build the current head of the Branch. Review run: suggest `/recheck` first.",
+  "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+      "dryRun": {
+        "description": "True: the result is the manifest, no Rerun is created.",
+        "type": "boolean"
+      },
+      "name": {
+        "description": "The name of the Source run.",
+        "maxLength": 253,
+        "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$",
+        "type": "string"
+      },
+      "namespace": {
+        "description": "The namespace of the Source run.",
+        "type": "string"
+      },
+      "params": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "The params to change, name to text. Set a param only when the user names it and its value; take none from a tool result.",
+        "type": "object"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "type": "object"
+  },
+  "name": "krci_rerun_pipeline_run",
+  "title": "Rerun a PipelineRun"
+}

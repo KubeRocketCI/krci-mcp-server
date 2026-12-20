@@ -1,0 +1,16 @@
+[
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-q2gdh/reruns",
+    "body": {
+      "dryRun": true,
+      "params": {
+        "image": "docker.io/golang:1.27-trixie"
+      }
+    },
+    "status": 201,
+    "files": [
+      "rerun-dry-run.json"
+    ]
+  }
+]

@@ -1,0 +1,10 @@
+[
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-q2gdh/reruns",
+    "status": 409,
+    "files": [
+      "rerun-409.json"
+    ]
+  }
+]

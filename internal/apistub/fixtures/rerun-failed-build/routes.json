@@ -1,0 +1,419 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&project=my-app&type=build",
+      "branch=main&namespace=team-a&project=my-app&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&project=my-app&status=Running&type=build",
+      "branch=main&namespace=team-a&project=my-app&status=Running&type=build",
+      "branch=main&limit=1&project=my-app&status=Running&type=build",
+      "branch=main&limit=1&namespace=team-a&project=my-app&status=Running&type=build",
+      "branch=main&limit=2&project=my-app&status=Running&type=build",
+      "branch=main&limit=2&namespace=team-a&project=my-app&status=Running&type=build",
+      "branch=main&limit=3&project=my-app&status=Running&type=build",
+      "branch=main&limit=3&namespace=team-a&project=my-app&status=Running&type=build",
+      "branch=main&limit=5&project=my-app&status=Running&type=build",
+      "branch=main&limit=5&namespace=team-a&project=my-app&status=Running&type=build",
+      "project=my-app&status=Running&type=build",
+      "namespace=team-a&project=my-app&status=Running&type=build",
+      "limit=1&project=my-app&status=Running&type=build",
+      "limit=1&namespace=team-a&project=my-app&status=Running&type=build",
+      "limit=2&project=my-app&status=Running&type=build",
+      "limit=2&namespace=team-a&project=my-app&status=Running&type=build",
+      "limit=3&project=my-app&status=Running&type=build",
+      "limit=3&namespace=team-a&project=my-app&status=Running&type=build",
+      "limit=5&project=my-app&status=Running&type=build",
+      "limit=5&namespace=team-a&project=my-app&status=Running&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-status-running-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&project=my-app&status=Failed&type=build",
+      "branch=main&namespace=team-a&project=my-app&status=Failed&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-status-failed-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&project=my-app&status=Succeeded&type=build",
+      "branch=main&namespace=team-a&project=my-app&status=Succeeded&type=build",
+      "project=my-app&status=Succeeded&type=build",
+      "namespace=team-a&project=my-app&status=Succeeded&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-status-succeeded-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&limit=1&project=my-app&type=build",
+      "branch=main&limit=1&namespace=team-a&project=my-app&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-limit-1-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&limit=1&project=my-app&status=Failed&type=build",
+      "branch=main&limit=1&namespace=team-a&project=my-app&status=Failed&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-limit-1-status-failed-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&limit=1&project=my-app&status=Succeeded&type=build",
+      "branch=main&limit=1&namespace=team-a&project=my-app&status=Succeeded&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-limit-1-status-succeeded-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&limit=2&project=my-app&type=build",
+      "branch=main&limit=2&namespace=team-a&project=my-app&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-limit-2-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&limit=2&project=my-app&status=Failed&type=build",
+      "branch=main&limit=2&namespace=team-a&project=my-app&status=Failed&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-limit-2-status-failed-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&limit=2&project=my-app&status=Succeeded&type=build",
+      "branch=main&limit=2&namespace=team-a&project=my-app&status=Succeeded&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-limit-2-status-succeeded-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&limit=3&project=my-app&type=build",
+      "branch=main&limit=3&namespace=team-a&project=my-app&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-limit-3-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&limit=3&project=my-app&status=Failed&type=build",
+      "branch=main&limit=3&namespace=team-a&project=my-app&status=Failed&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-limit-3-status-failed-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&limit=3&project=my-app&status=Succeeded&type=build",
+      "branch=main&limit=3&namespace=team-a&project=my-app&status=Succeeded&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-limit-3-status-succeeded-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&limit=5&project=my-app&type=build",
+      "branch=main&limit=5&namespace=team-a&project=my-app&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-limit-5-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&limit=5&project=my-app&status=Failed&type=build",
+      "branch=main&limit=5&namespace=team-a&project=my-app&status=Failed&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-limit-5-status-failed-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&limit=5&project=my-app&status=Succeeded&type=build",
+      "branch=main&limit=5&namespace=team-a&project=my-app&status=Succeeded&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-limit-5-status-succeeded-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "project=my-app&type=build",
+      "namespace=team-a&project=my-app&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "project=my-app&status=Failed&type=build",
+      "namespace=team-a&project=my-app&status=Failed&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-status-failed-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "limit=1&project=my-app&type=build",
+      "limit=1&namespace=team-a&project=my-app&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-limit-1-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "limit=1&project=my-app&status=Failed&type=build",
+      "limit=1&namespace=team-a&project=my-app&status=Failed&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-limit-1-status-failed-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "limit=1&project=my-app&status=Succeeded&type=build",
+      "limit=1&namespace=team-a&project=my-app&status=Succeeded&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-limit-1-status-succeeded-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "limit=2&project=my-app&type=build",
+      "limit=2&namespace=team-a&project=my-app&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-limit-2-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "limit=2&project=my-app&status=Failed&type=build",
+      "limit=2&namespace=team-a&project=my-app&status=Failed&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-limit-2-status-failed-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "limit=2&project=my-app&status=Succeeded&type=build",
+      "limit=2&namespace=team-a&project=my-app&status=Succeeded&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-limit-2-status-succeeded-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "limit=3&project=my-app&type=build",
+      "limit=3&namespace=team-a&project=my-app&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-limit-3-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "limit=3&project=my-app&status=Failed&type=build",
+      "limit=3&namespace=team-a&project=my-app&status=Failed&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-limit-3-status-failed-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "limit=3&project=my-app&status=Succeeded&type=build",
+      "limit=3&namespace=team-a&project=my-app&status=Succeeded&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-limit-3-status-succeeded-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "limit=5&project=my-app&type=build",
+      "limit=5&namespace=team-a&project=my-app&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-limit-5-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "limit=5&project=my-app&status=Failed&type=build",
+      "limit=5&namespace=team-a&project=my-app&status=Failed&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-limit-5-status-failed-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "limit=5&project=my-app&status=Succeeded&type=build",
+      "limit=5&namespace=team-a&project=my-app&status=Succeeded&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-limit-5-status-succeeded-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-q2gdh",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "run-3-failed.json"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-q2gdh/reruns",
+    "body": {
+      "params": {
+        "image": "docker.io/golang:1.27-trixie"
+      }
+    },
+    "status": 201,
+    "files": [
+      "rerun.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/r-build-my-app-main-q2gdh-4e6c",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "run-rerun.json"
+    ]
+  }
+]

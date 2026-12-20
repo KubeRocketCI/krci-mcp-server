@@ -1,0 +1,116 @@
+{
+  "kind": "dryRun",
+  "manifest": {
+    "apiVersion": "tekton.dev/v1",
+    "kind": "PipelineRun",
+    "metadata": {
+      "annotations": {
+        "app.edp.epam.com/service-account": "tekton",
+        "argocd.argoproj.io/compare-options": "IgnoreExtraneous",
+        "meta.helm.sh/release-name": "edp",
+        "meta.helm.sh/release-namespace": "team-a",
+        "results.tekton.dev/resultAnnotations": "{\"app.edp.epam.com/git-commit-sha\":\"\",\"app.edp.epam.com/git-branch\":\"main\",\"app.edp.epam.com/git-target-branch\":\"main\",\"app.edp.epam.com/git-change-number\":\"\",\"app.edp.epam.com/git-repository\":\"team-a/my-app\",\"app.edp.epam.com/git-author\":\"\",\"app.edp.epam.com/git-avatar\":\"\",\"app.edp.epam.com/git-change-url\":\"\"}"
+      },
+      "name": "r-build-my-app-main-q2gdh-6310",
+      "labels": {
+        "app.edp.epam.com/codebase": "my-app",
+        "app.edp.epam.com/codebasebranch": "my-app-main",
+        "app.edp.epam.com/pipelinetype": "build",
+        "app.edp.epam.com/triggertemplate": "gitlab-build-template",
+        "app.kubernetes.io/managed-by": "Helm",
+        "app.kubernetes.io/version": "0.30.0",
+        "helm.sh/chart": "edp-tekton-0.30.0",
+        "dashboard.tekton.dev/rerunOf": "build-my-app-main-q2gdh"
+      },
+      "namespace": "team-a"
+    },
+    "spec": {
+      "params": [
+        {
+          "name": "changeNumber",
+          "value": "1"
+        },
+        {
+          "name": "CODEBASE_NAME",
+          "value": "my-app"
+        },
+        {
+          "name": "CODEBASEBRANCH_NAME",
+          "value": "my-app-main"
+        },
+        {
+          "name": "COMMIT_MESSAGE",
+          "value": ""
+        },
+        {
+          "name": "COMMIT_MESSAGE_PATTERN",
+          "value": ""
+        },
+        {
+          "name": "git-source-revision",
+          "value": "main"
+        },
+        {
+          "name": "git-source-url",
+          "value": "git@gitlab.example.com:team-a/my-app"
+        },
+        {
+          "name": "gitfullrepositoryname",
+          "value": "team-a/my-app"
+        },
+        {
+          "name": "image",
+          "value": "docker.io/golang:1.27-trixie"
+        },
+        {
+          "name": "targetBranch",
+          "value": "main"
+        }
+      ],
+      "pipelineRef": {
+        "name": "gitlab-go-gin-app-build-default"
+      },
+      "taskRunTemplate": {
+        "serviceAccountName": "tekton"
+      },
+      "timeouts": {
+        "finally": "10m0s",
+        "pipeline": "1h10m0s"
+      },
+      "workspaces": [
+        {
+          "name": "shared-workspace",
+          "subPath": "codebase",
+          "volumeClaimTemplate": {
+            "metadata": {
+              "creationTimestamp": null
+            },
+            "spec": {
+              "accessModes": [
+                "ReadWriteOnce"
+              ],
+              "resources": {
+                "requests": {
+                  "storage": "7Gi"
+                }
+              }
+            },
+            "status": {}
+          }
+        },
+        {
+          "name": "ssh-creds",
+          "secret": {
+            "secretName": "ci-gitlab"
+          }
+        },
+        {
+          "configMap": {
+            "name": "custom-go-settings"
+          },
+          "name": "settings"
+        }
+      ]
+    }
+  }
+}

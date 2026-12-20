@@ -662,6 +662,7 @@ var composedScenarios = map[string][]string{
 	"build-from-project-search": {"projects", "projects-hello-app", "branches", "build-passes"},
 	"branch-create":             {"branches"},
 	"branch-create-forbidden":   {"branches-forbidden"},
+	"rerun-failed-build":        {"build-fails", "rerun-created"},
 	"sca-of-a-branch":           {"projects", "sca"},
 	"sast-of-a-change":          {"sonar"},
 }
