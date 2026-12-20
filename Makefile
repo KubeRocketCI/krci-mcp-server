@@ -80,7 +80,7 @@ eval: build build-stub $(MCPCHECKER) $(CLAUDE_AGENT_ACP) ## Run the evaluation s
 		EVAL_MODELS="$(EVAL_MODELS)" EVAL_STUB_ADDR=$(EVAL_STUB_ADDR) EVAL_AGENT_DIR=$(EVAL_AGENT_DIR) EVAL_RUNNER="mcpchecker $(MCPCHECKER_VERSION)" \
 		EVAL_ARGS="$(EVAL_ARGS)" bash evals/run.sh
 
-eval-budgets: ## Set the budgets of evals/budgets.json from evals/results.json: tokens plus 20%
+eval-budgets: ## Set the budgets of evals/budgets.json from evals/results.json: tokens plus 20% plus one turn at the mean cost of the run
 	bash evals/seed-budgets.sh $(CASES)
 
 test: ## Run tests with race detector and coverage

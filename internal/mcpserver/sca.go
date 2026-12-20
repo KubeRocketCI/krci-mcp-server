@@ -37,8 +37,7 @@ var getSCA = tool[getSCAInput]{
 			"and the counts of SCA findings by severity (`critical`, `high`, `medium`, `low`, `unassigned`) " +
 			"with `vulnerabilities` and `components`. " +
 			scaBranchLines + " " +
-			scaUnavailableLine + " " +
-			dataLine,
+			scaUnavailableLine,
 		Annotations: readAnnotations,
 	},
 	rules: map[string]propertyRule{projectField: subdomainName, branchField: gitBranchName},
@@ -78,11 +77,10 @@ var listSCAFindings = tool[listSCAFindingsInput]{
 			scaBranchLines + " " +
 			"The list is not paged: at most 1000 items, and `truncated` is true when more exist. " +
 			"An item is the full Dependency-Track record with the advisory text, so a long list is large: " +
-			"read the counts of `krci_get_sca` first and narrow with `severity`. " +
+			"narrow it with `severity`. " +
 			"`severity` filters before the limit. " + scaSeverityLine + " " +
 			"Suppressed SCA findings are left out unless `suppressed` is true. " +
-			scaUnavailableLine + " " +
-			dataLine,
+			scaUnavailableLine,
 		Annotations: readAnnotations,
 	},
 	rules: map[string]propertyRule{projectField: subdomainName, branchField: gitBranchName},
@@ -120,13 +118,12 @@ var listSCAComponents = tool[listSCAComponentsInput]{
 			"and `repositoryMeta.latestVersion`: the version to upgrade to. " +
 			scaBranchLines + " " +
 			"An item is the full Dependency-Track record, so a long page is large: " +
-			"read the counts of `krci_get_sca` first, narrow with `severity` and read a small `pageSize`. " +
+			"narrow it with `severity` and a small `pageSize`. " +
 			"The list is paged by `pageNumber` and `pageSize`; `totalCount` is the number of SCA components that match. " +
 			"With `severity`, the route reads at most 5000 SCA components of the project " +
 			"and sets `truncated` when more exist. " +
 			scaSeverityLine + " " +
-			scaUnavailableLine + " " +
-			dataLine,
+			scaUnavailableLine,
 		Annotations: readAnnotations,
 	},
 	rules: map[string]propertyRule{projectField: subdomainName, branchField: gitBranchName},

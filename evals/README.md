@@ -55,7 +55,8 @@ One record for each case in `evals/results.json`, for each model, in the order o
 - The run prints `OVER BUDGET <case>: <model> <tokens> > <budget>; ...` to the error output.
 - A case with no budget on a model of the run fails the run: `NO BUDGET <case> <model>`. A run with no `evals/budgets.json` fails too. The run writes `evals/results.json` before the check.
 - A case with `tokens` `null` is not over its budget; it is not correct, and that fails the run.
-- The budget of a case on a model: `tokens` of a correct run, plus 20 percent, rounded up. `make eval-budgets` sets it from `evals/results.json`: `make eval-budgets CASES="03-build-passes 04-build-fails"` for the named cases, `make eval-budgets` for each case. Other entries of the file stay. A case that is not correct, or has `tokens` `null`, stops the script and nothing is written: name the other cases in `CASES`.
+- The budget of a case on a model: `tokens` of a correct run, plus 20 percent, plus one turn at the mean cost of the run (`tokens` divided by `turns`), rounded up. `make eval-budgets` sets it from `evals/results.json`: `make eval-budgets CASES="03-build-passes 04-build-fails"` for the named cases, `make eval-budgets` for each case. Other entries of the file stay. A case that is not correct, or has `tokens` `null` or no `turns`, stops the script and nothing is written: name the other cases in `CASES`.
+- The turn term covers the variance of `turns` between runs of one model: a case can take one turn more on the next run, and each turn sends the catalog and the history again. The 20 percent covers the variance of the tokens of a turn.
 - A budget holds for the `tokenSource` of the run that set it. When the source of a case changes, set the budget again.
 - A task that adds a case or changes one sets its budget in the same way, from `evals/results.json` of its own full run (a run with `EVAL_ARGS` does not write it), and commits `evals/budgets.json` with `evals/results.json`.
 
