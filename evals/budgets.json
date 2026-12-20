@@ -66,5 +66,9 @@
   "16-branch-create": {
     "claude-haiku-5-5": 42103,
     "claude-sonnet-5-5": 42038
+  },
+  "17-rerun-failed-build": {
+    "claude-haiku-5-5": 33387,
+    "claude-sonnet-5-5": 47891
   }
 }

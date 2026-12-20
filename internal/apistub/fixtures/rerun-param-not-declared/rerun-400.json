@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "BAD_REQUEST",
+    "reason": "param_not_declared",
+    "message": "The Pipeline gitlab-go-gin-app-build-default does not declare the parameter no-such-param as a text parameter. Remove it from the request or choose a declared text parameter."
+  }
+}

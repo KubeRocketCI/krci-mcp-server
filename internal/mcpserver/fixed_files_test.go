@@ -127,6 +127,16 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 	switch {
 	case route.Method == http.MethodPost && rest == "":
 		return "krci_start_pipeline_run", bodyArguments(route, "krci_start_pipeline_run")
+	case route.Method == http.MethodPost && strings.HasSuffix(rest, "/reruns"):
+		name := strings.TrimSuffix(strings.TrimPrefix(rest, "/"), "/reruns")
+		if name == "" || strings.Contains(name, "/") {
+			t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
+		}
+
+		arguments := bodyArguments(route, "krci_rerun_pipeline_run")
+		arguments["name"] = name
+
+		return "krci_rerun_pipeline_run", arguments
 	case route.Method == http.MethodPatch && strings.Count(rest, "/") == 1:
 		return "krci_stop_pipeline_run", stopArguments(t, route, strings.TrimPrefix(rest, "/"))
 	case route.Method != http.MethodGet:

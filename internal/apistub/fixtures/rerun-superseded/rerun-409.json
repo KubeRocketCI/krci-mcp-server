@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "CONFLICT",
+    "reason": "rerun_superseded",
+    "message": "A newer Build run of this Branch exists: the PipelineRun r-build-my-app-main-q2gdh-f761 in the namespace team-a. A Rerun of the PipelineRun build-my-app-main-q2gdh can build an old commit again. Start a new build of the Branch, or Rerun the newer PipelineRun."
+  }
+}

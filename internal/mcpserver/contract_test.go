@@ -22,6 +22,7 @@ var operations = map[string]struct {
 	"krci_start_build":           {method: "post", path: "/v1/projects/{project}/branches/{branch}/builds"},
 	"krci_create_branch":         {method: "post", path: "/v1/projects/{project}/branches"},
 	"krci_start_pipeline_run":    {method: "post", path: "/v1/pipelineruns"},
+	"krci_rerun_pipeline_run":    {method: "post", path: "/v1/pipelineruns/{name}/reruns"},
 	"krci_stop_pipeline_run":     {method: "patch", path: "/v1/pipelineruns/{name}", set: []string{"state"}},
 	"krci_list_projects":         {method: "get", path: "/v1/projects"},
 	"krci_get_project":           {method: "get", path: "/v1/projects/{project}"},

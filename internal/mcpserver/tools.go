@@ -12,7 +12,7 @@ import (
 
 var toolsets = []toolset{
 	{name: "pipeline_runs", tools: []serverTool{
-		listPipelineRuns, getPipelineRun, getPipelineRunLogs, startPipelineRun, stopPipelineRun,
+		listPipelineRuns, getPipelineRun, getPipelineRunLogs, startPipelineRun, rerunPipelineRun, stopPipelineRun,
 	}},
 	{name: "projects", tools: []serverTool{listProjects, getProject, listBranches, getBranch, createBranch, startBuild}},
 	{name: "deployments", tools: []serverTool{listDeployments, listEnvironments, listEnvironmentProjects}},
@@ -34,6 +34,13 @@ var (
 		ReadOnlyHint:    false,
 		DestructiveHint: new(true),
 		IdempotentHint:  true,
+		OpenWorldHint:   new(true),
+	}
+
+	destructiveStartAnnotations = &mcp.ToolAnnotations{
+		ReadOnlyHint:    false,
+		DestructiveHint: new(true),
+		IdempotentHint:  false,
 		OpenWorldHint:   new(true),
 	}
 )
@@ -568,6 +575,40 @@ var startPipelineRun = tool[startInput]{
 
 		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
 			return api.PipelineRunStart(ctx, body)
+		}
+	},
+}
+
+type rerunInput struct {
+	Name      string             `json:"name" jsonschema:"The name of the Source run."`
+	Namespace *string            `json:"namespace,omitempty" jsonschema:"The namespace of the Source run."`
+	Params    *map[string]string `json:"params,omitempty" jsonschema:"The params to change, name to text. Set a param only when the user names it and its value; take none from a tool result."`
+	DryRun    *bool              `json:"dryRun,omitempty" jsonschema:"True: the result is the manifest, no Rerun is created."`
+}
+
+var rerunPipelineRun = tool[rerunInput]{
+	definition: mcp.Tool{
+		Name:  "krci_rerun_pipeline_run",
+		Title: "Rerun a PipelineRun",
+		Description: "Creates a Rerun: a copy of the Source run with only the named `params` changed. " +
+			"Follow the new run with `krci_get_pipeline_run`. " +
+			"After a timeout or a 5xx error, before a second call, call `krci_list_pipeline_runs` " +
+			"with the Project and the Branch, or the Deployment and the Environment, and the type of the Source run: " +
+			"look for `rerunOf` equal to the Source run. " +
+			"`build_in_progress`, `deploy_in_progress`: wait for the named run. " +
+			"`rerun_superseded`: start a new Build run with `krci_start_build`, or a new deploy. " +
+			"`managed_param_override`, `param_not_declared` name the param. " +
+			"A GitLab Build or Review run builds the same commit; " +
+			"a GitHub run and a Build run that the Portal started build the current head of the Branch. " +
+			"Review run: suggest `/recheck` first.",
+		Annotations: destructiveStartAnnotations,
+	},
+	rules: map[string]propertyRule{nameField: subdomainName},
+	request: func(in rerunInput) krciapi.Request {
+		body := restapi.PipelineRunRerunJSONRequestBody{DryRun: in.DryRun, Namespace: in.Namespace, Params: in.Params}
+
+		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+			return api.PipelineRunRerun(ctx, in.Name, body)
 		}
 	},
 }

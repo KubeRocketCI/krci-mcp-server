@@ -201,6 +201,9 @@ func TestToolsListGivesEachToolWithItsAnnotations(t *testing.T) {
 		"krci_start_build":               start,
 		"krci_create_branch":             start,
 		"krci_start_pipeline_run":        start,
+		"krci_rerun_pipeline_run": {
+			"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true,
+		},
 		"krci_stop_pipeline_run": {
 			"readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": true,
 		},
@@ -582,6 +585,60 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 			},
 		},
 		{
+			name:      "no params",
+			tool:      "krci_rerun_pipeline_run",
+			arguments: map[string]any{"name": "build-my-app-main-lr45c"},
+			want: request{
+				method: http.MethodPost, path: "/rest/v1/pipelineruns/build-my-app-main-lr45c/reruns", body: `{}`,
+			},
+		},
+		{
+			name: "two params",
+			tool: "krci_rerun_pipeline_run",
+			arguments: map[string]any{
+				"name": "build-my-app-main-lr45c", "params": map[string]any{"makefile-target": "smoke", "base-image": "maven:3.9.9"},
+			},
+			want: request{
+				method: http.MethodPost,
+				path:   "/rest/v1/pipelineruns/build-my-app-main-lr45c/reruns",
+				body:   `{"params":{"base-image":"maven:3.9.9","makefile-target":"smoke"}}`,
+			},
+		},
+		{
+			name: "namespace and dry run",
+			tool: "krci_rerun_pipeline_run",
+			arguments: map[string]any{
+				"name": "build-my-app-main-lr45c", "namespace": "team-a", "dryRun": true,
+			},
+			want: request{
+				method: http.MethodPost,
+				path:   "/rest/v1/pipelineruns/build-my-app-main-lr45c/reruns",
+				body:   `{"dryRun":true,"namespace":"team-a"}`,
+			},
+		},
+		{
+			name: "each field",
+			tool: "krci_rerun_pipeline_run",
+			arguments: map[string]any{
+				"name": "build-my-app-main-lr45c", "namespace": "team-a", "dryRun": false, "params": map[string]any{"image": "golang:1.27"},
+			},
+			want: request{
+				method: http.MethodPost,
+				path:   "/rest/v1/pipelineruns/build-my-app-main-lr45c/reruns",
+				body:   `{"dryRun":false,"namespace":"team-a","params":{"image":"golang:1.27"}}`,
+			},
+		},
+		{
+			name:      "PipelineRun name with dots of 253 characters",
+			tool:      "krci_rerun_pipeline_run",
+			arguments: map[string]any{"name": "build.v2-" + strings.Repeat("a", 244)},
+			want: request{
+				method: http.MethodPost,
+				path:   "/rest/v1/pipelineruns/build.v2-" + strings.Repeat("a", 244) + "/reruns",
+				body:   `{}`,
+			},
+		},
+		{
 			name: "each field",
 			tool: "krci_list_projects",
 			arguments: map[string]any{
@@ -949,6 +1006,7 @@ var validCalls = map[string]map[string]any{
 	"krci_start_build":               {"project": "my-app", "branch": "main"},
 	"krci_create_branch":             {"project": "my-app", "name": "release/1.0"},
 	"krci_start_pipeline_run":        {"pipeline": "gitlab-run-autotests"},
+	"krci_rerun_pipeline_run":        {"name": "build-my-app-main-lr45c"},
 	"krci_stop_pipeline_run":         {"name": "gitlab-run-autotests-run-tscs8"},
 	"krci_list_projects":             {},
 	"krci_get_project":               {"project": "my-app"},
@@ -1286,6 +1344,16 @@ func TestInputThatFailsTheInputSchemaIsAnIsErrorResultWithNoRequest(t *testing.T
 			map[string]any{"pipeline": "gitlab-run-autotests", "labels": map[string]any{"team": "a"}}},
 		{"param value as a number", "krci_start_pipeline_run",
 			map[string]any{"pipeline": "gitlab-run-autotests", "params": map[string]any{"retries": 2}}},
+		{"Rerun with no name", "krci_rerun_pipeline_run", map[string]any{"namespace": "team-a"}},
+		{"Rerun with a null name", "krci_rerun_pipeline_run", map[string]any{"name": nil}},
+		{"Rerun with a null dryRun", "krci_rerun_pipeline_run",
+			map[string]any{"name": "build-my-app-main-lr45c", "dryRun": nil}},
+		{"Rerun with a dryRun as text", "krci_rerun_pipeline_run",
+			map[string]any{"name": "build-my-app-main-lr45c", "dryRun": "true"}},
+		{"Rerun with labels", "krci_rerun_pipeline_run",
+			map[string]any{"name": "build-my-app-main-lr45c", "labels": map[string]any{"team": "a"}}},
+		{"Rerun with a param value as a number", "krci_rerun_pipeline_run",
+			map[string]any{"name": "build-my-app-main-lr45c", "params": map[string]any{"retries": 2}}},
 		{"no name", "krci_stop_pipeline_run", map[string]any{"namespace": "team-a"}},
 		{"a list of runs", "krci_stop_pipeline_run",
 			map[string]any{"runs": []any{map[string]any{"name": "gitlab-run-autotests-run-tscs8"}}}},
@@ -1429,6 +1497,7 @@ func TestAPipelineRunProjectOrPipelineNameThatBreaksItsRuleIsAnIsErrorResultWith
 		{"krci_get_pipeline_run", "name", map[string]any{}, nil},
 		{"krci_get_pipeline_run_logs", "name", map[string]any{"task": "build"}, nil},
 		{"krci_stop_pipeline_run", "name", map[string]any{}, nil},
+		{"krci_rerun_pipeline_run", "name", map[string]any{}, nil},
 		{"krci_start_build", "project", map[string]any{"branch": "main"}, nil},
 		{"krci_start_pipeline_run", "pipeline", map[string]any{}, map[string]string{"dot": "gitlab.run-autotests"}},
 	}

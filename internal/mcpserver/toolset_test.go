@@ -17,7 +17,7 @@ func TestEachToolsetHasItsTools(t *testing.T) {
 		"deployments": {"krci_list_deployments", "krci_list_environment_projects", "krci_list_environments"},
 		"pipeline_runs": {
 			"krci_get_pipeline_run", "krci_get_pipeline_run_logs", "krci_list_pipeline_runs",
-			"krci_start_pipeline_run", "krci_stop_pipeline_run",
+			"krci_rerun_pipeline_run", "krci_start_pipeline_run", "krci_stop_pipeline_run",
 		},
 		"projects": {
 			"krci_create_branch", "krci_get_branch", "krci_get_project", "krci_list_branches", "krci_list_projects",

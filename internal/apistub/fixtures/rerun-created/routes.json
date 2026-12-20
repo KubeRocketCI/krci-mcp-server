@@ -1,0 +1,27 @@
+[
+  {
+    "method": "POST",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-q2gdh/reruns",
+    "body": {
+      "params": {
+        "image": "docker.io/golang:1.27-trixie"
+      }
+    },
+    "status": 201,
+    "files": [
+      "rerun.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/r-build-my-app-main-q2gdh-4e6c",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "run-rerun.json"
+    ]
+  }
+]

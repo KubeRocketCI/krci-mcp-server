@@ -9,7 +9,7 @@ import (
 )
 
 // catalogTokenLimit: tokens of the catalog, characters divided by 4.
-const catalogTokenLimit = 9800
+const catalogTokenLimit = 10100
 
 func TestTheCatalogOfToolDefinitionsAndServerInstructionsIsWithinItsTokenLimit(t *testing.T) {
 	t.Parallel()
