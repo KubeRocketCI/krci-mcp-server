@@ -40,7 +40,7 @@ SPEC := internal/krciapi/openapi/spec.json
 OAPICODEGEN_CONFIG := internal/krciapi/openapi/config.yaml
 GENERATED_CLIENT_DIR := internal/krciapi/restapi
 
-.PHONY: build build-stub eval test tool-schemas lint lint-fix clean generate verify-spec tools tools-key golangci-lint oapi-codegen goreleaser git-chglog changelog release-check release-snapshot release ci
+.PHONY: build build-stub eval eval-budgets test tool-schemas lint lint-fix clean generate verify-spec tools tools-key golangci-lint oapi-codegen goreleaser git-chglog changelog release-check release-snapshot release ci
 
 generate: $(OAPICODEGEN) ## Copy the contract document at PORTAL_API_VERSION and generate the client
 	@tmp=$$(mktemp) && trap 'rm -f "$$tmp"' EXIT && \
@@ -73,12 +73,15 @@ build-stub: ## Build the stub of the KubeRocketCI API; no release holds it
 	CGO_ENABLED=0 go build $(GO_BUILD_FLAGS) -o $(STUB) ./cmd/krci-api-stub
 
 # Needs a Claude Code login, node, jq and curl. EVAL_ARGS: mcpchecker flags for a part of the set, e.g. EVAL_ARGS="--run 05 --verbose".
-eval: build build-stub $(MCPCHECKER) $(CLAUDE_AGENT_ACP) ## Run the evaluation set on each model of EVAL_MODELS; write evals/results.json
+eval: build build-stub $(MCPCHECKER) $(CLAUDE_AGENT_ACP) ## Run the evaluation set on each model of EVAL_MODELS; write evals/results.json; fail a case over its budget on each model
 	go test -count=1 -run '^TestEachToolSchemaEqualsItsStoredCopy$$' ./internal/mcpserver
 	MCPCHECKER=$(abspath $(MCPCHECKER)) ACP_BIN_DIR=$(abspath $(dir $(CLAUDE_AGENT_ACP))) \
 		SERVER_BIN_DIR=$(abspath $(DIST_DIR)) STUB=$(abspath $(STUB)) \
 		EVAL_MODELS="$(EVAL_MODELS)" EVAL_STUB_ADDR=$(EVAL_STUB_ADDR) EVAL_AGENT_DIR=$(EVAL_AGENT_DIR) EVAL_RUNNER="mcpchecker $(MCPCHECKER_VERSION)" \
 		EVAL_ARGS="$(EVAL_ARGS)" bash evals/run.sh
+
+eval-budgets: ## Set the budgets of evals/budgets.json from evals/results.json: tokens plus 20%
+	bash evals/seed-budgets.sh $(CASES)
 
 test: ## Run tests with race detector and coverage
 	go test -race -count=1 -cover -coverprofile=coverage.out ./...

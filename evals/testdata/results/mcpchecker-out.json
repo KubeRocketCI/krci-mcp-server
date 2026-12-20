@@ -15,12 +15,24 @@
         "ResourceReads": null,
         "PromptGets": null
       },
+      "agentOutput": {
+        "Steps": [
+          {"type": "thinking", "success": true, "message": "List the runs."},
+          {"type": "tool_call", "success": true, "message": "krci: krci_list_pipeline_runs"},
+          {"type": "tool_call", "success": true, "message": "krci: krci_list_pipeline_runs"},
+          {"type": "message", "success": true, "message": "Access is forbidden."}
+        ],
+        "Success": true,
+        "Error": ""
+      },
       "tokenEstimate": {
         "inputTokens": 5100,
         "outputTokens": 200,
         "totalTokens": 5300,
+        "toolOutputTokens": 640,
+        "mcpSchemaTokens": 4693,
         "source": "actual",
-        "actual": {"inputTokens": 7000, "outputTokens": 250, "totalTokens": 7250}
+        "actual": {"inputTokens": 7000, "outputTokens": 250, "totalTokens": 0}
       }
     },
     {
@@ -39,10 +51,25 @@
         "ResourceReads": null,
         "PromptGets": null
       },
+      "agentOutput": {
+        "Steps": [
+          {"type": "tool_call", "success": true, "message": "ToolSearch"},
+          {"type": "tool_call", "success": true, "message": "krci: krci_start_build"},
+          {"type": "thinking", "success": true, "message": "Read the run."},
+          {"type": "tool_call", "success": true, "message": "krci: krci_get_pipeline_run"},
+          {"type": "message", "success": true, "message": "Running."},
+          {"type": "tool_call", "success": true, "message": "krci: krci_get_pipeline_run"},
+          {"type": "message", "success": true, "message": "Failed in the build Task."}
+        ],
+        "Success": true,
+        "Error": ""
+      },
       "tokenEstimate": {
         "inputTokens": 13525,
         "outputTokens": 352,
         "totalTokens": 13877,
+        "toolOutputTokens": 3811,
+        "mcpSchemaTokens": 4693,
         "source": "estimated"
       }
     },
@@ -57,6 +84,20 @@
         "ToolCalls": null,
         "ResourceReads": null,
         "PromptGets": null
+      },
+      "agentOutput": {
+        "Steps": [
+          {"type": "agent", "success": false, "error": "failed to run acp agent: Authentication required"}
+        ],
+        "Success": false,
+        "Error": "failed to run acp agent: Authentication required"
+      },
+      "tokenEstimate": {
+        "inputTokens": 8851,
+        "outputTokens": 0,
+        "totalTokens": 8851,
+        "toolOutputTokens": 0,
+        "mcpSchemaTokens": 8851
       }
     }
   ]
