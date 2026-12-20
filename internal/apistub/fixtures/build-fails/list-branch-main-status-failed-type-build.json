@@ -18,6 +18,9 @@
       "startTime": "2026-12-11T16:00:57Z",
       "completionTime": "2026-12-11T16:01:24Z",
       "commitSha": null,
+      "rerunOf": null,
+      "autoDeploy": false,
+      "versions": null,
       "origin": "live",
       "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-q2gdh"
     },
@@ -39,6 +42,9 @@
       "startTime": "2026-12-10T17:05:07Z",
       "completionTime": "2026-12-10T17:05:42Z",
       "commitSha": null,
+      "rerunOf": null,
+      "autoDeploy": false,
+      "versions": null,
       "origin": "archived",
       "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-8e3c"
     },
@@ -60,6 +66,9 @@
       "startTime": "2026-12-10T17:01:50Z",
       "completionTime": "2026-12-10T17:02:31Z",
       "commitSha": null,
+      "rerunOf": null,
+      "autoDeploy": false,
+      "versions": null,
       "origin": "archived",
       "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-6kspk"
     },
@@ -81,6 +90,9 @@
       "startTime": "2026-12-10T17:01:03Z",
       "completionTime": "2026-12-10T17:01:39Z",
       "commitSha": null,
+      "rerunOf": null,
+      "autoDeploy": false,
+      "versions": null,
       "origin": "archived",
       "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-xqqrd"
     },
@@ -102,6 +114,9 @@
       "startTime": "2026-12-10T16:58:51Z",
       "completionTime": "2026-12-10T16:59:53Z",
       "commitSha": null,
+      "rerunOf": null,
+      "autoDeploy": false,
+      "versions": null,
       "origin": "archived",
       "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-g9r4n"
     },
@@ -123,6 +138,9 @@
       "startTime": "2026-12-10T16:30:03Z",
       "completionTime": "2026-12-10T16:30:38Z",
       "commitSha": null,
+      "rerunOf": null,
+      "autoDeploy": false,
+      "versions": null,
       "origin": "archived",
       "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-ef34"
     },
@@ -144,6 +162,9 @@
       "startTime": "2026-12-10T16:21:22Z",
       "completionTime": "2026-12-10T16:21:58Z",
       "commitSha": null,
+      "rerunOf": null,
+      "autoDeploy": false,
+      "versions": null,
       "origin": "archived",
       "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-d9sbs"
     },
@@ -165,6 +186,9 @@
       "startTime": "2026-12-10T15:58:15Z",
       "completionTime": "2026-12-10T15:58:49Z",
       "commitSha": null,
+      "rerunOf": null,
+      "autoDeploy": false,
+      "versions": null,
       "origin": "archived",
       "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-rjm7z"
     },
@@ -186,6 +210,9 @@
       "startTime": "2026-12-10T15:57:38Z",
       "completionTime": "2026-12-10T15:58:12Z",
       "commitSha": null,
+      "rerunOf": null,
+      "autoDeploy": false,
+      "versions": null,
       "origin": "archived",
       "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-kqzfj"
     },
@@ -207,6 +234,9 @@
       "startTime": "2026-12-10T15:41:56Z",
       "completionTime": "2026-12-10T15:42:54Z",
       "commitSha": null,
+      "rerunOf": null,
+      "autoDeploy": false,
+      "versions": null,
       "origin": "archived",
       "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-7e25"
     }

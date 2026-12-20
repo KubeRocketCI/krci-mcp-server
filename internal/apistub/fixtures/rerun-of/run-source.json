@@ -1,0 +1,45 @@
+{
+  "name": "build-my-app-main-lr45c",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "sourceBranch": null,
+  "changeNumber": null,
+  "changeUrl": null,
+  "author": null,
+  "type": "build",
+  "pipeline": "gitlab-go-gin-app-build-default",
+  "deployment": null,
+  "environment": null,
+  "status": "Cancelled",
+  "message": "PipelineRun \"build-my-app-main-lr45c\" was cancelled",
+  "startTime": "2026-12-18T12:39:03Z",
+  "completionTime": "2026-12-18T12:39:06Z",
+  "commitSha": null,
+  "rerunOf": null,
+  "autoDeploy": false,
+  "versions": null,
+  "origin": "archived",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-lr45c",
+  "results": [],
+  "tasks": [
+    {
+      "name": "fetch-repository",
+      "status": "Cancelled",
+      "message": "TaskRun \"build-my-app-main-lr45c-fetch-repository\" was cancelled. TaskRun cancelled as the PipelineRun it belongs to has been cancelled.",
+      "startTime": "2026-12-18T12:39:03Z",
+      "completionTime": "2026-12-18T12:39:05Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "clone",
+          "status": "Unknown",
+          "exitCode": null,
+          "startTime": null,
+          "completionTime": null
+        }
+      ]
+    }
+  ],
+  "failureCause": null
+}

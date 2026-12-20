@@ -18,6 +18,9 @@
       "startTime": "2026-12-11T15:56:08Z",
       "completionTime": "2026-12-11T15:57:44Z",
       "commitSha": null,
+      "rerunOf": null,
+      "autoDeploy": false,
+      "versions": null,
       "origin": "live",
       "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-dcgvr"
     },
@@ -39,6 +42,9 @@
       "startTime": "2026-12-11T14:46:44Z",
       "completionTime": "2026-12-11T14:48:29Z",
       "commitSha": null,
+      "rerunOf": null,
+      "autoDeploy": false,
+      "versions": null,
       "origin": "archived",
       "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-vfhwf"
     },
@@ -60,6 +66,9 @@
       "startTime": "2026-12-10T18:22:15Z",
       "completionTime": "2026-12-10T18:23:50Z",
       "commitSha": null,
+      "rerunOf": null,
+      "autoDeploy": false,
+      "versions": null,
       "origin": "archived",
       "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-k799x"
     }

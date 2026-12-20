@@ -259,6 +259,7 @@ func TestTheContractCheckFailsOnAnAnswerThatIsNotInTheContract(t *testing.T) {
 	run := `{"name": "r", "namespace": "n", "project": null, "branch": null, "sourceBranch": null, "changeNumber": null,
 	  "changeUrl": null, "author": null, "type": null, "pipeline": null, "deployment": null, "environment": null,
 	  "status": "Failed", "message": null, "startTime": null, "completionTime": null, "commitSha": null,
+	  "rerunOf": null, "autoDeploy": false, "versions": null,
 	  "origin": "live", "portalUrl": "https://portal.example.com/r"}`
 
 	tests := []struct {

@@ -54,6 +54,27 @@ func TestEachToolSchemaEqualsItsStoredCopy(t *testing.T) {
 	}
 }
 
+func TestThePipelineRunReadAndListDescriptionsNameRerunOfAndTheSourceRun(t *testing.T) {
+	t.Parallel()
+
+	api, _ := newStubAPI(t, respondJSON(http.StatusOK, `{}`))
+	tools := listTools(t, connect(t, api.URL, staticSource(t)))
+
+	rerunOfSentence := regexp.MustCompile("`rerunOf`[^.]*Source run[^.]*\\bnull\\b")
+
+	for _, name := range []string{"krci_get_pipeline_run", "krci_list_pipeline_runs"} {
+		if description := tools[name].Description; !rerunOfSentence.MatchString(description) {
+			t.Errorf("%s: no sentence names `rerunOf`, the Source run and null: %s", name, description)
+		}
+	}
+
+	archivedCaveat := regexp.MustCompile("archived item `rerunOf` can be null[^.]*`krci_get_pipeline_run`")
+	if description := tools["krci_list_pipeline_runs"].Description; !archivedCaveat.MatchString(description) {
+		t.Errorf("krci_list_pipeline_runs: no sentence says that an archived item can have a null `rerunOf` for a Rerun "+
+			"and sends to krci_get_pipeline_run: %s", description)
+	}
+}
+
 var (
 	glossaryCompounds = regexp.MustCompile("`[^`]*`|SAST issues?|SCA components?|SCA findings?|Dependency-Track")
 	avoidedWords      = regexp.MustCompile(`\b(?:[Ii]ssues?|[Vv]ulnerabilit(?:y|ies)|[Dd]ependenc(?:y|ies)|[Cc]omponents?)\b`)
