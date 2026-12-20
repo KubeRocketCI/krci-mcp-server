@@ -32,7 +32,7 @@
         "type": "string"
       },
       "task": {
-        "description": "The Task name as krci_get_pipeline_run gives it, not the TaskRun name.",
+        "description": "Task name: failureCause.task of either view or a Task of view full; not TaskRun name.",
         "type": "string"
       }
     },

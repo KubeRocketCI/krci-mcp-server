@@ -1,0 +1,19 @@
+{
+  "name": "r-build-my-app-main-q2gdh-4e6c",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "changeNumber": null,
+  "type": "build",
+  "deployment": null,
+  "environment": null,
+  "status": "Running",
+  "message": "Tasks Completed: 0 (Failed: 0, Cancelled 0), Incomplete: 12, Skipped: 0",
+  "startTime": "2026-12-20T17:12:01Z",
+  "completionTime": null,
+  "commitSha": null,
+  "gitTag": null,
+  "rerunOf": "build-my-app-main-q2gdh",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/r-build-my-app-main-q2gdh-4e6c",
+  "failureCause": null
+}

@@ -1,0 +1,23 @@
+{
+  "name": "review-my-app-main-zcr48",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "changeNumber": "5",
+  "type": "review",
+  "deployment": null,
+  "environment": null,
+  "status": "Failed",
+  "message": "Tasks Completed: 8 (Failed: 1, Cancelled 0), Skipped: 4",
+  "startTime": "2026-12-11T15:58:12Z",
+  "completionTime": "2026-12-11T15:58:42Z",
+  "commitSha": "170ec2eec669177805a63d172e5c5546d4dadb73",
+  "gitTag": null,
+  "rerunOf": null,
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/review-my-app-main-zcr48",
+  "failureCause": {
+    "task": "build",
+    "step": "golang",
+    "excerpt": "+ cd source\n+ make build\nCGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o go-binary main.go\n# gin-gonic/pkg/hello\npkg/hello/retry.go:5:9: undefined: maxRetries\nmake: *** [Makefile:29: build] Error 1"
+  }
+}

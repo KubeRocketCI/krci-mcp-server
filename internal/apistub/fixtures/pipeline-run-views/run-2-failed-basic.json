@@ -1,0 +1,23 @@
+{
+  "name": "build-my-app-b-main-fsqhj",
+  "namespace": "team-a",
+  "project": "my-app-b",
+  "branch": "main",
+  "changeNumber": null,
+  "type": "build",
+  "deployment": null,
+  "environment": null,
+  "status": "Failed",
+  "message": "Tasks Completed: 10 (Failed: 1, Cancelled 0), Skipped: 2",
+  "startTime": "2026-12-20T18:47:26Z",
+  "completionTime": "2026-12-20T18:49:00Z",
+  "commitSha": "e17a575e4953468a56769c74c1438b7a9ee7dcc7",
+  "gitTag": "main-20261220-184747",
+  "rerunOf": null,
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-b-main-fsqhj",
+  "failureCause": {
+    "task": "container-build",
+    "step": "build-and-push",
+    "excerpt": "INFO[0000] Retrieving image manifest public.ecr.aws/docker/library/alpine:3.22.4 \nINFO[0000] Retrieving image public.ecr.aws/docker/library/alpine:3.22.4 from registry public.ecr.aws \nerror building image: unable to complete operation after 0 attempts, last error: GET https://public.ecr.aws/v2/docker/library/alpine/manifests/sha256:a46b5c913cad8b1038883ec9aff6003b4a11fdae3229a8e9e3a68f757d724cef: TOOMANYREQUESTS: Rate exceeded"
+  }
+}

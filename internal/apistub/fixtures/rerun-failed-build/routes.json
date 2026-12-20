@@ -383,13 +383,27 @@
     "method": "GET",
     "path": "/rest/v1/pipelineruns/build-my-app-main-q2gdh",
     "queries": [
-      "",
-      "namespace=team-a"
+      "view=basic",
+      "namespace=team-a&view=basic"
+    ],
+    "status": 200,
+    "files": [
+      "run-3-failed-basic.json"
+    ],
+    "sequence": "build-my-app-main-q2gdh"
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-q2gdh",
+    "queries": [
+      "view=full",
+      "namespace=team-a&view=full"
     ],
     "status": 200,
     "files": [
       "run-3-failed.json"
-    ]
+    ],
+    "sequence": "build-my-app-main-q2gdh"
   },
   {
     "method": "POST",
@@ -408,12 +422,26 @@
     "method": "GET",
     "path": "/rest/v1/pipelineruns/r-build-my-app-main-q2gdh-4e6c",
     "queries": [
-      "",
-      "namespace=team-a"
+      "view=basic",
+      "namespace=team-a&view=basic"
+    ],
+    "status": 200,
+    "files": [
+      "run-rerun-basic.json"
+    ],
+    "sequence": "r-build-my-app-main-q2gdh-4e6c"
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/r-build-my-app-main-q2gdh-4e6c",
+    "queries": [
+      "view=full",
+      "namespace=team-a&view=full"
     ],
     "status": 200,
     "files": [
       "run-rerun.json"
-    ]
+    ],
+    "sequence": "r-build-my-app-main-q2gdh-4e6c"
   }
 ]

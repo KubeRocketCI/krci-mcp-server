@@ -16,6 +16,7 @@
   "startTime": "2026-12-12T07:57:58Z",
   "completionTime": null,
   "commitSha": null,
+  "gitTag": null,
   "rerunOf": null,
   "autoDeploy": false,
   "versions": null,

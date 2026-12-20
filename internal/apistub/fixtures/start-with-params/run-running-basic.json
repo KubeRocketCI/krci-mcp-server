@@ -1,0 +1,19 @@
+{
+  "name": "gitlab-run-autotests-run-tscs8",
+  "namespace": "team-a",
+  "project": null,
+  "branch": null,
+  "changeNumber": null,
+  "type": "tests",
+  "deployment": null,
+  "environment": null,
+  "status": "Running",
+  "message": "Tasks Completed: 0 (Failed: 0, Cancelled 0), Incomplete: 2, Skipped: 0",
+  "startTime": "2026-12-12T13:10:22Z",
+  "completionTime": null,
+  "commitSha": null,
+  "gitTag": null,
+  "rerunOf": null,
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/gitlab-run-autotests-run-tscs8",
+  "failureCause": null
+}

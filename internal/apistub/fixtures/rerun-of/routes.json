@@ -15,24 +15,52 @@
     "method": "GET",
     "path": "/rest/v1/pipelineruns/r-build-my-app-main-lr45c-1e5a",
     "queries": [
-      "",
-      "namespace=team-a"
+      "view=basic",
+      "namespace=team-a&view=basic"
+    ],
+    "status": 200,
+    "files": [
+      "run-rerun-basic.json"
+    ],
+    "sequence": "r-build-my-app-main-lr45c-1e5a"
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/r-build-my-app-main-lr45c-1e5a",
+    "queries": [
+      "view=full",
+      "namespace=team-a&view=full"
     ],
     "status": 200,
     "files": [
       "run-rerun.json"
-    ]
+    ],
+    "sequence": "r-build-my-app-main-lr45c-1e5a"
   },
   {
     "method": "GET",
     "path": "/rest/v1/pipelineruns/build-my-app-main-lr45c",
     "queries": [
-      "",
-      "namespace=team-a"
+      "view=basic",
+      "namespace=team-a&view=basic"
+    ],
+    "status": 200,
+    "files": [
+      "run-source-basic.json"
+    ],
+    "sequence": "build-my-app-main-lr45c"
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-lr45c",
+    "queries": [
+      "view=full",
+      "namespace=team-a&view=full"
     ],
     "status": 200,
     "files": [
       "run-source.json"
-    ]
+    ],
+    "sequence": "build-my-app-main-lr45c"
   }
 ]

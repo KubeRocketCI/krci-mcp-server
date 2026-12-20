@@ -1,0 +1,19 @@
+{
+  "name": "r-build-my-app-main-lr45c-1e5a",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "changeNumber": null,
+  "type": "build",
+  "deployment": null,
+  "environment": null,
+  "status": "Cancelled",
+  "message": "PipelineRun \"r-build-my-app-main-lr45c-1e5a\" was cancelled",
+  "startTime": "2026-12-18T12:39:11Z",
+  "completionTime": "2026-12-18T12:39:14Z",
+  "commitSha": null,
+  "gitTag": null,
+  "rerunOf": "build-my-app-main-lr45c",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/r-build-my-app-main-lr45c-1e5a",
+  "failureCause": null
+}

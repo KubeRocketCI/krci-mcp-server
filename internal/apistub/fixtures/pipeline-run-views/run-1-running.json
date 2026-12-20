@@ -1,0 +1,121 @@
+{
+  "name": "build-my-app-b-main-fsqhj",
+  "namespace": "team-a",
+  "project": "my-app-b",
+  "branch": "main",
+  "sourceBranch": null,
+  "changeNumber": null,
+  "changeUrl": null,
+  "author": null,
+  "type": "build",
+  "pipeline": "gitlab-go-gin-app-build-default",
+  "deployment": null,
+  "environment": null,
+  "status": "Running",
+  "message": "Tasks Completed: 3 (Failed: 0, Cancelled 0), Incomplete: 9, Skipped: 0",
+  "startTime": "2026-12-20T18:47:26Z",
+  "completionTime": null,
+  "commitSha": "e17a575e4953468a56769c74c1438b7a9ee7dcc7",
+  "gitTag": null,
+  "rerunOf": null,
+  "autoDeploy": false,
+  "versions": null,
+  "origin": "live",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-b-main-fsqhj",
+  "results": [],
+  "tasks": [
+    {
+      "name": "fetch-repository",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-20T18:47:26Z",
+      "completionTime": "2026-12-20T18:47:36Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "clone",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-20T18:47:36Z",
+          "completionTime": "2026-12-20T18:47:36Z"
+        }
+      ]
+    },
+    {
+      "name": "report-pipeline-start-to-gitlab",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-20T18:47:36Z",
+      "completionTime": "2026-12-20T18:47:42Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "set-status",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-20T18:47:41Z",
+          "completionTime": "2026-12-20T18:47:41Z"
+        }
+      ]
+    },
+    {
+      "name": "init-values",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-20T18:47:36Z",
+      "completionTime": "2026-12-20T18:47:41Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-values",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-20T18:47:41Z",
+          "completionTime": "2026-12-20T18:47:41Z"
+        }
+      ]
+    },
+    {
+      "name": "get-version",
+      "status": "Running",
+      "message": "Not all Steps in the Task have finished executing",
+      "startTime": "2026-12-20T18:47:42Z",
+      "completionTime": null,
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-timestamp",
+          "status": "Running",
+          "exitCode": null,
+          "startTime": "2026-12-20T18:47:46Z",
+          "completionTime": null
+        },
+        {
+          "name": "get-version",
+          "status": "Running",
+          "exitCode": null,
+          "startTime": "2026-12-20T18:47:46Z",
+          "completionTime": null
+        }
+      ]
+    },
+    {
+      "name": "get-cache",
+      "status": "Running",
+      "message": "Not all Steps in the Task have finished executing",
+      "startTime": "2026-12-20T18:47:37Z",
+      "completionTime": null,
+      "retries": 0,
+      "steps": [
+        {
+          "name": "get-cache",
+          "status": "Running",
+          "exitCode": null,
+          "startTime": "2026-12-20T18:47:42Z",
+          "completionTime": null
+        }
+      ]
+    }
+  ],
+  "failureCause": null
+}

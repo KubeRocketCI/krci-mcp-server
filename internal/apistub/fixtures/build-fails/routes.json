@@ -35,15 +35,31 @@
     "method": "GET",
     "path": "/rest/v1/pipelineruns/build-my-app-main-q2gdh",
     "queries": [
-      "",
-      "namespace=team-a"
+      "view=basic",
+      "namespace=team-a&view=basic"
+    ],
+    "status": 200,
+    "files": [
+      "run-1-running-basic.json",
+      "run-2-running-basic.json",
+      "run-3-failed-basic.json"
+    ],
+    "sequence": "build-my-app-main-q2gdh"
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-q2gdh",
+    "queries": [
+      "view=full",
+      "namespace=team-a&view=full"
     ],
     "status": 200,
     "files": [
       "run-1-running.json",
       "run-2-running.json",
       "run-3-failed.json"
-    ]
+    ],
+    "sequence": "build-my-app-main-q2gdh"
   },
   {
     "method": "GET",

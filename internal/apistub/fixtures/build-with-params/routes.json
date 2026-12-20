@@ -40,12 +40,26 @@
     "method": "GET",
     "path": "/rest/v1/pipelineruns/build-my-app-main-7xsdx",
     "queries": [
-      "",
-      "namespace=team-a"
+      "view=basic",
+      "namespace=team-a&view=basic"
+    ],
+    "status": 200,
+    "files": [
+      "run-running-basic.json"
+    ],
+    "sequence": "build-my-app-main-7xsdx"
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-7xsdx",
+    "queries": [
+      "view=full",
+      "namespace=team-a&view=full"
     ],
     "status": 200,
     "files": [
       "run-running.json"
-    ]
+    ],
+    "sequence": "build-my-app-main-7xsdx"
   }
 ]

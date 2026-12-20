@@ -1,6 +1,6 @@
 # MCP reads the basic view and waits within one request, with no server state
 
-Status: draft.
+Status: accepted for `view`; draft for `waitSeconds`.
 
 `krci_get_pipeline_run` sends `view=basic` by default. `view` is an AIP-157 view enum (`basic`, `full`) on the existing PipelineRun read route of the KubeRocketCI API; the contract default stays `full`, so the krci CLI and the Portal UI get the answer they get today. The `basic` view is defined in the contract and only gains fields. A model asks for `full` to diagnose.
 

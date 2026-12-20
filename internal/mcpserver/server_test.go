@@ -350,20 +350,40 @@ func TestEachToolIsOneRequestWithTheFieldsOfTheAPI(t *testing.T) {
 		{
 			name:      "each field",
 			tool:      "krci_get_pipeline_run",
-			arguments: map[string]any{"name": "review-my-app-x7k2p", "namespace": "team-a"},
-			want:      request{method: http.MethodGet, path: "/rest/v1/pipelineruns/review-my-app-x7k2p", query: "namespace=team-a"},
+			arguments: map[string]any{"name": "review-my-app-x7k2p", "namespace": "team-a", "view": "full"},
+			want: request{
+				method: http.MethodGet,
+				path:   "/rest/v1/pipelineruns/review-my-app-x7k2p",
+				query:  "namespace=team-a&view=full",
+			},
 		},
 		{
-			name:      "mandatory fields only",
+			name:      "mandatory fields only: the view basic",
 			tool:      "krci_get_pipeline_run",
 			arguments: map[string]any{"name": "review-my-app-x7k2p"},
-			want:      request{method: http.MethodGet, path: "/rest/v1/pipelineruns/review-my-app-x7k2p"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/pipelineruns/review-my-app-x7k2p", query: "view=basic"},
+		},
+		{
+			name:      "the view basic",
+			tool:      "krci_get_pipeline_run",
+			arguments: map[string]any{"name": "review-my-app-x7k2p", "view": "basic"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/pipelineruns/review-my-app-x7k2p", query: "view=basic"},
+		},
+		{
+			name:      "the view full",
+			tool:      "krci_get_pipeline_run",
+			arguments: map[string]any{"name": "review-my-app-x7k2p", "view": "full"},
+			want:      request{method: http.MethodGet, path: "/rest/v1/pipelineruns/review-my-app-x7k2p", query: "view=full"},
 		},
 		{
 			name:      "PipelineRun name with dots of 253 characters",
 			tool:      "krci_get_pipeline_run",
 			arguments: map[string]any{"name": "build.v2-" + strings.Repeat("a", 244)},
-			want:      request{method: http.MethodGet, path: "/rest/v1/pipelineruns/build.v2-" + strings.Repeat("a", 244)},
+			want: request{
+				method: http.MethodGet,
+				path:   "/rest/v1/pipelineruns/build.v2-" + strings.Repeat("a", 244),
+				query:  "view=basic",
+			},
 		},
 		{
 			name: "each field",
@@ -1321,6 +1341,9 @@ func TestInputThatFailsTheInputSchemaIsAnIsErrorResultWithNoRequest(t *testing.T
 	}{
 		{"no name", "krci_get_pipeline_run", map[string]any{}},
 		{"null namespace", "krci_get_pipeline_run", map[string]any{"name": "review-my-app-x7k2p", "namespace": nil}},
+		{"a view that is no view", "krci_get_pipeline_run", map[string]any{"name": "review-my-app-x7k2p", "view": "summary"}},
+		{"a view in upper case", "krci_get_pipeline_run", map[string]any{"name": "review-my-app-x7k2p", "view": "FULL"}},
+		{"null view", "krci_get_pipeline_run", map[string]any{"name": "review-my-app-x7k2p", "view": nil}},
 		{"no task", "krci_get_pipeline_run_logs", map[string]any{"name": "review-my-app-x7k2p"}},
 		{"no project", "krci_start_build", map[string]any{"branch": "main"}},
 		{"no branch", "krci_start_build", map[string]any{"project": "my-app"}},

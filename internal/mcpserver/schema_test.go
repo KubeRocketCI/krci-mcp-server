@@ -75,6 +75,34 @@ func TestThePipelineRunReadAndListDescriptionsNameRerunOfAndTheSourceRun(t *test
 	}
 }
 
+func TestTheLogsToolNamesTheFailedTaskOfEachViewAndTheTasksOfTheViewFullAsTheSourceOfATaskName(t *testing.T) {
+	t.Parallel()
+
+	api, _ := newStubAPI(t, respondJSON(http.StatusOK, `{}`))
+	tools := listTools(t, connect(t, api.URL, staticSource(t)))
+
+	raw, err := json.Marshal(tools["krci_get_pipeline_run_logs"].InputSchema)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var input struct {
+		Properties map[string]struct {
+			Description string `json:"description"`
+		} `json:"properties"`
+	}
+	if err := json.Unmarshal(raw, &input); err != nil {
+		t.Fatal(err)
+	}
+
+	description := input.Properties["task"].Description
+	for _, source := range []string{`failureCause\.task of either view`, `a Task of view full`} {
+		if !regexp.MustCompile(source).MatchString(description) {
+			t.Errorf("the description of task does not name the source %q of a Task name: %q", source, description)
+		}
+	}
+}
+
 var (
 	glossaryCompounds = regexp.MustCompile("`[^`]*`|SAST issues?|SCA components?|SCA findings?|Dependency-Track")
 	avoidedWords      = regexp.MustCompile(`\b(?:[Ii]ssues?|[Vv]ulnerabilit(?:y|ies)|[Dd]ependenc(?:y|ies)|[Cc]omponents?)\b`)

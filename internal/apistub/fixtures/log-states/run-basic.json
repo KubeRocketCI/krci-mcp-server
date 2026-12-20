@@ -1,0 +1,23 @@
+{
+  "name": "review-my-app-main-vk7ht",
+  "namespace": "team-a",
+  "project": "my-app",
+  "branch": "main",
+  "changeNumber": "4",
+  "type": "review",
+  "deployment": null,
+  "environment": null,
+  "status": "Failed",
+  "message": "Tasks Completed: 8 (Failed: 1, Cancelled 0), Skipped: 4",
+  "startTime": "2026-12-11T15:56:35Z",
+  "completionTime": "2026-12-11T15:57:09Z",
+  "commitSha": "e9cf1dd765e55650c8b0e948b691ef4eaf551f90",
+  "gitTag": null,
+  "rerunOf": null,
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/review-my-app-main-vk7ht",
+  "failureCause": {
+    "task": "build",
+    "step": "golang",
+    "excerpt": "+ cd source\n+ make build\nCGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o go-binary main.go\n+ make test\ngo test ./... -coverprofile coverage.out\nok  \tgin-gonic\t0.101s\tcoverage: 66.7% of statements\n--- FAIL: TestHello (0.01s)\n    hello_test.go:8: expected \"Hello, World!\", but got Hello, KubeRocketCI!\nFAIL\ncoverage: 100.0% of statements\nFAIL\tgin-gonic/pkg/hello\t0.071s\nFAIL\nmake: *** [Makefile:23: test] Error 1"
+  }
+}
