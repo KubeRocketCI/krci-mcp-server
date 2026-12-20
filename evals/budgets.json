@@ -70,5 +70,13 @@
   "17-rerun-failed-build": {
     "claude-haiku-5-5": 33387,
     "claude-sonnet-5-5": 47891
+  },
+  "18-build-wait-succeeded": {
+    "claude-haiku-5-5": 33394,
+    "claude-sonnet-5-5": 32918
+  },
+  "19-wait-timeout-resume": {
+    "claude-haiku-5-5": 56243,
+    "claude-sonnet-5-5": 44259
   }
 }

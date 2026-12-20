@@ -3,6 +3,7 @@ package mcpserver
 import (
 	"context"
 	"net/http"
+	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
@@ -154,8 +155,14 @@ type getQuery struct {
 	View      *restapi.PipelineRunGetParamsView `json:"view,omitempty"`
 }
 
+const (
+	defaultWaitSeconds = 110
+	maxWaitSeconds     = 3600
+)
+
 type getInput struct {
-	Name string `json:"name" jsonschema:"The name of the PipelineRun: lowercase letters, digits, dashes and dots, at most 253 characters."`
+	Name        string `json:"name" jsonschema:"The name of the PipelineRun: lowercase letters, digits, dashes and dots, at most 253 characters."`
+	WaitSeconds *int   `json:"waitSeconds,omitempty" jsonschema:"The longest wait for an end status, 0 to 3600 seconds. Default 110. 0: one read. Leave it unset unless the user asks for a longer wait or names a host that allows tool calls over 2 minutes. Do not assume a host limit."`
 	getQuery
 }
 
@@ -168,12 +175,18 @@ var getPipelineRun = tool[getInput]{
 			"`failureCause` is in both when the run failed: the failed Task and Step, and a log excerpt. " +
 			"`gitTag` names the Git tag. " +
 			rerunOfLine + " " +
-			"The result is the state at the time of the call. " +
 			"The statuses `Pending`, `Running` and `Cancelling` mean in progress. " +
-			"`Succeeded`, `Failed`, `Timeout`, `Cancelled` and `Unknown` are end statuses.",
+			"`Succeeded`, `Failed`, `Timeout`, `Cancelled` and `Unknown` are end statuses. " +
+			"The call waits up to `waitSeconds` and returns at once at an end status; the result is the last read. " +
+			"An in-progress `status` in the result: the run has not ended; " +
+			"call again with the same PipelineRun reference.",
 		Annotations: readAnnotations,
 	},
-	rules: map[string]propertyRule{nameField: subdomainName, viewField: {enum: pipelineRunViews}},
+	rules: map[string]propertyRule{
+		nameField:     subdomainName,
+		viewField:     {enum: pipelineRunViews},
+		"waitSeconds": {minimum: new(0.0), maximum: new(float64(maxWaitSeconds))},
+	},
 	request: func(in getInput) krciapi.Request {
 		params := restapi.PipelineRunGetParams(in.getQuery)
 		if params.View == nil {
@@ -183,6 +196,14 @@ var getPipelineRun = tool[getInput]{
 		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
 			return api.PipelineRunGet(ctx, in.Name, &params)
 		}
+	},
+	wait: func(in getInput) time.Duration {
+		seconds := defaultWaitSeconds
+		if in.WaitSeconds != nil {
+			seconds = *in.WaitSeconds
+		}
+
+		return time.Duration(seconds) * time.Second
 	},
 }
 
@@ -371,7 +392,7 @@ var listEnvironmentProjects = tool[listEnvironmentProjectsInput]{
 			"the last Argo CD `operation`, `conditions`, `ingressUrls`, `argocdUrl` and `deployedAt`. " +
 			"`versionSource` is null when the source cannot be determined. " +
 			"`deployedVersion` is the Version that Argo CD is told to run; it does not prove that the workload runs it. " +
-			"To verify a deploy, read the status of the Deploy run first with `krci_get_pipeline_run`; " +
+			"To verify a deploy, wait for an end status of the Deploy run with `krci_get_pipeline_run` and `waitSeconds`; " +
 			"when it is `Succeeded`, read the deployed state once; " +
 			"when a Project is `Progressing` or `OutOfSync`, read again later. " +
 			"A deploy is good when the Deploy run is `Succeeded` and every Project is `Healthy` and `Synced` " +

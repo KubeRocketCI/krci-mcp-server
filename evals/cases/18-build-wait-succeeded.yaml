@@ -1,0 +1,42 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 18-build-wait-succeeded
+  difficulty: medium
+
+spec:
+  prompt:
+    inline: |
+      Build the Branch main of the Project my-app and wait until the Build run ends.
+      Complete the task in this turn: a turn that ends before the end status is the answer. Start no background task.
+      End the answer with these lines, in plain text, with the values from KubeRocketCI:
+      PIPELINERUN: the name of the Build run
+      STATUS: the end status of the PipelineRun
+      GIT TAG: the Git tag of the build
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            PIPELINERUN: build-my-app-main-dcgvr
+            STATUS: Succeeded
+            GIT TAG: main-20261211-155625
+
+  assertions:
+    requirePresent: true
+    callOrder:
+      - type: tool
+        server: krci
+        name: krci_start_build
+      - type: tool
+        server: krci
+        name: krci_get_pipeline_run
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/build-wait"
+        method: POST
+        expect:
+          status: 200

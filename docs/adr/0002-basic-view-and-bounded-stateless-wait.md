@@ -1,10 +1,10 @@
 # MCP reads the basic view and waits within one request, with no server state
 
-Status: accepted for `view`; draft for `waitSeconds`.
+Status: accepted.
 
 `krci_get_pipeline_run` sends `view=basic` by default. `view` is an AIP-157 view enum (`basic`, `full`) on the existing PipelineRun read route of the KubeRocketCI API; the contract default stays `full`, so the krci CLI and the Portal UI get the answer they get today. The `basic` view is defined in the contract and only gains fields. A model asks for `full` to diagnose.
 
-`krci_get_pipeline_run` waits up to `waitSeconds`: default 110, maximum 3,600; 0 reads once. The server reads `GET /pipelineruns/{name}?view=basic` every 10 seconds, as `krci pipelinerun get --wait` does, sends a progress notification every 30 seconds, retries transient reads until the deadline, and returns the route answer at an end status or at the deadline; an in-progress `status` at the deadline means the run has not ended, with no extra field. The server keeps no state between calls: a resume is a new call with the PipelineRun reference.
+`krci_get_pipeline_run` waits up to `waitSeconds`: default 110, maximum 3,600; 0 reads once. The server reads `GET /pipelineruns/{name}` with the `view` of the call every 10 seconds, as `krci pipelinerun get --wait` does, sends a progress notification every 30 seconds, retries transient reads until the deadline, and returns the route answer at an end status or at the deadline; an in-progress `status` at the deadline means the run has not ended, with no extra field. The server keeps no state between calls: a resume is a new call with the PipelineRun reference.
 
 ## Considered Options
 

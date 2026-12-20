@@ -152,6 +152,8 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 	}
 
 	arguments["name"] = strings.TrimPrefix(rest, "/")
+	// One read for each file of a sequence.
+	arguments["waitSeconds"] = 0
 
 	return "krci_get_pipeline_run", arguments
 }

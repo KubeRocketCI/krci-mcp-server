@@ -107,7 +107,7 @@ func TestTheEnvironmentProjectsDescriptionHoldsTheVerifyRule(t *testing.T) {
 	description := listTools(t, connect(t, api.URL, staticSource(t)))["krci_list_environment_projects"].Description
 
 	sentences := map[string]string{
-		"the Deploy run is read first":     "`krci_get_pipeline_run`",
+		"a wait for the Deploy run first":  "verify a deploy, wait for an end status of the Deploy run with `krci_get_pipeline_run` and `waitSeconds`",
 		"one read after Succeeded":         "`Succeeded`[^.]*once",
 		"a read again on Progressing":      "`Progressing` or `OutOfSync`[^.]*again later",
 		"the definition of a good deploy":  "good when[^.]*`Succeeded`[^.]*`Healthy`[^.]*`Synced`[^.]*`deployedVersion`[^.]*requested Version",

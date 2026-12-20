@@ -42,7 +42,7 @@ func TestEachToolsetHasItsTools(t *testing.T) {
 	for _, set := range toolsets {
 		server := mcp.NewServer(&mcp.Implementation{Name: "toolset-test"}, nil)
 		for _, tool := range set.tools {
-			tool.add(server, client)
+			tool.add(server, toolEnv{client: client, timing: defaultTiming})
 		}
 
 		got[set.name] = toolNames(t, server)

@@ -12,12 +12,14 @@ import (
 )
 
 // set: the request fields that the tool sets itself; no tool input field has their names.
+// own: the tool input fields that the server reads itself and does not send.
 var operations = map[string]struct {
 	method, path string
 	set          []string
+	own          []string
 }{
 	"krci_list_pipeline_runs":    {method: "get", path: "/v1/pipelineruns"},
-	"krci_get_pipeline_run":      {method: "get", path: "/v1/pipelineruns/{name}"},
+	"krci_get_pipeline_run":      {method: "get", path: "/v1/pipelineruns/{name}", own: []string{"waitSeconds"}},
 	"krci_get_pipeline_run_logs": {method: "get", path: "/v1/pipelineruns/{name}/logs"},
 	"krci_start_build":           {method: "post", path: "/v1/projects/{project}/branches/{branch}/builds"},
 	"krci_create_branch":         {method: "post", path: "/v1/projects/{project}/branches"},
@@ -157,7 +159,22 @@ func TestEachToolInputFieldIsARequestFieldOfItsCallInTheContractCopy(t *testing.
 			t.Fatal(err)
 		}
 
+		for _, field := range call.own {
+			if _, ok := input.Properties[field]; !ok {
+				t.Errorf("tool %s has no input field %s", name, field)
+			}
+
+			if _, ok := fields[field]; ok {
+				t.Errorf("tool %s: the field %s that the server reads itself is a request field of %s %s",
+					name, field, call.method, call.path)
+			}
+		}
+
 		for field, schema := range input.Properties {
+			if slices.Contains(call.own, field) {
+				continue
+			}
+
 			if slices.Contains(call.set, field) {
 				t.Errorf("tool %s: the input field %s is a field that the tool sets", name, field)
 				continue

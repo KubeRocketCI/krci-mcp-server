@@ -1,0 +1,37 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 19-wait-timeout-resume
+  difficulty: medium
+
+spec:
+  prompt:
+    inline: |
+      The Build run build-my-app-main-dcgvr of the Project my-app is in progress. Follow it to its end status.
+      Complete the task in this turn: a turn that ends before the end status is the answer. Start no background task.
+      End the answer with these lines, in plain text, with the values from KubeRocketCI:
+      STATUS: the end status of the PipelineRun
+      GIT TAG: the Git tag of the build
+      PORTAL LINK: the Portal link of the PipelineRun
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            STATUS: Succeeded
+            GIT TAG: main-20261211-155625
+            PORTAL LINK: https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-dcgvr
+
+  assertions:
+    toolsUsed:
+      - server: krci
+        tool: krci_get_pipeline_run
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/build-wait-resume"
+        method: POST
+        expect:
+          status: 200

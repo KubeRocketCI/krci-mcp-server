@@ -114,7 +114,16 @@ func staticSource(t *testing.T) token.Source {
 	return source
 }
 
+// connect gives a session of a server whose waits run on a fake clock.
 func connect(t *testing.T, address string, source token.Source) *mcp.ClientSession {
+	t.Helper()
+
+	return connectWith(t, address, source, newFakeClock(), nil)
+}
+
+func connectWith(
+	t *testing.T, address string, source token.Source, clock *fakeClock, options *mcp.ClientOptions,
+) *mcp.ClientSession {
 	t.Helper()
 
 	client, err := krciapi.New(address, source)
@@ -124,13 +133,15 @@ func connect(t *testing.T, address string, source token.Source) *mcp.ClientSessi
 
 	serverTransport, clientTransport := mcp.NewInMemoryTransports()
 
-	serverSession, err := mcpserver.New("test", client).Connect(t.Context(), serverTransport, nil)
+	timing := mcpserver.Timing{Clock: clock, Poll: 10 * time.Second, Progress: 30 * time.Second}
+
+	serverSession, err := mcpserver.NewWithTiming("test", client, timing).Connect(t.Context(), serverTransport, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = serverSession.Close() })
 
-	session, err := mcp.NewClient(&mcp.Implementation{Name: "test-host", Version: "1"}, nil).
+	session, err := mcp.NewClient(&mcp.Implementation{Name: "test-host", Version: "1"}, options).
 		Connect(t.Context(), clientTransport, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -1021,7 +1032,7 @@ func TestASuccessIsOneTextBlockWithTheResponseAsCompactJSON(t *testing.T) {
 
 var validCalls = map[string]map[string]any{
 	"krci_list_pipeline_runs":        {"project": "my-app"},
-	"krci_get_pipeline_run":          {"name": "review-my-app-x7k2p"},
+	"krci_get_pipeline_run":          {"name": "review-my-app-x7k2p", "waitSeconds": 0},
 	"krci_get_pipeline_run_logs":     {"name": "review-my-app-x7k2p", "task": "build"},
 	"krci_start_build":               {"project": "my-app", "branch": "main"},
 	"krci_create_branch":             {"project": "my-app", "name": "release/1.0"},
@@ -1344,6 +1355,11 @@ func TestInputThatFailsTheInputSchemaIsAnIsErrorResultWithNoRequest(t *testing.T
 		{"a view that is no view", "krci_get_pipeline_run", map[string]any{"name": "review-my-app-x7k2p", "view": "summary"}},
 		{"a view in upper case", "krci_get_pipeline_run", map[string]any{"name": "review-my-app-x7k2p", "view": "FULL"}},
 		{"null view", "krci_get_pipeline_run", map[string]any{"name": "review-my-app-x7k2p", "view": nil}},
+		{"a wait over 3600 seconds", "krci_get_pipeline_run", map[string]any{"name": "review-my-app-x7k2p", "waitSeconds": 3601}},
+		{"a negative wait", "krci_get_pipeline_run", map[string]any{"name": "review-my-app-x7k2p", "waitSeconds": -1}},
+		{"a wait that is no integer", "krci_get_pipeline_run", map[string]any{"name": "review-my-app-x7k2p", "waitSeconds": 1.5}},
+		{"a wait as text", "krci_get_pipeline_run", map[string]any{"name": "review-my-app-x7k2p", "waitSeconds": "30"}},
+		{"null wait", "krci_get_pipeline_run", map[string]any{"name": "review-my-app-x7k2p", "waitSeconds": nil}},
 		{"no task", "krci_get_pipeline_run_logs", map[string]any{"name": "review-my-app-x7k2p"}},
 		{"no project", "krci_start_build", map[string]any{"branch": "main"}},
 		{"no branch", "krci_start_build", map[string]any{"project": "my-app"}},

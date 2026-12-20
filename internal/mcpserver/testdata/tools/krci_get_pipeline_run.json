@@ -5,7 +5,7 @@
     "readOnlyHint": true,
     "title": "Get a PipelineRun"
   },
-  "description": "Reads one PipelineRun of KubeRocketCI by its PipelineRun reference, live or archived. `basic` (default) is for status and follow-up; `full` adds Tasks, Steps and results to diagnose. `failureCause` is in both when the run failed: the failed Task and Step, and a log excerpt. `gitTag` names the Git tag. `rerunOf` is the name of the Source run of a Rerun, or null. The result is the state at the time of the call. The statuses `Pending`, `Running` and `Cancelling` mean in progress. `Succeeded`, `Failed`, `Timeout`, `Cancelled` and `Unknown` are end statuses.",
+  "description": "Reads one PipelineRun of KubeRocketCI by its PipelineRun reference, live or archived. `basic` (default) is for status and follow-up; `full` adds Tasks, Steps and results to diagnose. `failureCause` is in both when the run failed: the failed Task and Step, and a log excerpt. `gitTag` names the Git tag. `rerunOf` is the name of the Source run of a Rerun, or null. The statuses `Pending`, `Running` and `Cancelling` mean in progress. `Succeeded`, `Failed`, `Timeout`, `Cancelled` and `Unknown` are end statuses. The call waits up to `waitSeconds` and returns at once at an end status; the result is the last read. An in-progress `status` in the result: the run has not ended; call again with the same PipelineRun reference.",
   "inputSchema": {
     "additionalProperties": false,
     "properties": {
@@ -25,6 +25,12 @@
           "full"
         ],
         "type": "string"
+      },
+      "waitSeconds": {
+        "description": "The longest wait for an end status, 0 to 3600 seconds. Default 110. 0: one read. Leave it unset unless the user asks for a longer wait or names a host that allows tool calls over 2 minutes. Do not assume a host limit.",
+        "maximum": 3600,
+        "minimum": 0,
+        "type": "integer"
       }
     },
     "required": [

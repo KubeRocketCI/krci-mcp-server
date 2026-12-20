@@ -21,15 +21,21 @@ const instructions = "Rules that the KubeRocketCI tools share:\n" +
 	"A cursor is valid only with the same other inputs as the call that gave it.\n"
 
 func New(version string, client *krciapi.Client) *mcp.Server {
+	return newServer(version, client, defaultTiming)
+}
+
+func newServer(version string, client *krciapi.Client, timing timing) *mcp.Server {
 	server := mcp.NewServer(&mcp.Implementation{
 		Name:    name,
 		Title:   "KubeRocketCI",
 		Version: version,
 	}, &mcp.ServerOptions{Instructions: instructions})
 
+	env := toolEnv{client: client, timing: timing}
+
 	for _, set := range toolsets {
 		for _, t := range set.tools {
-			t.add(server, client)
+			t.add(server, env)
 		}
 	}
 
