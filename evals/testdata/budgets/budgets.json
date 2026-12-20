@@ -1,0 +1,8 @@
+{
+  "01-over-on-both": {"model-a": 12000, "model-b": 20000},
+  "02-over-on-one": {"model-a": 12000, "model-b": 20000},
+  "03-within": {"model-a": 12000, "model-b": 20000},
+  "04-no-budget-on-b": {"model-a": 12000},
+  "05-no-tokens": {"model-a": 12000, "model-b": 20000},
+  "06-equal-to-budget": {"model-a": 12000, "model-b": 20000}
+}

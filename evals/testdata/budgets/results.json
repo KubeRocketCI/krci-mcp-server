@@ -1,0 +1,22 @@
+{
+  "runner": "fake 0",
+  "agent": "Claude Code",
+  "models": {
+    "model-a": [
+      {"case": "01-over-on-both", "tokens": 12001},
+      {"case": "02-over-on-one", "tokens": 12001},
+      {"case": "03-within", "tokens": 9000},
+      {"case": "04-no-budget-on-b", "tokens": 12001},
+      {"case": "05-no-tokens", "tokens": null},
+      {"case": "06-equal-to-budget", "tokens": 12000}
+    ],
+    "model-b": [
+      {"case": "01-over-on-both", "tokens": 20001},
+      {"case": "02-over-on-one", "tokens": 19000},
+      {"case": "03-within", "tokens": 15000},
+      {"case": "04-no-budget-on-b", "tokens": 1},
+      {"case": "05-no-tokens", "tokens": null},
+      {"case": "06-equal-to-budget", "tokens": 20000}
+    ]
+  }
+}

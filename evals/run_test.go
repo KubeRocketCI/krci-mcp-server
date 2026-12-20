@@ -84,9 +84,11 @@ func newEvalRun(t *testing.T, models ...string) *evalRun {
 		}
 	}
 
-	for _, file := range []string{"run.sh", "results.jq", "eval.yaml"} {
+	for _, file := range []string{"run.sh", "results.jq", "budgets.jq", "eval.yaml"} {
 		copyFile(t, file, filepath.Join(run.evals, file))
 	}
+
+	copyFile(t, filepath.Join("testdata", "run", "budgets.json"), filepath.Join(run.evals, "budgets.json"))
 
 	cases, err := filepath.Glob(filepath.Join("cases", "*.yaml"))
 	if err != nil {
@@ -151,6 +153,19 @@ func newEvalRun(t *testing.T, models ...string) *evalRun {
 	run.cmd.WaitDelay = 5 * time.Second
 
 	return run
+}
+
+func (r *evalRun) writeBudgets(t *testing.T, budgets map[string]map[string]int) {
+	t.Helper()
+
+	raw, err := json.Marshal(budgets)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := os.WriteFile(filepath.Join(r.evals, "budgets.json"), raw, 0o644); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func (r *evalRun) setenv(name, value string) {
@@ -414,6 +429,125 @@ func TestTheRunWithEvalArgsPassesThemAndWritesNoResultFile(t *testing.T) {
 
 	if _, err := os.Stat(filepath.Join(run.evals, "results.json")); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("results.json: %v, want no file", err)
+	}
+}
+
+// The fake mcpchecker gives 5200 tokens for 03-build-passes and 9410 for 04-build-fails on each model.
+func TestTheRunFailsAfterTheResultFileWhenACaseIsOverItsBudgetOnEachModel(t *testing.T) {
+	run := newEvalRun(t, "model-a", "model-b")
+	run.writeBudgets(t, map[string]map[string]int{
+		"03-build-passes": {"model-a": 6000, "model-b": 6000},
+		"04-build-fails":  {"model-a": 9000, "model-b": 9409},
+	})
+
+	if code := run.exec(t); code == 0 {
+		t.Fatalf("exit code 0, want another\n%s", run.output())
+	}
+
+	if want := "OVER BUDGET 04-build-fails: model-a 9410 > 9000; model-b 9410 > 9409\n"; !strings.Contains(run.stderr.String(), want) {
+		t.Errorf("no message %q\n%s", want, run.output())
+	}
+
+	if strings.Contains(run.stderr.String(), "03-build-passes") {
+		t.Errorf("a message about a case within its budget\n%s", run.output())
+	}
+
+	if _, err := os.Stat(filepath.Join(run.evals, "results.json")); err != nil {
+		t.Errorf("results.json: %v\n%s", err, run.output())
+	}
+}
+
+func TestTheRunPassesWhenACaseIsOverItsBudgetOnOneModelOnly(t *testing.T) {
+	run := newEvalRun(t, "model-a", "model-b")
+	run.writeBudgets(t, map[string]map[string]int{
+		"03-build-passes": {"model-a": 6000, "model-b": 6000},
+		"04-build-fails":  {"model-a": 9000, "model-b": 9410},
+	})
+
+	if code := run.exec(t); code != 0 {
+		t.Fatalf("exit code %d, want 0\n%s", code, run.output())
+	}
+}
+
+func TestTheRunFailsWhenACaseHasNoBudgetOnAModel(t *testing.T) {
+	run := newEvalRun(t, "model-a", "model-b")
+	run.writeBudgets(t, map[string]map[string]int{
+		"03-build-passes": {"model-a": 6000, "model-b": 6000},
+		"04-build-fails":  {"model-a": 10000},
+	})
+
+	if code := run.exec(t); code == 0 {
+		t.Fatalf("exit code 0, want another\n%s", run.output())
+	}
+
+	if want := "NO BUDGET 04-build-fails model-b\n"; !strings.Contains(run.stderr.String(), want) {
+		t.Errorf("no message %q\n%s", want, run.output())
+	}
+}
+
+func TestTheRunFailsWhenThereIsNoBudgetFile(t *testing.T) {
+	run := newEvalRun(t, "model-a", "model-b")
+
+	if err := os.Remove(filepath.Join(run.evals, "budgets.json")); err != nil {
+		t.Fatal(err)
+	}
+
+	if code := run.exec(t); code == 0 {
+		t.Fatalf("exit code 0, want another\n%s", run.output())
+	}
+
+	if want := "evals/budgets.json does not exist."; !strings.Contains(run.stderr.String(), want) {
+		t.Errorf("no message %q\n%s", want, run.output())
+	}
+
+	if _, err := os.Stat(filepath.Join(run.evals, "results.json")); err != nil {
+		t.Errorf("results.json: %v\n%s", err, run.output())
+	}
+}
+
+func TestTheRunStopsBeforeEachModelWhenTheBudgetFileIsNotCaseThenModelToANumber(t *testing.T) {
+	for name, content := range map[string]string{
+		"not JSON":             `{"03-build-passes": `,
+		"an array":             `[]`,
+		"a case with a number": `{"03-build-passes": 6000}`,
+		"a budget as text":     `{"03-build-passes": {"model-a": "6000"}}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			run := newEvalRun(t, "model-a", "model-b")
+
+			if err := os.WriteFile(filepath.Join(run.evals, "budgets.json"), []byte(content), 0o644); err != nil {
+				t.Fatal(err)
+			}
+
+			if code := run.exec(t); code == 0 {
+				t.Fatalf("exit code 0, want another\n%s", run.output())
+			}
+
+			if want := "evals/budgets.json must be an object: case, then model, to a number of tokens."; !strings.Contains(run.stderr.String(), want) {
+				t.Errorf("no message %q\n%s", want, run.output())
+			}
+
+			if started, _ := filepath.Glob(filepath.Join(run.marks, "*.started")); len(started) != 0 {
+				t.Errorf("models started: %v", started)
+			}
+		})
+	}
+}
+
+func TestTheRunWithEvalArgsChecksTheBudgets(t *testing.T) {
+	run := newEvalRun(t, "model-a", "model-b")
+	run.setenv("EVAL_ARGS", "--run 04")
+	run.writeBudgets(t, map[string]map[string]int{
+		"03-build-passes": {"model-a": 6000, "model-b": 6000},
+		"04-build-fails":  {"model-a": 9000, "model-b": 9000},
+	})
+
+	if code := run.exec(t); code == 0 {
+		t.Fatalf("exit code 0, want another\n%s", run.output())
+	}
+
+	if want := "OVER BUDGET 04-build-fails: model-a 9410 > 9000; model-b 9410 > 9000\n"; !strings.Contains(run.stderr.String(), want) {
+		t.Errorf("no message %q\n%s", want, run.output())
 	}
 }
 

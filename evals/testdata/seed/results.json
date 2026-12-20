@@ -1,0 +1,16 @@
+{
+  "runner": "fake 0",
+  "agent": "Claude Code",
+  "models": {
+    "model-a": [
+      {"case": "01-first", "correct": true, "tokens": 10000},
+      {"case": "02-second", "correct": true, "tokens": 5001},
+      {"case": "03-failed", "correct": false, "tokens": 7000}
+    ],
+    "model-b": [
+      {"case": "01-first", "correct": true, "tokens": 20000},
+      {"case": "02-second", "correct": true, "tokens": 3},
+      {"case": "03-failed", "correct": false, "tokens": null}
+    ]
+  }
+}

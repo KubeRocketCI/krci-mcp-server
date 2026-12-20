@@ -61,6 +61,13 @@ if [ "$host" = "$EVAL_STUB_ADDR" ] || [ -z "$port" ] || [ $((port + ${#models[@]
   exit 1
 fi
 
+# jq orders a string above a number: a text budget is never over.
+if [ -f "$evals/budgets.json" ] \
+  && ! jq -e 'type == "object" and all(.[]; type == "object" and all(.[]; type == "number"))' "$evals/budgets.json" > /dev/null 2>&1; then
+  echo "evals/budgets.json must be an object: case, then model, to a number of tokens." >&2
+  exit 1
+fi
+
 mkdir -p "$out" "$EVAL_AGENT_DIR"
 # Absolute: each model run changes its working directory.
 agent_dir="$(cd "$EVAL_AGENT_DIR" && pwd)"
@@ -244,17 +251,41 @@ if [ -n "$failed" ]; then
   exit 1
 fi
 
+# Key: the model, the directory name of the records file. Order: EVAL_MODELS.
+results="$(jq -n --arg runner "$EVAL_RUNNER" '
+  {runner: $runner, agent: "Claude Code", models: (reduce inputs as $records ({}; . + {(input_filename | split("/") | .[-2]): $records}))}
+' "${records[@]}")"
+
 if [ -n "${EVAL_ARGS:-}" ]; then
   echo "EVAL_ARGS is set: evals/results.json is not written. Records: $out/<model>/records.json"
-  jq -e -s 'add | length > 0 and all(.correct)' "${records[@]}" > /dev/null
-  exit
+else
+  printf '%s\n' "$results" > "$evals/results.json"
 fi
 
-# Key: the model, the directory name of the records file. Order: EVAL_MODELS.
-jq -n --arg runner "$EVAL_RUNNER" '
-  {runner: $runner, agent: "Claude Code", models: (reduce inputs as $records ({}; . + {(input_filename | split("/") | .[-2]): $records}))}
-' "${records[@]}" > "$evals/results.json"
+budgets='{}'
+if [ -f "$evals/budgets.json" ]; then
+  budgets="$(< "$evals/budgets.json")"
+fi
 
-jq -r '.models | to_entries[] | .key as $model | .value[] | [$model, .case, (if .correct then "correct" else "NOT CORRECT" end), "\(.toolCalls) tool calls", "\(.tokens) tokens"] | @tsv' "$evals/results.json"
+jq -r --argjson budgets "$budgets" '
+  .models | to_entries[] | .key as $model | .value[]
+  | [$model, .case, (if .correct then "correct" else "NOT CORRECT" end), "\(.turns) turns", "\(.toolCalls) tool calls", "\(.tokens) tokens", "budget \($budgets[.case][$model])"]
+  | @tsv' <<< "$results"
 
-jq -e '[.models[][] | .correct] | all' "$evals/results.json" > /dev/null
+status=0
+
+jq -e '[.models[][] | .correct] | length > 0 and all' <<< "$results" > /dev/null || status=1
+
+if [ ! -f "$evals/budgets.json" ]; then
+  echo "evals/budgets.json does not exist. Set it from a full run: make eval-budgets." >&2
+  status=1
+else
+  problems="$(jq -r --argjson budgets "$budgets" -f "$evals/budgets.jq" <<< "$results")"
+
+  if [ -n "$problems" ]; then
+    printf '%s\n' "$problems" >&2
+    status=1
+  fi
+fi
+
+exit "$status"

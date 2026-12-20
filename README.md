@@ -288,7 +288,8 @@ volumes:
 | `make generate` | Copy the API contract at `PORTAL_API_VERSION`, generate the client |
 | `make verify-spec` | Fail if the contract copy or the generated client is not current |
 | `make tool-schemas` | Write the stored tool schemas; run `make eval` before commit |
-| `make eval` | Run the evaluation set on Sonnet 5.5 and Haiku 5.5; write `evals/results.json` |
+| `make eval` | Run the evaluation set on Sonnet 5.5 and Haiku 5.5; write `evals/results.json`; fail a case over its token budget on both models |
+| `make eval-budgets` | Set the token budgets in `evals/budgets.json` from `evals/results.json` |
 | `make build-stub` | Stub of the KubeRocketCI API in `dist/`; no release holds it |
 
 - A change of a tool name, description, annotation or input schema fails the build until the stored copy in `internal/mcpserver/testdata/tools/` is updated.

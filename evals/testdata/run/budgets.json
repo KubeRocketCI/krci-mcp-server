@@ -1,0 +1,4 @@
+{
+  "03-build-passes": {"model-a": 6000, "model-b": 6000, "model-c": 6000, "fail-a": 6000, "bad-b": 6000},
+  "04-build-fails": {"model-a": 10000, "model-b": 10000, "model-c": 10000, "fail-a": 10000, "bad-b": 10000}
+}
