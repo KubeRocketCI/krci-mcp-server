@@ -17,7 +17,7 @@
         "type": "string"
       },
       "namespace": {
-        "description": "The namespace of the PipelineRun. Default: the default namespace of the KubeRocketCI API.",
+        "description": "The namespace of the PipelineRun.",
         "type": "string"
       }
     },

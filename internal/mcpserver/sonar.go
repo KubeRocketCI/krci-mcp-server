@@ -65,8 +65,7 @@ var getSonarProject = tool[getSonarProjectInput]{
 			"`krci_get_sonar_quality_gate` gives the conditions of the SAST quality gate. " +
 			sonarAddressLines + " " +
 			sonarNotFoundLine + " " +
-			sonarUnavailableLine + " " +
-			dataLine,
+			sonarUnavailableLine,
 		Annotations: readAnnotations,
 	},
 	rules: map[string]propertyRule{
@@ -98,8 +97,7 @@ var getSonarQualityGate = tool[getSonarQualityGateInput]{
 			"the Quality gate can have other parts, for example SCA findings, autotests or an Approval. " +
 			sonarAddressLines + " " +
 			sonarNotFoundLine + " " +
-			sonarUnavailableLine + " " +
-			dataLine,
+			sonarUnavailableLine,
 		Annotations: readAnnotations,
 	},
 	rules: map[string]propertyRule{
@@ -166,8 +164,7 @@ var listSonarIssues = tool[listSonarIssuesInput]{
 			"An empty `issues` list does not prove that the analysis exists: " +
 			"a wrong key or `pullRequest` also gives an empty list. " +
 			"`krci_get_sonar_project` gives the error `NOT_FOUND` for them. " +
-			sonarUnavailableLine + " " +
-			dataLine,
+			sonarUnavailableLine,
 		Annotations: readAnnotations,
 	},
 	rules: map[string]propertyRule{

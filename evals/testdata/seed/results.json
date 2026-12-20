@@ -3,14 +3,18 @@
   "agent": "Claude Code",
   "models": {
     "model-a": [
-      {"case": "01-first", "correct": true, "tokens": 10000},
-      {"case": "02-second", "correct": true, "tokens": 5001},
-      {"case": "03-failed", "correct": false, "tokens": 7000}
+      {"case": "01-first", "correct": true, "turns": 2, "tokens": 10000},
+      {"case": "02-second", "correct": true, "turns": 3, "tokens": 5001},
+      {"case": "03-failed", "correct": false, "turns": 2, "tokens": 7000},
+      {"case": "04-null-turns", "correct": true, "turns": null, "tokens": 9000},
+      {"case": "05-zero-turns", "correct": true, "turns": 2, "tokens": 9000}
     ],
     "model-b": [
-      {"case": "01-first", "correct": true, "tokens": 20000},
-      {"case": "02-second", "correct": true, "tokens": 3},
-      {"case": "03-failed", "correct": false, "tokens": null}
+      {"case": "01-first", "correct": true, "turns": 4, "tokens": 20000},
+      {"case": "02-second", "correct": true, "turns": 1, "tokens": 3},
+      {"case": "03-failed", "correct": false, "turns": null, "tokens": null},
+      {"case": "04-null-turns", "correct": true, "turns": 3, "tokens": 9000},
+      {"case": "05-zero-turns", "correct": true, "turns": 0, "tokens": 9000}
     ]
   }
 }

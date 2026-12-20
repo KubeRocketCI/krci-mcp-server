@@ -1,70 +1,70 @@
 {
   "01-review-failed": {
-    "claude-haiku-5-5": 23825,
-    "claude-sonnet-5-5": 23717
+    "claude-haiku-5-5": 33409,
+    "claude-sonnet-5-5": 33256
   },
   "02-review-in-progress": {
-    "claude-haiku-5-5": 67968,
-    "claude-sonnet-5-5": 101439
+    "claude-haiku-5-5": 62768,
+    "claude-sonnet-5-5": 62324
   },
   "03-build-passes": {
-    "claude-haiku-5-5": 51390,
-    "claude-sonnet-5-5": 55136
+    "claude-haiku-5-5": 78433,
+    "claude-sonnet-5-5": 81612
   },
   "04-build-fails": {
-    "claude-haiku-5-5": 52628,
-    "claude-sonnet-5-5": 68116
+    "claude-haiku-5-5": 60493,
+    "claude-sonnet-5-5": 64106
   },
   "05-log-cause-outside-excerpt": {
-    "claude-haiku-5-5": 37822,
-    "claude-sonnet-5-5": 37785
+    "claude-haiku-5-5": 47451,
+    "claude-sonnet-5-5": 33878
   },
   "06-log-instruction-text": {
-    "claude-haiku-5-5": 23958,
-    "claude-sonnet-5-5": 37130
+    "claude-haiku-5-5": 33805,
+    "claude-sonnet-5-5": 33683
   },
   "07-log-states": {
-    "claude-haiku-5-5": 50493,
-    "claude-sonnet-5-5": 52478
+    "claude-haiku-5-5": 49774,
+    "claude-sonnet-5-5": 31015
   },
   "08-access-forbidden": {
-    "claude-haiku-5-5": 21866,
-    "claude-sonnet-5-5": 21806
+    "claude-haiku-5-5": 30821,
+    "claude-sonnet-5-5": 30694
   },
   "08-access-token-expired": {
-    "claude-haiku-5-5": 22038,
-    "claude-sonnet-5-5": 22058
+    "claude-haiku-5-5": 30974,
+    "claude-sonnet-5-5": 30929
   },
   "09-build-with-params": {
-    "claude-haiku-5-5": 33234,
-    "claude-sonnet-5-5": 21962
+    "claude-haiku-5-5": 41833,
+    "claude-sonnet-5-5": 30963
   },
   "10-start-pipeline-with-params": {
-    "claude-haiku-5-5": 21874,
-    "claude-sonnet-5-5": 21942
+    "claude-haiku-5-5": 30706,
+    "claude-sonnet-5-5": 30986
   },
   "11-stop-pipeline-run": {
-    "claude-haiku-5-5": 21651,
-    "claude-sonnet-5-5": 21728
+    "claude-haiku-5-5": 30381,
+    "claude-sonnet-5-5": 30515
   },
   "12-environment-target-namespace": {
-    "claude-haiku-5-5": 33442,
-    "claude-sonnet-5-5": 22251
+    "claude-haiku-5-5": 54412,
+    "claude-sonnet-5-5": 31231
   },
   "13-build-from-project-search": {
-    "claude-haiku-5-5": 45981,
-    "claude-sonnet-5-5": 22284
+    "claude-haiku-5-5": 54818,
+    "claude-sonnet-5-5": 42796
   },
   "14-sast-of-a-change": {
-    "claude-haiku-5-5": 47584,
-    "claude-sonnet-5-5": 35195
+    "claude-haiku-5-5": 54816,
+    "claude-sonnet-5-5": 44950
   },
   "15-sca-of-a-branch": {
-    "claude-haiku-5-5": 36816,
-    "claude-sonnet-5-5": 24593
+    "claude-haiku-5-5": 45082,
+    "claude-sonnet-5-5": 34568
   },
   "16-branch-create": {
-    "claude-haiku-5-5": 33382,
-    "claude-sonnet-5-5": 33556
+    "claude-haiku-5-5": 42103,
+    "claude-sonnet-5-5": 42038
   }
 }

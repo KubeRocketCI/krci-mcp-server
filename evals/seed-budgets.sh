@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Sets the budgets of evals/budgets.json from evals/results.json. Arguments: the cases to set; none: each case.
+# Sets the budgets of evals/budgets.json from evals/results.json: tokens plus 20% plus one turn at the mean cost
+# of the run (seed-budgets.jq). Arguments: the cases to set; none: each case.
 set -euo pipefail
 
 evals="$(cd "$(dirname "$0")" && pwd)"
