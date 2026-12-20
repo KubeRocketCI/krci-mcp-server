@@ -1,0 +1,52 @@
+{
+  "items": [
+    {
+      "project": "my-app",
+      "deployed": true,
+      "deployedVersion": "main-20261220-091202",
+      "health": "Healthy",
+      "sync": "Synced",
+      "customValues": false,
+      "imageDigest": "sha256:61e6deafc8502544964849e55df93ddfa306d353de0a9288b37d90177f45740a",
+      "versionSource": {
+        "branch": "main"
+      },
+      "latestVersion": "main-20261220-091202",
+      "stableVersion": "main-20261220-091202",
+      "operation": {
+        "phase": "Succeeded",
+        "message": "successfully synced (all tasks run)",
+        "startedAt": "2026-12-20T09:16:35Z",
+        "finishedAt": "2026-12-20T09:16:36Z"
+      },
+      "conditions": [],
+      "ingressUrls": [],
+      "argocdUrl": null,
+      "deployedAt": "2026-12-20T09:16:36Z"
+    },
+    {
+      "project": "my-app-b",
+      "deployed": true,
+      "deployedVersion": "main-20261220-091448",
+      "health": "Healthy",
+      "sync": "Synced",
+      "customValues": false,
+      "imageDigest": "sha256:bbe3d66bc6ffb2d110f3901d6fa1cad93e1e57011924bb660aa0a6eb9dda5f20",
+      "versionSource": {
+        "branch": "main"
+      },
+      "latestVersion": "main-20261220-091448",
+      "stableVersion": "main-20261220-091448",
+      "operation": {
+        "phase": "Succeeded",
+        "message": "successfully synced (all tasks run)",
+        "startedAt": "2026-12-20T09:16:37Z",
+        "finishedAt": "2026-12-20T09:16:37Z"
+      },
+      "conditions": [],
+      "ingressUrls": [],
+      "argocdUrl": null,
+      "deployedAt": "2026-12-20T09:16:37Z"
+    }
+  ]
+}

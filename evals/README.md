@@ -1,6 +1,6 @@
 # Evaluation set
 
-Sixteen cases show that a model completes the nine stories with the nineteen tools: diagnose a Review run, build a Branch, run a Pipeline, stop a PipelineRun, build a Branch from a partial Project name, find the target namespace of an Environment, find the critical SCA findings of the default Branch, find what to fix after a Review run failed in the SonarQube Task, create a Branch and read it. The server under test talks to a stub of the KubeRocketCI API that serves fixed files.
+Sixteen cases show that a model completes the nine stories with the twenty tools: diagnose a Review run, build a Branch, run a Pipeline, stop a PipelineRun, build a Branch from a partial Project name, find the target namespace of an Environment, find the critical SCA findings of the default Branch, find what to fix after a Review run failed in the SonarQube Task, create a Branch and read it. The server under test talks to a stub of the KubeRocketCI API that serves fixed files.
 
 ## Run
 

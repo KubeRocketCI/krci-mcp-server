@@ -1,0 +1,49 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/storefront/environments/dev/projects",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "projects-storefront-dev.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/payments/environments/dev/projects",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 404,
+    "files": [
+      "projects-payments-dev-404.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/storefront/environments/qa/projects",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 404,
+    "files": [
+      "projects-storefront-qa-404.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/storefront/environments/dev/projects",
+    "queries": [
+      "namespace=no-such-ns"
+    ],
+    "status": 404,
+    "files": [
+      "projects-storefront-dev-namespace-no-such-ns-404.json"
+    ]
+  }
+]

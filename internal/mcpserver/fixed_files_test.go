@@ -96,14 +96,7 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 	}
 
 	if rest, ok := strings.CutPrefix(route.Path, deploymentsPath+"/"); ok {
-		deployment, ok := strings.CutSuffix(rest, "/environments")
-		if route.Method != http.MethodGet || !ok || deployment == "" || strings.Contains(deployment, "/") {
-			t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
-		}
-
-		arguments["deployment"] = deployment
-
-		return "krci_list_environments", arguments
+		return environmentToolCall(t, route, rest, arguments)
 	}
 
 	if route.Method == http.MethodGet && route.Path == projectsPath {
@@ -151,6 +144,34 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 	arguments["name"] = strings.TrimPrefix(rest, "/")
 
 	return "krci_get_pipeline_run", arguments
+}
+
+// environmentToolCall gives the tool of a route under /deployments/{deployment}/environments and its arguments.
+// rest is the route path after /deployments/.
+func environmentToolCall(
+	t *testing.T, route apistub.Route, rest string, queryArguments map[string]any,
+) (tool string, arguments map[string]any) {
+	t.Helper()
+
+	parts := strings.Split(rest, "/")
+	if route.Method != http.MethodGet || parts[0] == "" || len(parts) < 2 || parts[1] != "environments" {
+		t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
+	}
+
+	queryArguments["deployment"] = parts[0]
+
+	switch {
+	case len(parts) == 2:
+		return "krci_list_environments", queryArguments
+	case len(parts) == 4 && parts[2] != "" && parts[3] == "projects":
+		queryArguments["environment"] = parts[2]
+
+		return "krci_list_environment_projects", queryArguments
+	}
+
+	t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
+
+	return "", nil
 }
 
 // branchToolCall gives the tool of a Branch route and its arguments: the query arguments for a read,

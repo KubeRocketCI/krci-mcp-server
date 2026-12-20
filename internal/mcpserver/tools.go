@@ -15,7 +15,7 @@ var toolsets = []toolset{
 		listPipelineRuns, getPipelineRun, getPipelineRunLogs, startPipelineRun, stopPipelineRun,
 	}},
 	{name: "projects", tools: []serverTool{listProjects, getProject, listBranches, getBranch, createBranch, startBuild}},
-	{name: "deployments", tools: []serverTool{listDeployments, listEnvironments}},
+	{name: "deployments", tools: []serverTool{listDeployments, listEnvironments, listEnvironmentProjects}},
 	{name: "sca", tools: []serverTool{getSCA, listSCAFindings, listSCAComponents}},
 	{name: "sonar", tools: []serverTool{getSonarProject, getSonarQualityGate, listSonarIssues}},
 }
@@ -91,14 +91,16 @@ const projectNamespaceLine = "A namespace that does not exist gives `project_not
 	"with a cluster-wide right to get Projects, and `permission_denied` to a Caller with no right in that namespace."
 
 const (
-	projectField  = "project"
-	nameField     = "name"
-	branchField   = "branch"
-	pipelineField = "pipeline"
+	projectField     = "project"
+	nameField        = "name"
+	branchField      = "branch"
+	pipelineField    = "pipeline"
+	deploymentField  = "deployment"
+	environmentField = "environment"
 )
 
-// listInput, getQuery, logsQuery, listProjectsInput, projectQuery, listDeploymentsInput, environmentsQuery
-// and branchListQuery convert to the generated parameters of their call:
+// listInput, getQuery, logsQuery, listProjectsInput, projectQuery, listDeploymentsInput, environmentsQuery,
+// environmentProjectsQuery and branchListQuery convert to the generated parameters of their call:
 // a field change in the contract copy fails the build.
 type listInput struct {
 	Namespace    *string                              `json:"namespace,omitempty" jsonschema:"The namespace of the PipelineRuns. Default: the default namespace of the KubeRocketCI API."`
@@ -133,7 +135,7 @@ var listPipelineRuns = tool[listInput]{
 			"with `notConfigured` or `unreachable`, the items are the live PipelineRuns only.",
 		Annotations: readAnnotations,
 	},
-	rules: map[string]propertyRule{"status": {enum: statuses}, "deployment": dnsLabel, "environment": dnsLabel},
+	rules: map[string]propertyRule{"status": {enum: statuses}, deploymentField: dnsLabel, environmentField: dnsLabel},
 	request: func(in listInput) krciapi.Request {
 		params := restapi.PipelineRunListParams(in)
 
@@ -341,12 +343,66 @@ var listEnvironments = tool[listEnvironmentsInput]{
 			dataLine,
 		Annotations: readAnnotations,
 	},
-	rules: map[string]propertyRule{"deployment": subdomainName},
+	rules: map[string]propertyRule{deploymentField: subdomainName},
 	request: func(in listEnvironmentsInput) krciapi.Request {
 		params := restapi.EnvironmentListParams(in.environmentsQuery)
 
 		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
 			return api.EnvironmentList(ctx, in.Deployment, &params)
+		}
+	},
+}
+
+// Contract rule of `environment` in the path plus no "." or "..":
+// the client resolves both as dot segments to another route.
+var environmentName = propertyRule{minLength: 1, maxLength: 253, notEnum: []any{".", ".."}}
+
+type environmentProjectsQuery struct {
+	Namespace *string `json:"namespace,omitempty" jsonschema:"The namespace of the Deployment. Default: the default namespace of the KubeRocketCI API."`
+}
+
+type listEnvironmentProjectsInput struct {
+	Deployment  string `json:"deployment" jsonschema:"The Deployment name: lowercase letters, digits, dashes and dots, at most 253 characters."`
+	Environment string `json:"environment" jsonschema:"The Environment name in the Deployment, 1 to 253 characters."`
+	environmentProjectsQuery
+}
+
+var listEnvironmentProjects = tool[listEnvironmentProjectsInput]{
+	definition: mcp.Tool{
+		Name:  "krci_list_environment_projects",
+		Title: "List the deployed state of an Environment",
+		Description: "Reads the deployed state of one Environment of KubeRocketCI: " +
+			"one row for each Project of the Deployment, by name. " +
+			"A row has `deployedVersion`, `health` and `sync` of the Argo CD application, `customValues`, `imageDigest`, " +
+			"`versionSource` (the Branch, or the previous Environment), `latestVersion`, `stableVersion`, " +
+			"the last Argo CD `operation`, `conditions`, `ingressUrls`, `argocdUrl` and `deployedAt`. " +
+			"`versionSource` is null when the source cannot be determined. " +
+			"`deployedVersion` is the Version that Argo CD is told to run; it does not prove that the workload runs it. " +
+			"To verify a deploy, read the status of the Deploy run first with `krci_get_pipeline_run`; " +
+			"when it is `Succeeded`, read the deployed state once; " +
+			"when a Project is `Progressing` or `OutOfSync`, read again later. " +
+			"A deploy is good when the Deploy run is `Succeeded` and every Project is `Healthy` and `Synced` " +
+			"and its `deployedVersion` equals the requested Version. " +
+			"A Project with `deployed` false was never deployed: " +
+			"it has no Argo CD application, or the application names no Version, and its `deployedVersion` is null. " +
+			"`latestVersion` and `stableVersion` are the Versions to deploy: " +
+			"the newest Version of the Version source, and the newest Version that this Environment promoted; " +
+			"each is null when none exists. " +
+			"Two Environments of a Deployment can have the same name: " +
+			"the answer is the one with a Portal page, else the first. " +
+			"A wrong Deployment name gives the error `deployment_not_found`; " +
+			"a wrong Environment name gives `environment_not_found`. " +
+			"A namespace that does not exist gives `deployment_not_found` to a Caller with a cluster-wide right " +
+			"to get Deployments, and `permission_denied` to a Caller with no right in that namespace. " +
+			dataLine,
+		Annotations: readAnnotations,
+	},
+	rules: map[string]propertyRule{deploymentField: subdomainName, environmentField: environmentName},
+	request: func(in listEnvironmentProjectsInput) krciapi.Request {
+		params := restapi.EnvironmentProjectsParams(in.environmentProjectsQuery)
+
+		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+			return api.EnvironmentProjects(ctx, in.Deployment, in.Environment, &params)
 		}
 	},
 }
