@@ -56,6 +56,8 @@ var (
 	boundedText = propertyRule{minLength: 1, maxLength: 253}
 )
 
+const rerunOfLine = "`rerunOf` is the name of the Source run of a Rerun, or null."
+
 const noWaitLine = "With no way to wait, give the PipelineRun reference and the Portal link to the user and stop."
 
 var statuses = []any{
@@ -124,6 +126,8 @@ var listPipelineRuns = tool[listInput]{
 			"With `project`, `changeNumber` and the type `review`, the first item is the Review run of the current Revision; " +
 			"by the sort order, a Review run of an older Revision can come first. " +
 			"The Caller compares `commitSha` when it knows the commit SHA of the current Revision. " +
+			rerunOfLine + " " +
+			"In an archived item `rerunOf` can be null for a Rerun: read the PipelineRun with `krci_get_pipeline_run`. " +
 			"`nextCursor` is null on the last page. " +
 			"`archive` is the state of the run history: " +
 			"with `notConfigured` or `unreachable`, the items are the live PipelineRuns only.",
@@ -155,6 +159,7 @@ var getPipelineRun = tool[getInput]{
 		Description: "Reads one PipelineRun of KubeRocketCI by its PipelineRun reference, live or archived, " +
 			"with its Tasks, Steps, results and failure cause. " +
 			"The failure cause has the failed Task, the failed Step and a log excerpt. " +
+			rerunOfLine + " " +
 			"The result is the state at the time of the call. " +
 			"The statuses `Pending`, `Running` and `Cancelling` mean in progress: call again after about 30 seconds. " +
 			"`Succeeded`, `Failed`, `Timeout`, `Cancelled` and `Unknown` are end statuses. " +

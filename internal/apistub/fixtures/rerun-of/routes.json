@@ -1,0 +1,38 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns",
+    "queries": [
+      "branch=main&limit=2&project=my-app-b&type=build",
+      "branch=main&limit=2&namespace=team-a&project=my-app-b&type=build"
+    ],
+    "status": 200,
+    "files": [
+      "list-branch-main-limit-2-type-build.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/r-build-my-app-main-lr45c-1e5a",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "run-rerun.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/pipelineruns/build-my-app-main-lr45c",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "run-source.json"
+    ]
+  }
+]
