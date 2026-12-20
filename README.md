@@ -29,7 +29,7 @@ Tool names stay. Changes of the tools:
 |---|---|
 | `pipeline_runs` | `krci_list_pipeline_runs`, `krci_get_pipeline_run`, `krci_get_pipeline_run_logs`, `krci_start_pipeline_run`, `krci_stop_pipeline_run` |
 | `projects` | `krci_list_projects`, `krci_get_project`, `krci_list_branches`, `krci_get_branch`, `krci_create_branch`, `krci_start_build` |
-| `deployments` | `krci_list_deployments`, `krci_list_environments` |
+| `deployments` | `krci_list_deployments`, `krci_list_environments`, `krci_list_environment_projects` |
 | `sca` | `krci_get_sca`, `krci_list_sca_findings`, `krci_list_sca_components` |
 | `sonar` | `krci_get_sonar_project`, `krci_get_sonar_quality_gate`, `krci_list_sonar_issues` |
 
@@ -40,6 +40,7 @@ Tool names stay. Changes of the tools:
 - `krci_create_branch` inputs: `project`, `name`, `fromCommit`, `buildPipeline`, `reviewPipeline`, `namespace`. `project` and `name` are required. `name` is the Git branch name, 1 to 253 characters, each slash as it is; `fromCommit` is a Git branch name or a full commit hash, default the Git branch of the default Branch; `buildPipeline` and `reviewPipeline` take the Pipeline name rule of the contract, default from the default Branch. Set the three optional fields only when the user names them. The result is the Branch object of `krci_get_branch`. The call does not wait and the server does not poll. The result is the state at the create, not the final state; `available` can be false. Read the Branch with `krci_get_branch` before you report it available, and again while `available` is false and `status` is not `failed`. The API does not check `fromCommit` or a Pipeline name: a `fromCommit` that does not resolve gives a Branch whose `status` becomes `failed` later, with the reason in `message`. A Git branch that exists in the Git repository and has no Branch in the Project is onboarded: the call gives 201. A name of a Branch of the Project gives `branch_exists`; a wrong Project gives `project_not_found`. After a timeout or a 5xx error the Branch can exist: read it before a second create. Not read only, not destructive, not idempotent.
 - `krci_list_deployments` inputs: `namespace`, `limit`, `cursor`. Sorted by name; an item has its Projects and its Environment names by order, then by name. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace`. An empty first page: the namespace has no Deployment.
 - `krci_list_environments` inputs: `deployment`, `namespace`, `limit`, `cursor`. Sorted by order, then by name; `namespace` and `cluster` of an Environment are the deploy target, not the namespace of the request. `nextCursor` is null on the last page; a page after a cursor can be empty; a cursor is valid only with the same `namespace` and `deployment`. An empty first page: the Deployment has no Environment. A wrong Deployment gives `deployment_not_found`.
+- `krci_list_environment_projects` inputs: `deployment`, `environment`, `namespace`; `deployment` and `environment` are required. The deployed state of one Environment, as the route answers it: one row for each Project of the Deployment, by name, with `deployedVersion`, `health` and `sync` of the Argo CD application, `customValues`, `imageDigest`, `versionSource` (null when the source cannot be determined), `latestVersion` and `stableVersion`. `environment` is 1 to 253 characters; the server refuses `.` and `..` with no request. `deployedVersion` is the Version that Argo CD is told to run, not proof that the workload runs it. `deployed` false: the Project was never deployed, and its `deployedVersion` is null. The Versions to deploy are `latestVersion` and `stableVersion`. Verify a deploy: read the status of the Deploy run first; when it is `Succeeded`, read the deployed state once; when a Project is `Progressing` or `OutOfSync`, read again later. The deploy is good when the run is `Succeeded` and every Project is `Healthy` and `Synced` at the requested Version. A wrong Deployment gives `deployment_not_found`; a wrong Environment gives `environment_not_found`.
 - `krci_get_pipeline_run` and `krci_list_pipeline_runs` pass `rerunOf` of the PipelineRun: the name of the Source run of a Rerun, or null. A list item of an archived PipelineRun has `rerunOf` only when the Tekton Results watcher of the cluster stores the label `dashboard.tekton.dev/rerunOf` with `-summary_labels`; otherwise it is null for a Rerun too, and the read gives the value. Source: `packages/shared/src/models/tektonResults/adapters.ts` of `krci-portal` at `6c5998eb`, lines 268 to 280.
 - `krci_get_pipeline_run` and `krci_get_pipeline_run_logs`: `name` takes the PipelineRun name rule of the contract, lowercase letters, digits, dashes and dots, at most 253 characters. The server refuses another name, `.` and `..` among them, with no request.
 - `krci_start_build` inputs: `project`, `branch`, `namespace`, `params`. `project` and `branch` are required; no default Branch exists. The result has no `row`. `project` takes the PipelineRun name rule of the contract: lowercase letters, digits, dashes and dots, at most 253 characters; the server refuses another name with no request. `branch` is the Git branch name; the server sends it in the URL path with each slash as `%2F`. Needs a proxy in front of the Portal that passes `%2F` unchanged. The default Branch of a Project is `defaultBranch` of `krci_get_project`. A Branch whose `available` is false gives `branch_not_ready` (its status is not `created`) or `branch_stale` (the codebase operator did not find the Git branch at its last check).
@@ -233,7 +234,7 @@ Start of a session, host that reads `KRCI_TOKEN`:
 - Set `KRCI_TOKEN_FILE` to the file of a Kubernetes ServiceAccount token, for example a projected token volume. Do not set `KRCI_TOKEN`.
 - The server reads the file before each call, with the whitespace at the two ends removed. A replaced file needs no restart.
 - An empty file or a file that cannot be read gives the tool error `token_unavailable`; the server sends no request.
-- Rights of the ServiceAccount in the namespace for the thirteen tools of the toolsets `pipeline_runs`, `projects` and `deployments`; the toolsets `sca` and `sonar` need none:
+- Rights of the ServiceAccount in the namespace for the fourteen tools of the toolsets `pipeline_runs`, `projects` and `deployments`; the toolsets `sca` and `sonar` need none:
 
 | API group | Resource | Verbs |
 |---|---|---|
@@ -242,12 +243,15 @@ Start of a session, host that reads `KRCI_TOKEN`:
 | `tekton.dev` | `pipelines` | `get` |
 | `triggers.tekton.dev` | `triggertemplates` | `get` |
 | `v2.edp.epam.com` | `codebases` | `get`, `list` |
-| `v2.edp.epam.com` | `codebasebranches` | `list`, `create` |
+| `v2.edp.epam.com` | `codebasebranches` | `get`, `list`, `create` |
+| `v2.edp.epam.com` | `codebaseimagestreams` | `get` |
 | `v2.edp.epam.com` | `gitservers` | `get` |
 | `v2.edp.epam.com` | `cdpipelines` | `get`, `list` |
 | `v2.edp.epam.com` | `stages` | `list` |
+| `v2.edp.epam.com` | `quicklinks` | `get` |
+| `argoproj.io` | `applications` | `list` |
 
-- A missing right on PipelineRuns, TaskRuns, Projects, Deployments (`cdpipelines`) or Environments (`stages`), on TriggerTemplates in `krci_list_environments`, or on Branches (`codebasebranches`) in `krci_list_branches`, `krci_get_branch` and `krci_create_branch`, gives the error `permission_denied` with the namespace and the verb. A missing right on a different resource gives `FORBIDDEN` with no `reason`.
+- A missing right on PipelineRuns, TaskRuns, Projects, Deployments (`cdpipelines`) or Environments (`stages`), on TriggerTemplates in `krci_list_environments`, on Applications, QuickLinks, Versions (`codebaseimagestreams`) or Branches in `krci_list_environment_projects`, or on Branches (`codebasebranches`) in `krci_list_branches`, `krci_get_branch` and `krci_create_branch`, gives the error `permission_denied` with the namespace and the verb. A missing right on a different resource gives `FORBIDDEN` with no `reason`.
 
 Pod of the headless host:
 

@@ -1,0 +1,25 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/storefront/environments/dev/projects",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 403,
+    "files": [
+      "projects-storefront-dev-403.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/storefront/environments/dev/projects",
+    "queries": [
+      "namespace=no-such-ns"
+    ],
+    "status": 403,
+    "files": [
+      "projects-storefront-dev-namespace-no-such-ns-403.json"
+    ]
+  }
+]
