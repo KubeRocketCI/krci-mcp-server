@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"time"
 
 	"github.com/KubeRocketCI/krci-mcp-server/internal/token"
@@ -23,10 +24,26 @@ const (
 // no request header and no response body.
 type Error struct {
 	Object json.RawMessage
+
+	transient bool
 }
 
 func (e *Error) Error() string {
 	return string(e.Object)
+}
+
+// Transient is true for an answer with the HTTP status 429, 502, 503 or 504, and for api_timeout.
+func (e *Error) Transient() bool {
+	return e.transient
+}
+
+func transientStatus(status int) bool {
+	switch status {
+	case http.StatusTooManyRequests, http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+		return true
+	default:
+		return false
+	}
 }
 
 func ownError(reason, message string) *Error {
@@ -59,10 +76,13 @@ func apiUnreachable(address string) *Error {
 }
 
 func apiTimeout(limit time.Duration) *Error {
-	return ownError(reasonAPITimeout, fmt.Sprintf(
+	err := ownError(reasonAPITimeout, fmt.Sprintf(
 		"The KubeRocketCI API gave no answer in %g seconds.",
 		limit.Seconds(),
 	))
+	err.transient = true
+
+	return err
 }
 
 // value is the JSON value of contractVersion; empty when the field is absent.
@@ -109,8 +129,11 @@ func contractMismatch(address string, value json.RawMessage) *Error {
 }
 
 func apiResponseInvalid(address string, status int) *Error {
-	return ownError(reasonAPIResponseInvalid, fmt.Sprintf(
+	err := ownError(reasonAPIResponseInvalid, fmt.Sprintf(
 		"The address %s returned HTTP %d and no KubeRocketCI API response.",
 		address, status,
 	))
+	err.transient = transientStatus(status)
+
+	return err
 }

@@ -154,7 +154,7 @@ func (c *Client) send(
 	}
 
 	if apiError != nil {
-		return nil, &Error{Object: apiError}
+		return nil, &Error{Object: apiError, transient: transientStatus(resp.StatusCode)}
 	}
 
 	return result, nil

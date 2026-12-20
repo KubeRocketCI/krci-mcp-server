@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"time"
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -19,7 +20,7 @@ type toolset struct {
 }
 
 type serverTool interface {
-	add(server *mcp.Server, client *krciapi.Client)
+	add(server *mcp.Server, env toolEnv)
 }
 
 type tool[In any] struct {
@@ -28,6 +29,8 @@ type tool[In any] struct {
 	request    func(in In) krciapi.Request
 	// check refuses an input combination that the schema cannot name in its error; nil: no check.
 	check func(in In) error
+	// wait gives the longest wait of the call for an end status of a PipelineRun; nil: one read.
+	wait func(in In) time.Duration
 }
 
 // propertyRule adds what jsonschema.For cannot read from the struct tags.
@@ -37,9 +40,11 @@ type propertyRule struct {
 	minLength int
 	maxLength int
 	notEnum   []any
+	minimum   *float64
+	maximum   *float64
 }
 
-func (t tool[In]) add(server *mcp.Server, client *krciapi.Client) {
+func (t tool[In]) add(server *mcp.Server, env toolEnv) {
 	definition := t.definition
 	definition.InputSchema = inputSchema[In](t.rules)
 
@@ -49,14 +54,18 @@ func (t tool[In]) add(server *mcp.Server, client *krciapi.Client) {
 	annotations.Title = definition.Title
 	definition.Annotations = &annotations
 
-	handler := func(ctx context.Context, _ *mcp.CallToolRequest, in In) (*mcp.CallToolResult, any, error) {
+	handler := func(ctx context.Context, req *mcp.CallToolRequest, in In) (*mcp.CallToolResult, any, error) {
 		if t.check != nil {
 			if err := t.check(in); err != nil {
 				return nil, nil, err
 			}
 		}
 
-		return result(client.Call(ctx, t.request(in)))
+		if t.wait != nil {
+			return result(env.waitForEnd(ctx, req, t.request(in), t.wait(in)))
+		}
+
+		return result(env.client.Call(ctx, t.request(in)))
 	}
 
 	mcp.AddTool(server, &definition, handler)
@@ -106,6 +115,9 @@ func inputSchema[In any](rules map[string]propertyRule) *jsonschema.Schema {
 		if len(r.notEnum) > 0 {
 			property.Not = &jsonschema.Schema{Enum: r.notEnum}
 		}
+
+		property.Minimum = r.minimum
+		property.Maximum = r.maximum
 	}
 
 	return schema

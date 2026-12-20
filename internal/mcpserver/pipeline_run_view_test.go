@@ -79,7 +79,7 @@ func TestTheBasicViewOfAFailedPipelineRunHasTheFailureCauseAndOfARunningOneHasNo
 	server, _ := serveScenario(t, "pipeline-run-views")
 	session := connect(t, server.URL, staticSource(t))
 
-	running := decodeResult[pipelineRunAnswer](t, callTool(t, session, "krci_get_pipeline_run", map[string]any{"name": name}))
+	running := decodeResult[pipelineRunAnswer](t, callTool(t, session, "krci_get_pipeline_run", map[string]any{"name": name, "waitSeconds": 0}))
 	if got := running.string(t, "status"); got != "Running" {
 		t.Errorf("first status = %q, want Running", got)
 	}
