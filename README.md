@@ -63,12 +63,14 @@ Go:
 go install github.com/KubeRocketCI/krci-mcp-server/cmd/krci-mcp-server@latest
 ```
 
+KubeRocketCI 3.17.0 needs v0.3.0: see [Compatibility](#compatibility).
+
 ## Version
 
 ```console
 $ krci-mcp-server --version
-krci-mcp-server 0.3.0
-KubeRocketCI API contract 3.0.0
+krci-mcp-server 0.5.0
+KubeRocketCI API contract 4.10.0
 ```
 
 - Output on stderr; stdout carries only the MCP protocol. Exit code 0.
@@ -81,13 +83,15 @@ KubeRocketCI API contract 3.0.0
 
 | Server | Contract copy | Portal commit of the copy | KubeRocketCI API that the server accepts | First KubeRocketCI release that serves the contract |
 |---|---|---|---|---|
-| v0.3.0 | 3.0.0 | `14bbcb8` | Contract 3.0.0 or a newer 3.x | None yet |
+| v0.5.0 | 4.10.0 | `99e253a9` | Contract 4.10.0 or a newer 4.x | None yet |
+| v0.4.0 | 4.0.0 | `ada5281c` | Contract 4.0.0 or a newer 4.x | None yet |
+| v0.3.0 | 3.0.0 | `14bbcb8` | Contract 3.0.0 or a newer 3.x | 3.17.0 |
 | v0.2.0 | 2.6.0 | `87a3a7e` | Contract 2.6.0 or a newer 2.x | None yet |
 | v0.1.0 | 1.3.0 | `28f8c9a` | No contract version check; the routes of contract 1.3.0 | None yet |
 
 - Sources: the release tags, `CHANGELOG.md`, `PORTAL_API_VERSION` of the `Makefile` at each tag; `RELEASES.md` and `deploy-templates/Chart.yaml` of `edp-install`; the tags of `krci-portal`.
-- The three Portal commits are on `main` of `krci-portal` after its tag `v0.10.0`, in no Portal release.
-- KubeRocketCI 3.16.1, the latest release, ships Portal 0.10.0: contract 1.0.0, no `contractVersion` in `GET /rest/v1/config`, no `/v1/pipelineruns/{name}` routes. v0.2.0 and v0.3.0 give each tool call `api_version_mismatch` against it.
+- v0.5.0 is the next release: its row is the contract copy of `main`.
+- KubeRocketCI 3.17.0 ships krci-portal 0.11.0: contract 3.1.0. v0.3.0 works with it. v0.2.0, v0.4.0 and later give each tool call `api_version_mismatch` against it.
 - Rule from v0.2.0 on: the same major version and the same or a newer minor version. The patch version is not compared.
 
 ## Configuration
