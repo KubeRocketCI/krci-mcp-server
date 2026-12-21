@@ -1,18 +1,27 @@
 #!/usr/bin/env bash
-# Fake mcpchecker of run_test.go. Writes FAKE_RESULT as the result file into the working directory.
-# FAKE_MARKS        directory: <model>.vars (KRCI_API_URL, TMPDIR, PWD), <model>.started, <model>.pid
-# FAKE_MODEL_COUNT  number of models; each run waits until each model has started, at most 10 s
+# Fake mcpchecker of run_test.go. Writes a result file into the working directory.
+# FAKE_MARKS        directory: <key>.vars (KRCI_API_URL, TMPDIR, PWD), <key>.started, <key>.pid
+#                   key: the model; with a working directory that is not named like the model, <model>.<directory name>
+# FAKE_MODEL_COUNT  number of processes (models times shards); each waits until each has started, at most 10 s
 # FAKE_RESULT       canned runner output
-# FAKE_HANG         set: sleep 60 s after the start of each model
+# FAKE_HANG         set: sleep 60 s after the start of each process
+# FAKE_CASES        set: no canned result. One result for each file of <evals>/cases that the --run regular expression
+#                   of the arguments selects: the case selects its scenario and requests /rest/v1/gap-of-<case>, a gap
+#                   of its scenario; tokens: 1010 times the number at the start of the case name
 # A model named fail-<name> writes no result file, bad-<name> a result file that is no JSON. Exit code 1: the code of a failed case.
 set -euo pipefail
 
 marks="${FAKE_MARKS:?}"
 model="${ANTHROPIC_MODEL:?}"
 
-printf '%s\n%s\n%s\n' "$KRCI_API_URL" "$TMPDIR" "$PWD" > "$marks/$model.vars"
-echo "$$" > "$marks/$model.pid"
-touch "$marks/$model.started"
+key="$model"
+if [ "$(basename "$PWD")" != "$model" ]; then
+  key="$model.$(basename "$PWD")"
+fi
+
+printf '%s\n%s\n%s\n' "$KRCI_API_URL" "$TMPDIR" "$PWD" > "$marks/$key.vars"
+echo "$$" > "$marks/$key.pid"
+touch "$marks/$key.started"
 
 started() {
   local files=("$marks"/*.started)
@@ -33,6 +42,43 @@ echo "fake mcpchecker: args: $*"
 
 if [ -n "${FAKE_HANG:-}" ]; then
   sleep 60
+fi
+
+if [ -n "${FAKE_CASES:-}" ]; then
+  evals="$(dirname "$2")"
+  filter=""
+  shift 2
+
+  while [ "$#" -gt 0 ]; do
+    if [ "$1" = "--run" ]; then
+      filter="$2"
+      shift
+    fi
+    shift
+  done
+
+  : > "$marks/$key.results"
+
+  for file in "$evals"/cases/*.yaml; do
+    name="$(basename "$file" .yaml)"
+
+    if [ -n "$filter" ] && [[ ! "$name" =~ $filter ]]; then
+      continue
+    fi
+
+    scenario="$(grep -o '/stub/scenario/[A-Za-z0-9._-]*' "$file" | head -n 1)"
+    curl -fsS -X POST "$KRCI_API_URL$scenario" > /dev/null
+    curl -sS "$KRCI_API_URL/rest/v1/gap-of-$name" > /dev/null
+
+    jq -nc --arg name "$name" --arg path "$file" --argjson n "$((10#${name%%-*}))" '{
+      taskName: $name, taskPath: $path, taskPassed: true, allAssertionsPassed: true, difficulty: "easy", totalRuns: 1,
+      callHistory: {ToolCalls: [{serverName: "krci", name: "krci_start_build", success: true}]},
+      tokenEstimate: {inputTokens: ($n * 1000), outputTokens: ($n * 10), totalTokens: ($n * 1010), source: "estimated"}
+    }' >> "$marks/$key.results"
+  done
+
+  jq -s '{results: .}' "$marks/$key.results" > mcpchecker-krci-mcp-server-out.json
+  exit 0
 fi
 
 curl -fsS -X POST "$KRCI_API_URL/stub/scenario/build-fails" > /dev/null

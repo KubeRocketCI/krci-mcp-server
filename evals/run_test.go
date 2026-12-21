@@ -55,7 +55,7 @@ type evalRun struct {
 	agent  string
 	port   int
 	models []string
-	// ports: the listener on port+i of each model until start. nil: released, or taken by the test.
+	// ports: the listener on port+i*shards+j of shard j of model i until start. nil: released, or taken by the test.
 	ports  []net.Listener
 	cmd    *exec.Cmd
 	stdout bytes.Buffer
@@ -65,8 +65,14 @@ type evalRun struct {
 func newEvalRun(t *testing.T, models ...string) *evalRun {
 	t.Helper()
 
+	return newShardedEvalRun(t, 1, models...)
+}
+
+func newShardedEvalRun(t *testing.T, shards int, models ...string) *evalRun {
+	t.Helper()
+
 	root := t.TempDir()
-	ports := freePorts(t, len(models))
+	ports := freePorts(t, len(models)*shards)
 	run := &evalRun{
 		evals:  filepath.Join(root, "evals"),
 		marks:  filepath.Join(root, "marks"),
@@ -84,7 +90,7 @@ func newEvalRun(t *testing.T, models ...string) *evalRun {
 		}
 	}
 
-	for _, file := range []string{"run.sh", "results.jq", "budgets.jq", "eval.yaml"} {
+	for _, file := range []string{"run.sh", "results.jq", "budgets.jq", "shards.jq", "eval.yaml"} {
 		copyFile(t, file, filepath.Join(run.evals, file))
 	}
 
@@ -142,10 +148,12 @@ func newEvalRun(t *testing.T, models ...string) *evalRun {
 		"EVAL_AGENT_DIR="+filepath.Base(run.agent),
 		"EVAL_RUNNER=fake 0",
 		"EVAL_ARGS=",
+		"EVAL_SHARDS="+strconv.Itoa(shards),
 		"FAKE_MARKS="+run.marks,
-		"FAKE_MODEL_COUNT="+strconv.Itoa(len(models)),
+		"FAKE_MODEL_COUNT="+strconv.Itoa(len(models)*shards),
 		"FAKE_RESULT="+result,
 		"FAKE_HANG=",
+		"FAKE_CASES=",
 	)
 	run.cmd.Stdout = &run.stdout
 	run.cmd.Stderr = &run.stderr
