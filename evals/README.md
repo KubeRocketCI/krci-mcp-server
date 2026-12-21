@@ -9,20 +9,28 @@ make eval
 ```
 
 - Needs: a Claude Code login, `node` 22 or later, `jq`, `curl`.
-- The agent runs with the Claude Code settings of the user: hooks, instructions, permissions. Its session directory is a new directory in `EVAL_AGENT_DIR/<model>`; `EVAL_AGENT_DIR` of the `Makefile`, default `/tmp/krci-mcp-server-eval`. A hook that refuses this directory fails each case.
+- The agent runs with the Claude Code settings of the user: hooks, instructions, permissions. Its session directory is a new directory in `EVAL_AGENT_DIR/<model>/shard-<j>` (`EVAL_AGENT_DIR/<model>` with `EVAL_SHARDS=1`); `EVAL_AGENT_DIR` of the `Makefile`, default `/tmp/krci-mcp-server-eval`. A hook that refuses this directory fails each case.
 - Runner: `mcpchecker` at `MCPCHECKER_VERSION`, with Claude Code through `claude-agent-acp` at `CLAUDE_AGENT_ACP_VERSION`. `make eval` installs the two into `bin/`.
 - Models: `EVAL_MODELS` of the `Makefile`, as `ANTHROPIC_MODEL`. An `ANTHROPIC_MODEL` in the `env` block of the Claude Code settings wins: remove it for the run. One run of each case on each model.
-- The models run at the same time, each with its own stub. The run takes about the time of the slowest model.
-- Stub address: model `i` of `EVAL_MODELS`, from 0, listens on the port of `EVAL_STUB_ADDR` plus `i`. Default `127.0.0.1:8787`: the first model on 8787, the second on 8788. Each stub starts before the first model; an address in use stops the run before any model starts.
+- The shards of all models run at the same time, each with its own stub, port, working directory and agent directory ([Shards](#shards)).
+- Stub address: shard `j` of model `i` of `EVAL_MODELS`, both from 0, listens on the port of `EVAL_STUB_ADDR` plus `i * EVAL_SHARDS + j`. Default `127.0.0.1:8787`, two models, six shards: 8787 to 8798. Each stub starts before the first shard; an address in use stops the run before any shard starts.
 - Two runs at the same time, for example in two clones: give each its own `EVAL_STUB_ADDR` port range and its own `EVAL_AGENT_DIR`.
-- Terminal: each line of `mcpchecker` with the prefix `<model> | `. After each model ends: the `STUB GAP` lines and the table of the result, in the order of `EVAL_MODELS`: model, case, correct or not, turns, tool calls, tokens, budget.
+- Terminal: each line of `mcpchecker` with the prefix `<model> shard <j> | ` (`<model> | ` with `EVAL_SHARDS=1`). After the shards end: the `STUB GAP` lines and the table of the result, in the order of `EVAL_MODELS`: model, case, correct or not, turns, tool calls, tokens, budget.
 - Pass: each case is correct on each model, and no case is over its budget on each model ([Budgets](#budgets)). `make eval` then ends with exit code 0.
-- A model with no result file of `mcpchecker` fails the run after each model ends; the message names the model and its log.
-- Ctrl-C stops the run of each model and each stub.
+- A shard with no result file of `mcpchecker` fails the run after each shard ends; the message names the model, the shard and its log. The other shards run on.
+- Ctrl-C stops the run of each shard and each stub.
 - Result: `evals/results.json`, for each case and model: the fields of [Result fields](#result-fields). Models in the order of `EVAL_MODELS`. Commit it.
-- Output of each model in `evals/out/<model>/`, not committed: `mcpchecker-krci-mcp-server-out.json` (runner output with the transcripts), `mcpchecker.log` (terminal output of `mcpchecker`), `stub.log`, `unmatched.json`, `records.json`. Read the transcripts with `bin/mcpchecker-<version> result view evals/out/<model>/mcpchecker-krci-mcp-server-out.json`.
+- Output of each shard in `evals/out/<model>/shard-<j>/` (`evals/out/<model>/` with `EVAL_SHARDS=1`), not committed: `mcpchecker-krci-mcp-server-out.json` (runner output with the transcripts), `mcpchecker.log` (terminal output of `mcpchecker`), `stub.log`, `unmatched.json`, `records.json`. `evals/out/<model>/records.json`: the records of all shards of the model. Read the transcripts with `bin/mcpchecker-<version> result view <runner output file>`.
 - A part of the set: `make eval EVAL_ARGS="--run 05 --verbose"`, `make eval EVAL_MODELS=claude-haiku-5-5`. With `EVAL_ARGS`, `evals/results.json` is not written; the exit code is 0 only when each case of the part is correct and within its budget.
 - No CI job.
+
+## Shards
+
+- `EVAL_SHARDS` of the `Makefile`, default 6. `EVAL_SHARDS=1`: one `mcpchecker` for each model, `EVAL_ARGS` as given.
+- Agent sessions at the same time: models times `EVAL_SHARDS`, default 12. A rate limit of the API shows as API errors in the transcripts: lower `EVAL_SHARDS`.
+- `--run` of `EVAL_ARGS` (a regular expression, unanchored, in the syntax that Go and `jq` share) selects the cases to split; each shard gets its own `--run`, the other flags as given. No case selected: the run stops before any shard starts. A shard with no case does not start.
+- The cases of one scenario stay in one shard. The longest case of `durations.json` is shard 0 alone (`19-wait-timeout-resume`); the others, longest first, go to the shard with the lowest sum.
+- `durations.json`: the case name to seconds, measured in a run with `EVAL_SHARDS=1`. A case with no entry weighs the mean of the others.
 
 ## When
 
@@ -106,10 +114,10 @@ One record for each case in `evals/results.json`, for each model, in the order o
 - Case 21: the read of the projects after the end shows each `deployedVersion` equal to the requested Version, `Healthy` and `Synced`: the case covers the verdict `yes`, not `no`. The four reads of the run take about 30 seconds of real time (a poll of 10 seconds).
 - Case 20: `noDuplicateCalls` fails the case on a second deploy with the same input.
 - Cases 20 and 21: the prompt names the read of the projects. The scenarios have no list of the Deployments, of the Environments or of the Deploy runs of `storefront`; a model that starts with one of them gets a stub gap. A dry run is a stub gap, and in case 20 so is the read of the Deploy run in progress.
-- The cases of one model run one at a time: its stub serves one scenario at a time.
+- The cases of one shard run one at a time: its stub serves one scenario at a time.
 - A case file holds the prompt, the expected text and the scenario of the stub, in its setup URL `/stub/scenario/<name>`. `run.sh` stops before the run when a case file has no such URL or two, or names no directory of the fixed files. The format is the Task of `mcpchecker`.
 - The answer is checked by fixed text in `verify.sh`: each line of `EXPECTED` is a whole line of the answer, case sensitive. `BRANCH: main` does not match `BRANCH: main-hotfix`. The script header names the characters it removes before the match. No model is the judge.
-- `go test ./evals` runs `verify.sh` on fixed answers; `results.jq` on a fixed runner output in `testdata/results/`: the fields of each record, with the agent usage and with the estimate; `budgets.jq` on fixed results and budgets in `testdata/budgets/`; `seed-budgets.sh` on fixed results in `testdata/seed/`; and `run.sh` with the fake `mcpchecker` of `testdata/run/` and the stub: the models at the same time, a port and directories for each model, the result file, the `STUB GAP` lines, a model with no result file, an address in use, an interrupt, the budget check and its exit code.
+- `go test ./evals` runs `verify.sh` on fixed answers; `results.jq` on a fixed runner output in `testdata/results/`: the fields of each record, with the agent usage and with the estimate; `budgets.jq` on fixed results and budgets in `testdata/budgets/`; `seed-budgets.sh` on fixed results in `testdata/seed/`; `shards.jq` on fixed cases and durations; and `run.sh` with the fake `mcpchecker` of `testdata/run/` and the stub: the models at the same time, a port and directories for each model, the same result file and budget check for each shard count, the `--run` filter of the shards, the `STUB GAP` lines, a model with no result file, an address in use, an interrupt, the budget check and its exit code.
 - A prompt gives no hint about retries or about instruction text in a log.
 - No limit on tool calls. The limit on tokens is the budget.
 

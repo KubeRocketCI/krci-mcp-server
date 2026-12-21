@@ -27,9 +27,11 @@ CLAUDE_AGENT_ACP := $(CLAUDE_AGENT_ACP_DIR)/node_modules/.bin/claude-agent-acp
 STUB := $(DIST_DIR)/krci-api-stub
 
 EVAL_MODELS ?= claude-sonnet-5-5 claude-haiku-5-5
-# EVAL_STUB_ADDR: stub of the first model; model i of EVAL_MODELS, from 0, on port+i.
+# EVAL_SHARDS: shards of each model. Agent sessions at the same time: models times shards.
+EVAL_SHARDS ?= 6
+# EVAL_STUB_ADDR: stub of shard j of model i of EVAL_MODELS, from 0, on port+i*EVAL_SHARDS+j.
 EVAL_STUB_ADDR ?= 127.0.0.1:8787
-# EVAL_AGENT_DIR: parent of the session directories of the agent, <EVAL_AGENT_DIR>/<model>. Outside the repository: no CLAUDE.md of it loads.
+# EVAL_AGENT_DIR: parent of the session directories of the agent, <EVAL_AGENT_DIR>/<model>/shard-<j>. Outside the repository: no CLAUDE.md of it loads.
 EVAL_AGENT_DIR ?= /tmp/krci-mcp-server-eval
 
 # PORTAL_API_VERSION: the krci-portal commit SHA or release tag of the contract document.
@@ -77,7 +79,7 @@ eval: build build-stub $(MCPCHECKER) $(CLAUDE_AGENT_ACP) ## Run the evaluation s
 	go test -count=1 -run '^TestEachToolSchemaEqualsItsStoredCopy$$' ./internal/mcpserver
 	MCPCHECKER=$(abspath $(MCPCHECKER)) ACP_BIN_DIR=$(abspath $(dir $(CLAUDE_AGENT_ACP))) \
 		SERVER_BIN_DIR=$(abspath $(DIST_DIR)) STUB=$(abspath $(STUB)) \
-		EVAL_MODELS="$(EVAL_MODELS)" EVAL_STUB_ADDR=$(EVAL_STUB_ADDR) EVAL_AGENT_DIR=$(EVAL_AGENT_DIR) EVAL_RUNNER="mcpchecker $(MCPCHECKER_VERSION)" \
+		EVAL_MODELS="$(EVAL_MODELS)" EVAL_SHARDS=$(EVAL_SHARDS) EVAL_STUB_ADDR=$(EVAL_STUB_ADDR) EVAL_AGENT_DIR=$(EVAL_AGENT_DIR) EVAL_RUNNER="mcpchecker $(MCPCHECKER_VERSION)" \
 		EVAL_ARGS="$(EVAL_ARGS)" bash evals/run.sh
 
 eval-budgets: ## Set the budgets of evals/budgets.json from evals/results.json: tokens plus 20% plus one turn at the mean cost of the run
