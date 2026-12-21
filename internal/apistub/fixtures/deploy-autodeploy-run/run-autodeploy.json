@@ -1,0 +1,120 @@
+{
+  "name": "deploy-storefront-dev-nhgwx",
+  "namespace": "team-a",
+  "project": null,
+  "branch": null,
+  "sourceBranch": null,
+  "changeNumber": null,
+  "changeUrl": null,
+  "author": null,
+  "type": "deploy",
+  "pipeline": "deploy",
+  "deployment": "storefront",
+  "environment": "dev",
+  "status": "Succeeded",
+  "message": "Tasks Completed: 4 (Failed: 0, Cancelled 0), Skipped: 0",
+  "startTime": "2026-12-20T09:16:19Z",
+  "completionTime": "2026-12-20T09:17:14Z",
+  "commitSha": null,
+  "gitTag": null,
+  "rerunOf": null,
+  "autoDeploy": true,
+  "versions": [
+    {
+      "project": "my-app",
+      "version": "main-20261220-091202",
+      "customValues": null
+    },
+    {
+      "project": "my-app-b",
+      "version": "main-20261220-091448",
+      "customValues": null
+    }
+  ],
+  "origin": "archived",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/deploy-storefront-dev-nhgwx",
+  "results": [
+    {
+      "name": "APPLICATIONS_PAYLOAD",
+      "value": "{\"my-app\":{\"imageTag\":\"main-20261220-091202\",\"imageDigest\":\"sha256:61e6deafc8502544964849e55df93ddfa306d353de0a9288b37d90177f45740a\"},\"my-app-b\":{\"imageTag\":\"main-20261220-091448\",\"imageDigest\":\"sha256:bbe3d66bc6ffb2d110f3901d6fa1cad93e1e57011924bb660aa0a6eb9dda5f20\"}}"
+    }
+  ],
+  "tasks": [
+    {
+      "name": "pre-deploy",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-20T09:16:19Z",
+      "completionTime": "2026-12-20T09:16:24Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "run",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-20T09:16:23Z",
+          "completionTime": "2026-12-20T09:16:23Z"
+        }
+      ]
+    },
+    {
+      "name": "deploy-app",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-20T09:16:24Z",
+      "completionTime": "2026-12-20T09:17:01Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "wait-for-deploy",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-20T09:16:28Z",
+          "completionTime": "2026-12-20T09:17:00Z"
+        }
+      ]
+    },
+    {
+      "name": "post-deploy",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-20T09:17:01Z",
+      "completionTime": "2026-12-20T09:17:06Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "run",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-20T09:17:05Z",
+          "completionTime": "2026-12-20T09:17:05Z"
+        }
+      ]
+    },
+    {
+      "name": "promote-images",
+      "status": "Succeeded",
+      "message": "All Steps have completed executing",
+      "startTime": "2026-12-20T09:17:06Z",
+      "completionTime": "2026-12-20T09:17:14Z",
+      "retries": 0,
+      "steps": [
+        {
+          "name": "annotate",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-20T09:17:10Z",
+          "completionTime": "2026-12-20T09:17:11Z"
+        },
+        {
+          "name": "promote-images",
+          "status": "Succeeded",
+          "exitCode": 0,
+          "startTime": "2026-12-20T09:17:12Z",
+          "completionTime": "2026-12-20T09:17:14Z"
+        }
+      ]
+    }
+  ],
+  "failureCause": null
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "method": "POST",
+    "path": "/rest/v1/deployments/storefront/environments/dev/deploys",
+    "body": {
+      "dryRun": null,
+      "versions": [
+        {
+          "project": "my-app",
+          "version": "main-20261220-091202"
+        },
+        {
+          "project": "my-app-b",
+          "version": "main-20261220-170905"
+        }
+      ]
+    },
+    "status": 409,
+    "files": [
+      "deploy-409.json"
+    ]
+  }
+]

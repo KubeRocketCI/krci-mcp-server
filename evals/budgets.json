@@ -68,8 +68,8 @@
     "claude-sonnet-5-5": 42038
   },
   "17-rerun-failed-build": {
-    "claude-haiku-5-5": 33387,
-    "claude-sonnet-5-5": 47891
+    "claude-haiku-5-5": 61495,
+    "claude-sonnet-5-5": 79852
   },
   "18-build-wait-succeeded": {
     "claude-haiku-5-5": 33394,

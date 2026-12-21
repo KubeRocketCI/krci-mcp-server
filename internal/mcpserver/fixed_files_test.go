@@ -166,7 +166,18 @@ func environmentToolCall(
 	t.Helper()
 
 	parts := strings.Split(rest, "/")
-	if route.Method != http.MethodGet || parts[0] == "" || len(parts) < 2 || parts[1] != "environments" {
+	if parts[0] == "" || len(parts) < 2 || parts[1] != "environments" {
+		t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
+	}
+
+	if route.Method == http.MethodPost && len(parts) == 4 && parts[2] != "" && parts[3] == "deploys" {
+		arguments = bodyArguments(route, "krci_start_deploy")
+		arguments["deployment"], arguments["environment"] = parts[0], parts[2]
+
+		return "krci_start_deploy", arguments
+	}
+
+	if route.Method != http.MethodGet {
 		t.Fatalf("no tool for the route %s %s", route.Method, route.Path)
 	}
 
