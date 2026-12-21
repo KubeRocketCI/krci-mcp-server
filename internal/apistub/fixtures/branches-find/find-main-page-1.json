@@ -1,0 +1,23 @@
+{
+  "items": [
+    {
+      "name": "main",
+      "project": "gitops",
+      "default": true,
+      "release": false,
+      "version": "0.1.0-SNAPSHOT",
+      "buildPipeline": "gitlab-helm-gitops-sys-build-semver",
+      "reviewPipeline": "gitlab-helm-gitops-sys-review",
+      "securityPipeline": null,
+      "lastSuccessfulBuild": null,
+      "status": "created",
+      "message": null,
+      "available": true,
+      "stale": false,
+      "portalUrl": "https://portal.example.com/c/main/projects/team-a/gitops?tab=branches",
+      "lastBuildRun": null
+    }
+  ],
+  "nextCursor": "eyJ2IjoxLCJxIjoiUFRPVUN3QVl2SHdHVjM2Vm9qV1ZaMyIsImsiOlsiZ2l0b3BzIl0sIm4iOiJnaXRvcHMtbWFpbiJ9",
+  "archive": "ready"
+}

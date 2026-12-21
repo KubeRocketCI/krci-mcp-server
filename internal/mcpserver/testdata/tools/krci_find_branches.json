@@ -1,0 +1,35 @@
+{
+  "annotations": {
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true,
+    "title": "Find a Feature"
+  },
+  "description": "Finds the Branches of every Project with one Git branch name: a Feature. Exact match on the Git branch name, not on a Kubernetes name. `lastBuildRun` is in the `basic` shape of `krci_get_pipeline_run`, null when the Branch has no Build run. A Project whose Branch has another name is not listed. `lastBuildRun` is also null when the run could not be read; with `archive` not `ready` it can miss an archived run.",
+  "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+      "cursor": {
+        "description": "The nextCursor of the last result.",
+        "type": "string"
+      },
+      "limit": {
+        "description": "Items per page, 1 to 50. Default 20.",
+        "type": "integer"
+      },
+      "name": {
+        "description": "The Git branch name, each slash as it is.",
+        "type": "string"
+      },
+      "namespace": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "type": "object"
+  },
+  "name": "krci_find_branches",
+  "title": "Find a Feature"
+}

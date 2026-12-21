@@ -17,6 +17,7 @@ import (
 const (
 	pipelineRunsPath = "/rest/v1/pipelineruns"
 	projectsPath     = "/rest/v1/projects"
+	branchesPath     = "/rest/v1/branches"
 	deploymentsPath  = "/rest/v1/deployments"
 )
 
@@ -60,7 +61,7 @@ func serveScenario(t *testing.T, name string) (*httptest.Server, *apistub.Stub) 
 	return server, stub
 }
 
-func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, arguments map[string]any) {
+func queryArguments(t *testing.T, rawQuery string) map[string]any {
 	t.Helper()
 
 	query, err := url.ParseQuery(rawQuery)
@@ -68,7 +69,7 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 		t.Fatal(err)
 	}
 
-	arguments = map[string]any{}
+	arguments := map[string]any{}
 
 	for field, values := range query {
 		switch {
@@ -91,6 +92,14 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 		}
 	}
 
+	return arguments
+}
+
+func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, arguments map[string]any) {
+	t.Helper()
+
+	arguments = queryArguments(t, rawQuery)
+
 	if route.Method == http.MethodGet && route.Path == deploymentsPath {
 		return "krci_list_deployments", arguments
 	}
@@ -101,6 +110,10 @@ func toolCall(t *testing.T, route apistub.Route, rawQuery string) (tool string, 
 
 	if route.Method == http.MethodGet && route.Path == projectsPath {
 		return "krci_list_projects", arguments
+	}
+
+	if route.Method == http.MethodGet && route.Path == branchesPath {
+		return "krci_find_branches", arguments
 	}
 
 	// Before the Project read: a Branch route starts with the path of its Project.

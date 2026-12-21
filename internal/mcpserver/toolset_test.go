@@ -20,8 +20,8 @@ func TestEachToolsetHasItsTools(t *testing.T) {
 			"krci_rerun_pipeline_run", "krci_start_pipeline_run", "krci_stop_pipeline_run",
 		},
 		"projects": {
-			"krci_create_branch", "krci_get_branch", "krci_get_project", "krci_list_branches", "krci_list_projects",
-			"krci_start_build",
+			"krci_create_branch", "krci_find_branches", "krci_get_branch", "krci_get_project", "krci_list_branches",
+			"krci_list_projects", "krci_start_build",
 		},
 		"sca":   {"krci_get_sca", "krci_list_sca_components", "krci_list_sca_findings"},
 		"sonar": {"krci_get_sonar_project", "krci_get_sonar_quality_gate", "krci_list_sonar_issues"},

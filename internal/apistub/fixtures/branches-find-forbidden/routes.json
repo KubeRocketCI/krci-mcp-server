@@ -1,0 +1,25 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/branches",
+    "queries": [
+      "name=main",
+      "name=main&namespace=team-a"
+    ],
+    "status": 403,
+    "files": [
+      "error-403-no-permission.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/branches",
+    "queries": [
+      "name=main&namespace=no-such-ns"
+    ],
+    "status": 403,
+    "files": [
+      "error-403-namespace-no-such-ns-noperm.json"
+    ]
+  }
+]

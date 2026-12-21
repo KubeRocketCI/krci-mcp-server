@@ -15,7 +15,9 @@ var toolsets = []toolset{
 	{name: "pipeline_runs", tools: []serverTool{
 		listPipelineRuns, getPipelineRun, getPipelineRunLogs, startPipelineRun, rerunPipelineRun, stopPipelineRun,
 	}},
-	{name: "projects", tools: []serverTool{listProjects, getProject, listBranches, getBranch, createBranch, startBuild}},
+	{name: "projects", tools: []serverTool{
+		listProjects, getProject, listBranches, findBranches, getBranch, createBranch, startBuild,
+	}},
 	{name: "deployments", tools: []serverTool{listDeployments, listEnvironments, listEnvironmentProjects, startDeploy}},
 	{name: "sca", tools: []serverTool{getSCA, listSCAFindings, listSCAComponents}},
 	{name: "sonar", tools: []serverTool{getSonarProject, getSonarQualityGate, listSonarIssues}},
@@ -113,7 +115,7 @@ const (
 )
 
 // listInput, getQuery, logsQuery, listProjectsInput, projectQuery, listDeploymentsInput, environmentsQuery,
-// environmentProjectsQuery and branchListQuery convert to the generated parameters of their call:
+// environmentProjectsQuery, branchListQuery and findBranchesInput convert to the generated parameters of their call:
 // a field change in the contract copy fails the build.
 type listInput struct {
 	Namespace    *string                              `json:"namespace,omitempty" jsonschema:"The namespace of the PipelineRuns."`
@@ -509,6 +511,34 @@ var listBranches = tool[listBranchesInput]{
 
 		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
 			return api.BranchList(ctx, in.Project, &params)
+		}
+	},
+}
+
+type findBranchesInput struct {
+	Name      string  `json:"name" jsonschema:"The Git branch name, each slash as it is."`
+	Namespace *string `json:"namespace,omitempty"`
+	Limit     *int    `json:"limit,omitempty" jsonschema:"Items per page, 1 to 50. Default 20."`
+	Cursor    *string `json:"cursor,omitempty" jsonschema:"The nextCursor of the last result."`
+}
+
+var findBranches = tool[findBranchesInput]{
+	definition: mcp.Tool{
+		Name:  "krci_find_branches",
+		Title: "Find a Feature",
+		Description: "Finds the Branches of every Project with one Git branch name: a Feature. " +
+			"Exact match on the Git branch name, not on a Kubernetes name. " +
+			"`lastBuildRun` is in the `basic` shape of `krci_get_pipeline_run`, null when the Branch has no Build run. " +
+			"A Project whose Branch has another name is not listed. " +
+			"`lastBuildRun` is also null when the run could not be read; " +
+			"with `archive` not `ready` it can miss an archived run.",
+		Annotations: readAnnotations,
+	},
+	request: func(in findBranchesInput) krciapi.Request {
+		params := restapi.BranchFindParams(in)
+
+		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+			return api.BranchFind(ctx, &params)
 		}
 	},
 }

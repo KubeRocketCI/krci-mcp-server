@@ -38,6 +38,7 @@ Inputs, results and rules of each tool: [docs/tools.md](./docs/tools.md).
 | `projects` | `krci_list_projects` | Lists the Projects of a namespace. |
 | `projects` | `krci_get_project` | Reads one Project. |
 | `projects` | `krci_list_branches` | Lists the Branches of a Project. |
+| `projects` | `krci_find_branches` | Finds the Branches of every Project with one Git branch name, a Feature, each with its last Build run. |
 | `projects` | `krci_get_branch` | Reads one Branch. |
 | `projects` | `krci_create_branch` | Creates a Branch from a Git branch name. |
 | `projects` | `krci_start_build` | Starts a Build run of a Branch. |
@@ -231,7 +232,7 @@ Start of a session, host that reads `KRCI_TOKEN`:
 - Set `KRCI_TOKEN_FILE` to the file of a Kubernetes ServiceAccount token, for example a projected token volume. Do not set `KRCI_TOKEN`.
 - The server reads the file before each call, with the whitespace at the two ends removed. A replaced file needs no restart.
 - An empty file or a file that cannot be read gives the tool error `token_unavailable`; the server sends no request.
-- Rights of the ServiceAccount in the namespace for the sixteen tools of the toolsets `pipeline_runs`, `projects` and `deployments`; the toolsets `sca` and `sonar` need none:
+- Rights of the ServiceAccount in the namespace for the seventeen tools of the toolsets `pipeline_runs`, `projects` and `deployments`; the toolsets `sca` and `sonar` need none:
 
 | API group | Resource | Verbs |
 |---|---|---|
@@ -248,7 +249,7 @@ Start of a session, host that reads `KRCI_TOKEN`:
 | `v2.edp.epam.com` | `quicklinks` | `get` |
 | `argoproj.io` | `applications` | `list` |
 
-- A missing right on PipelineRuns, TaskRuns, Projects, Deployments (`cdpipelines`) or Environments (`stages`), on TriggerTemplates in `krci_list_environments`, on Applications, QuickLinks, Versions (`codebaseimagestreams`) or Branches in `krci_list_environment_projects`, or on Branches (`codebasebranches`) in `krci_list_branches`, `krci_get_branch` and `krci_create_branch`, gives the error `permission_denied` with the namespace and the verb. A missing right on a different resource gives `FORBIDDEN` with no `reason`.
+- A missing right on PipelineRuns, TaskRuns, Projects, Deployments (`cdpipelines`) or Environments (`stages`), on TriggerTemplates in `krci_list_environments`, on Applications, QuickLinks, Versions (`codebaseimagestreams`) or Branches in `krci_list_environment_projects`, or on Branches (`codebasebranches`) in `krci_list_branches`, `krci_find_branches`, `krci_get_branch` and `krci_create_branch`, gives the error `permission_denied` with the namespace and the verb. A missing right on a different resource gives `FORBIDDEN` with no `reason`.
 
 Pod of the headless host:
 

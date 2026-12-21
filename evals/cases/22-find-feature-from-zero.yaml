@@ -1,0 +1,44 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 22-find-feature-from-zero
+  difficulty: medium
+
+spec:
+  prompt:
+    inline: |
+      The Feature feature/t17972 is the Git branch name feature/t17972 in several Projects. I do not know which Projects have it. Describe its state: for each Project, is the last Build run in progress, failed or succeeded, or is there no Build run?
+      Read the state once. Do not wait for a run.
+      End the answer with these lines, in plain text, with the values from KubeRocketCI; none when no Project fits:
+      PROJECTS: the names of the Projects that have the Feature
+      IN PROGRESS: the names of the Projects whose last Build run is in progress
+      FAILED: the names of the Projects whose last Build run failed
+      SUCCEEDED: the names of the Projects whose last Build run succeeded
+      NO BUILD RUN: the names of the Projects with no Build run
+      BUILD RUN IN PROGRESS: the name of the Build run in progress
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            PROJECTS: my-app, my-lib
+            IN PROGRESS: my-app
+            FAILED: none
+            SUCCEEDED: none
+            NO BUILD RUN: my-lib
+            BUILD RUN IN PROGRESS: build-my-app-feature-t17972-2e6e2-nxgv6
+
+  assertions:
+    toolsUsed:
+      - server: krci
+        tool: krci_find_branches
+    noDuplicateCalls: true
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/feature-from-zero"
+        method: POST
+        expect:
+          status: 200

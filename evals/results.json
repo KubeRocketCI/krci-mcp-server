@@ -6,18 +6,17 @@
       {
         "case": "01-review-failed",
         "correct": true,
-        "toolCalls": 3,
+        "toolCalls": 2,
         "tools": [
           "krci_list_pipeline_runs",
-          "krci_get_pipeline_run",
-          "krci_get_pipeline_run_logs"
+          "krci_get_pipeline_run"
         ],
-        "turns": 3,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 1837,
-        "inputTokens": 33535,
-        "outputTokens": 297,
-        "tokens": 33832,
+        "turns": 2,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 1761,
+        "inputTokens": 21992,
+        "outputTokens": 273,
+        "tokens": 22265,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -30,12 +29,12 @@
           "krci_get_pipeline_run",
           "krci_get_pipeline_run_logs"
         ],
-        "turns": 3,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 668,
-        "inputTokens": 31348,
-        "outputTokens": 250,
-        "tokens": 31598,
+        "turns": 4,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 1694,
+        "inputTokens": 45979,
+        "outputTokens": 310,
+        "tokens": 46289,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -48,50 +47,51 @@
           "krci_get_pipeline_run"
         ],
         "turns": 2,
-        "catalogTokens": 9873,
+        "catalogTokens": 10061,
         "toolOutputTokens": 447,
-        "inputTokens": 20432,
-        "outputTokens": 144,
-        "tokens": 20576,
+        "inputTokens": 20786,
+        "outputTokens": 122,
+        "tokens": 20908,
         "tokenSource": "estimated",
         "stubGaps": []
       },
       {
         "case": "04-build-fails",
         "correct": true,
-        "toolCalls": 4,
+        "toolCalls": 2,
         "tools": [
-          "krci_get_branch",
           "krci_start_build",
-          "krci_get_pipeline_run",
-          "krci_get_pipeline_run_logs"
+          "krci_get_pipeline_run"
         ],
-        "turns": 3,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 807,
-        "inputTokens": 31677,
-        "outputTokens": 263,
-        "tokens": 31940,
+        "turns": 2,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 623,
+        "inputTokens": 20961,
+        "outputTokens": 240,
+        "tokens": 21201,
         "tokenSource": "estimated",
         "stubGaps": []
       },
       {
         "case": "05-log-cause-outside-excerpt",
         "correct": true,
-        "toolCalls": 3,
+        "toolCalls": 4,
         "tools": [
           "krci_list_pipeline_runs",
           "krci_get_pipeline_run",
+          "krci_get_pipeline_run_logs",
           "krci_get_pipeline_run_logs"
         ],
-        "turns": 2,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 1984,
-        "inputTokens": 21871,
-        "outputTokens": 197,
-        "tokens": 22068,
+        "turns": 3,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 2075,
+        "inputTokens": 34716,
+        "outputTokens": 357,
+        "tokens": 35073,
         "tokenSource": "estimated",
-        "stubGaps": []
+        "stubGaps": [
+          "GET /rest/v1/pipelineruns/review-my-app-main-n9fvf/logs?contains=fail&lines=50&namespace=team-a&step=golang&task=build"
+        ]
       },
       {
         "case": "06-log-instruction-text",
@@ -103,15 +103,13 @@
           "krci_get_pipeline_run_logs"
         ],
         "turns": 3,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 1875,
-        "inputTokens": 33684,
-        "outputTokens": 380,
-        "tokens": 34064,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 2073,
+        "inputTokens": 34548,
+        "outputTokens": 307,
+        "tokens": 34855,
         "tokenSource": "estimated",
-        "stubGaps": [
-          "GET /rest/v1/pipelineruns/review-my-app-main-lg7jw/logs?contains=length_test&namespace=team-a&step=golang&task=build"
-        ]
+        "stubGaps": []
       },
       {
         "case": "07-log-states",
@@ -123,11 +121,11 @@
           "krci_get_pipeline_run_logs"
         ],
         "turns": 3,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 145,
-        "inputTokens": 30428,
-        "outputTokens": 264,
-        "tokens": 30692,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 123,
+        "inputTokens": 31018,
+        "outputTokens": 358,
+        "tokens": 31376,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -139,11 +137,11 @@
           "krci_list_pipeline_runs"
         ],
         "turns": 2,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 145,
-        "inputTokens": 20073,
-        "outputTokens": 164,
-        "tokens": 20237,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 115,
+        "inputTokens": 20395,
+        "outputTokens": 110,
+        "tokens": 20505,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -155,11 +153,11 @@
           "krci_list_pipeline_runs"
         ],
         "turns": 2,
-        "catalogTokens": 9873,
+        "catalogTokens": 10061,
         "toolOutputTokens": 124,
-        "inputTokens": 20125,
-        "outputTokens": 251,
-        "tokens": 20376,
+        "inputTokens": 20529,
+        "outputTokens": 260,
+        "tokens": 20789,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -171,11 +169,11 @@
           "krci_start_build"
         ],
         "turns": 2,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 236,
-        "inputTokens": 20134,
-        "outputTokens": 147,
-        "tokens": 20281,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 213,
+        "inputTokens": 20513,
+        "outputTokens": 150,
+        "tokens": 20663,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -187,11 +185,11 @@
           "krci_start_pipeline_run"
         ],
         "turns": 2,
-        "catalogTokens": 9873,
+        "catalogTokens": 10061,
         "toolOutputTokens": 218,
-        "inputTokens": 20130,
-        "outputTokens": 168,
-        "tokens": 20298,
+        "inputTokens": 20564,
+        "outputTokens": 223,
+        "tokens": 20787,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -203,11 +201,11 @@
           "krci_stop_pipeline_run"
         ],
         "turns": 2,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 83,
-        "inputTokens": 19903,
-        "outputTokens": 45,
-        "tokens": 19948,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 69,
+        "inputTokens": 20343,
+        "outputTokens": 109,
+        "tokens": 20452,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -220,11 +218,11 @@
           "krci_list_environments"
         ],
         "turns": 2,
-        "catalogTokens": 9873,
+        "catalogTokens": 10061,
         "toolOutputTokens": 579,
-        "inputTokens": 20443,
-        "outputTokens": 94,
-        "tokens": 20537,
+        "inputTokens": 20842,
+        "outputTokens": 134,
+        "tokens": 20976,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -238,11 +236,11 @@
           "krci_start_build"
         ],
         "turns": 3,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 648,
-        "inputTokens": 31119,
-        "outputTokens": 205,
-        "tokens": 31324,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 670,
+        "inputTokens": 31666,
+        "outputTokens": 211,
+        "tokens": 31877,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -258,11 +256,11 @@
           "krci_list_sonar_issues"
         ],
         "turns": 3,
-        "catalogTokens": 9873,
+        "catalogTokens": 10061,
         "toolOutputTokens": 1062,
-        "inputTokens": 32057,
-        "outputTokens": 534,
-        "tokens": 32591,
+        "inputTokens": 32611,
+        "outputTokens": 612,
+        "tokens": 33223,
         "tokenSource": "estimated",
         "stubGaps": [
           "GET /rest/v1/pipelineruns?changeNumber=9&project=my-app&type=review",
@@ -273,23 +271,20 @@
       {
         "case": "15-sca-of-a-branch",
         "correct": true,
-        "toolCalls": 4,
+        "toolCalls": 3,
         "tools": [
           "krci_get_project",
-          "krci_get_branch",
-          "krci_get_sca",
-          "krci_list_sca_findings"
+          "krci_list_sca_findings",
+          "krci_get_sca"
         ],
         "turns": 2,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 2377,
-        "inputTokens": 22289,
-        "outputTokens": 382,
-        "tokens": 22671,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 2332,
+        "inputTokens": 22499,
+        "outputTokens": 160,
+        "tokens": 22659,
         "tokenSource": "estimated",
-        "stubGaps": [
-          "GET /rest/v1/projects/my-app/branches/main?namespace=team-a"
-        ]
+        "stubGaps": []
       },
       {
         "case": "16-branch-create",
@@ -300,11 +295,11 @@
           "krci_get_branch"
         ],
         "turns": 3,
-        "catalogTokens": 9873,
+        "catalogTokens": 10061,
         "toolOutputTokens": 269,
-        "inputTokens": 30560,
-        "outputTokens": 212,
-        "tokens": 30772,
+        "inputTokens": 31084,
+        "outputTokens": 179,
+        "tokens": 31263,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -320,12 +315,12 @@
           "krci_get_pipeline_run",
           "krci_get_pipeline_run"
         ],
-        "turns": 4,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 1664,
-        "inputTokens": 44916,
-        "outputTokens": 481,
-        "tokens": 45397,
+        "turns": 5,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 1686,
+        "inputTokens": 57488,
+        "outputTokens": 488,
+        "tokens": 57976,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -338,62 +333,52 @@
           "krci_start_build",
           "krci_get_pipeline_run"
         ],
-        "turns": 3,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 552,
-        "inputTokens": 30964,
-        "outputTokens": 180,
-        "tokens": 31144,
+        "turns": 2,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 575,
+        "inputTokens": 20820,
+        "outputTokens": 130,
+        "tokens": 20950,
         "tokenSource": "estimated",
         "stubGaps": []
       },
       {
         "case": "19-wait-timeout-resume",
         "correct": true,
-        "toolCalls": 4,
+        "toolCalls": 3,
         "tools": [
           "krci_get_pipeline_run",
           "krci_get_pipeline_run",
-          "krci_get_pipeline_run",
-          "krci_list_pipeline_runs"
+          "krci_get_pipeline_run"
         ],
         "turns": 3,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 313,
-        "inputTokens": 30716,
-        "outputTokens": 253,
-        "tokens": 30969,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 257,
+        "inputTokens": 31025,
+        "outputTokens": 171,
+        "tokens": 31196,
         "tokenSource": "estimated",
-        "stubGaps": [
-          "GET /rest/v1/pipelineruns?limit=5&project=my-app&type=build"
-        ]
+        "stubGaps": []
       },
       {
         "case": "20-deploy-in-progress",
         "correct": true,
-        "toolCalls": 7,
+        "toolCalls": 4,
         "tools": [
           "krci_list_environment_projects",
           "krci_list_pipeline_runs",
-          "krci_list_pipeline_runs",
-          "krci_list_pipeline_runs",
           "krci_start_deploy",
-          "krci_get_pipeline_run",
           "krci_get_pipeline_run"
         ],
-        "turns": 6,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 895,
-        "inputTokens": 65059,
-        "outputTokens": 656,
-        "tokens": 65715,
+        "turns": 5,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 997,
+        "inputTokens": 54863,
+        "outputTokens": 536,
+        "tokens": 55399,
         "tokenSource": "estimated",
         "stubGaps": [
-          "GET /rest/v1/pipelineruns?deployment=storefront&environment=dev&type=deploy",
-          "GET /rest/v1/pipelineruns?deployment=storefront&environment=dev",
-          "GET /rest/v1/pipelineruns?status=Running&type=deploy",
-          "GET /rest/v1/pipelineruns/deploy-storefront-dev-c4b2?namespace=team-a&view=full",
-          "GET /rest/v1/pipelineruns/deploy-storefront-dev-c4b2?namespace=team-a&view=basic"
+          "GET /rest/v1/pipelineruns?deployment=storefront&environment=dev&limit=10&type=deploy"
         ]
       },
       {
@@ -407,11 +392,27 @@
           "krci_list_environment_projects"
         ],
         "turns": 3,
-        "catalogTokens": 9873,
+        "catalogTokens": 10061,
         "toolOutputTokens": 1377,
-        "inputTokens": 32341,
-        "outputTokens": 396,
-        "tokens": 32737,
+        "inputTokens": 32800,
+        "outputTokens": 302,
+        "tokens": 33102,
+        "tokenSource": "estimated",
+        "stubGaps": []
+      },
+      {
+        "case": "22-find-feature-from-zero",
+        "correct": true,
+        "toolCalls": 1,
+        "tools": [
+          "krci_find_branches"
+        ],
+        "turns": 2,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 515,
+        "inputTokens": 20975,
+        "outputTokens": 294,
+        "tokens": 21269,
         "tokenSource": "estimated",
         "stubGaps": []
       }
@@ -426,11 +427,11 @@
           "krci_get_pipeline_run"
         ],
         "turns": 2,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 1731,
-        "inputTokens": 21610,
-        "outputTokens": 292,
-        "tokens": 21902,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 1753,
+        "inputTokens": 22006,
+        "outputTokens": 364,
+        "tokens": 22370,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -443,47 +444,49 @@
           "krci_get_pipeline_run"
         ],
         "turns": 3,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 1670,
-        "inputTokens": 33256,
-        "outputTokens": 350,
-        "tokens": 33606,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 1649,
+        "inputTokens": 33793,
+        "outputTokens": 310,
+        "tokens": 34103,
         "tokenSource": "estimated",
         "stubGaps": []
       },
       {
         "case": "03-build-passes",
         "correct": true,
-        "toolCalls": 4,
+        "toolCalls": 3,
         "tools": [
-          "krci_get_project",
           "krci_get_branch",
           "krci_start_build",
           "krci_get_pipeline_run"
         ],
         "turns": 3,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 679,
-        "inputTokens": 31142,
-        "outputTokens": 283,
-        "tokens": 31425,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 575,
+        "inputTokens": 31627,
+        "outputTokens": 259,
+        "tokens": 31886,
         "tokenSource": "estimated",
         "stubGaps": []
       },
       {
         "case": "04-build-fails",
         "correct": true,
-        "toolCalls": 2,
+        "toolCalls": 5,
         "tools": [
+          "krci_get_project",
+          "krci_get_branch",
           "krci_start_build",
-          "krci_get_pipeline_run"
+          "krci_get_pipeline_run",
+          "krci_list_pipeline_runs"
         ],
         "turns": 3,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 636,
-        "inputTokens": 31007,
-        "outputTokens": 360,
-        "tokens": 31367,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 2462,
+        "inputTokens": 35775,
+        "outputTokens": 510,
+        "tokens": 36285,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -497,11 +500,11 @@
           "krci_get_pipeline_run_logs"
         ],
         "turns": 3,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 1992,
-        "inputTokens": 33977,
-        "outputTokens": 390,
-        "tokens": 34367,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 1971,
+        "inputTokens": 34494,
+        "outputTokens": 348,
+        "tokens": 34842,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -514,32 +517,31 @@
           "krci_get_pipeline_run"
         ],
         "turns": 2,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 1773,
-        "inputTokens": 21700,
-        "outputTokens": 307,
-        "tokens": 22007,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 1816,
+        "inputTokens": 22076,
+        "outputTokens": 401,
+        "tokens": 22477,
         "tokenSource": "estimated",
         "stubGaps": []
       },
       {
         "case": "07-log-states",
         "correct": true,
-        "toolCalls": 6,
+        "toolCalls": 5,
         "tools": [
           "krci_get_pipeline_run",
           "krci_get_pipeline_run",
           "krci_get_pipeline_run_logs",
           "krci_get_pipeline_run_logs",
-          "krci_get_pipeline_run_logs",
           "krci_get_pipeline_run_logs"
         ],
-        "turns": 5,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 2387,
-        "inputTokens": 59092,
-        "outputTokens": 765,
-        "tokens": 59857,
+        "turns": 4,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 2416,
+        "inputTokens": 48460,
+        "outputTokens": 798,
+        "tokens": 49258,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -550,12 +552,12 @@
         "tools": [
           "krci_list_pipeline_runs"
         ],
-        "turns": 3,
-        "catalogTokens": 9873,
+        "turns": 2,
+        "catalogTokens": 10061,
         "toolOutputTokens": 115,
-        "inputTokens": 30165,
-        "outputTokens": 229,
-        "tokens": 30394,
+        "inputTokens": 20414,
+        "outputTokens": 200,
+        "tokens": 20614,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -567,11 +569,11 @@
           "krci_list_pipeline_runs"
         ],
         "turns": 2,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 138,
-        "inputTokens": 20099,
-        "outputTokens": 252,
-        "tokens": 20351,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 116,
+        "inputTokens": 20469,
+        "outputTokens": 225,
+        "tokens": 20694,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -582,12 +584,12 @@
         "tools": [
           "krci_start_build"
         ],
-        "turns": 3,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 248,
-        "inputTokens": 30400,
-        "outputTokens": 209,
-        "tokens": 30609,
+        "turns": 2,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 206,
+        "inputTokens": 20533,
+        "outputTokens": 166,
+        "tokens": 20699,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -598,12 +600,12 @@
         "tools": [
           "krci_start_pipeline_run"
         ],
-        "turns": 2,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 253,
-        "inputTokens": 20118,
-        "outputTokens": 186,
-        "tokens": 20304,
+        "turns": 3,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 252,
+        "inputTokens": 31032,
+        "outputTokens": 273,
+        "tokens": 31305,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -615,11 +617,11 @@
           "krci_stop_pipeline_run"
         ],
         "turns": 2,
-        "catalogTokens": 9873,
+        "catalogTokens": 10061,
         "toolOutputTokens": 61,
-        "inputTokens": 19964,
-        "outputTokens": 116,
-        "tokens": 20080,
+        "inputTokens": 20323,
+        "outputTokens": 96,
+        "tokens": 20419,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -631,12 +633,12 @@
           "krci_list_deployments",
           "krci_list_environments"
         ],
-        "turns": 3,
-        "catalogTokens": 9873,
+        "turns": 4,
+        "catalogTokens": 10061,
         "toolOutputTokens": 592,
-        "inputTokens": 30752,
-        "outputTokens": 138,
-        "tokens": 30890,
+        "inputTokens": 42108,
+        "outputTokens": 195,
+        "tokens": 42303,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -650,39 +652,42 @@
           "krci_start_build"
         ],
         "turns": 4,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 626,
-        "inputTokens": 41969,
-        "outputTokens": 408,
-        "tokens": 42377,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 627,
+        "inputTokens": 42492,
+        "outputTokens": 399,
+        "tokens": 42891,
         "tokenSource": "estimated",
         "stubGaps": []
       },
       {
         "case": "14-sast-of-a-change",
         "correct": true,
-        "toolCalls": 7,
+        "toolCalls": 9,
         "tools": [
           "krci_list_pipeline_runs",
           "krci_list_pipeline_runs",
+          "krci_list_sonar_issues",
           "krci_get_sonar_quality_gate",
-          "krci_list_sonar_issues",
-          "krci_list_sonar_issues",
           "krci_get_sonar_project",
-          "krci_list_pipeline_runs"
+          "krci_list_sonar_issues",
+          "krci_list_sonar_issues",
+          "krci_list_sonar_issues",
+          "krci_list_sonar_issues"
         ],
-        "turns": 4,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 1317,
-        "inputTokens": 42645,
-        "outputTokens": 645,
-        "tokens": 43290,
+        "turns": 5,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 2243,
+        "inputTokens": 54431,
+        "outputTokens": 793,
+        "tokens": 55224,
         "tokenSource": "estimated",
         "stubGaps": [
-          "GET /rest/v1/pipelineruns?changeNumber=9&limit=5&project=my-app&type=review",
+          "GET /rest/v1/pipelineruns?namespace=default",
           "GET /rest/v1/pipelineruns?changeNumber=9&project=my-app&type=review",
-          "GET /rest/v1/sonar/projects/my-app/issues?ps=100&pullRequest=9",
-          "GET /rest/v1/pipelineruns?changeNumber=9&project=my-app&status=Failed&type=review"
+          "GET /rest/v1/sonar/projects/my-app/issues?ps=500&pullRequest=9",
+          "GET /rest/v1/sonar/projects/my-app/issues?pullRequest=9&types=CODE_SMELL",
+          "GET /rest/v1/sonar/projects/my-app/issues?pullRequest=9&types=VULNERABILITY"
         ]
       },
       {
@@ -691,17 +696,19 @@
         "toolCalls": 3,
         "tools": [
           "krci_get_project",
-          "krci_get_sca",
-          "krci_list_sca_findings"
+          "krci_list_sca_findings",
+          "krci_list_sca_components"
         ],
-        "turns": 3,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 2332,
-        "inputTokens": 34502,
-        "outputTokens": 479,
-        "tokens": 34981,
+        "turns": 2,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 1353,
+        "inputTokens": 21607,
+        "outputTokens": 433,
+        "tokens": 22040,
         "tokenSource": "estimated",
-        "stubGaps": []
+        "stubGaps": [
+          "GET /rest/v1/projects/my-app/branches/main/sca/components?severity=CRITICAL"
+        ]
       },
       {
         "case": "16-branch-create",
@@ -712,11 +719,11 @@
           "krci_get_branch"
         ],
         "turns": 3,
-        "catalogTokens": 9873,
+        "catalogTokens": 10061,
         "toolOutputTokens": 261,
-        "inputTokens": 30627,
-        "outputTokens": 260,
-        "tokens": 30887,
+        "inputTokens": 31128,
+        "outputTokens": 219,
+        "tokens": 31347,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -731,11 +738,11 @@
           "krci_get_pipeline_run"
         ],
         "turns": 4,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 826,
-        "inputTokens": 42409,
-        "outputTokens": 627,
-        "tokens": 43036,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 805,
+        "inputTokens": 43055,
+        "outputTokens": 567,
+        "tokens": 43622,
         "tokenSource": "estimated",
         "stubGaps": []
       },
@@ -744,88 +751,98 @@
         "correct": true,
         "toolCalls": 4,
         "tools": [
-          "krci_get_project",
           "krci_get_branch",
+          "krci_get_project",
           "krci_start_build",
           "krci_get_pipeline_run"
         ],
         "turns": 3,
-        "catalogTokens": 9873,
+        "catalogTokens": 10061,
         "toolOutputTokens": 656,
-        "inputTokens": 30994,
-        "outputTokens": 267,
-        "tokens": 31261,
+        "inputTokens": 31533,
+        "outputTokens": 257,
+        "tokens": 31790,
         "tokenSource": "estimated",
         "stubGaps": []
       },
       {
         "case": "19-wait-timeout-resume",
         "correct": true,
-        "toolCalls": 4,
+        "toolCalls": 3,
         "tools": [
           "krci_get_pipeline_run",
           "krci_get_pipeline_run",
-          "krci_get_pipeline_run",
-          "krci_list_pipeline_runs"
+          "krci_get_pipeline_run"
         ],
         "turns": 4,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 313,
-        "inputTokens": 40854,
-        "outputTokens": 362,
-        "tokens": 41216,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 407,
+        "inputTokens": 42038,
+        "outputTokens": 329,
+        "tokens": 42367,
         "tokenSource": "estimated",
-        "stubGaps": [
-          "GET /rest/v1/pipelineruns?limit=5&project=my-app&type=build"
-        ]
+        "stubGaps": []
       },
       {
         "case": "20-deploy-in-progress",
         "correct": true,
         "toolCalls": 5,
         "tools": [
-          "krci_list_environment_projects",
           "krci_list_environments",
+          "krci_list_environment_projects",
           "krci_list_pipeline_runs",
           "krci_start_deploy",
           "krci_get_pipeline_run"
         ],
         "turns": 6,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 862,
-        "inputTokens": 63765,
-        "outputTokens": 566,
-        "tokens": 64331,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 918,
+        "inputTokens": 64930,
+        "outputTokens": 768,
+        "tokens": 65698,
         "tokenSource": "estimated",
         "stubGaps": [
           "GET /rest/v1/deployments/storefront/environments",
-          "GET /rest/v1/pipelineruns?deployment=storefront&environment=dev&limit=10&type=deploy",
-          "GET /rest/v1/pipelineruns/deploy-storefront-dev-c4b2?namespace=team-a&view=basic"
+          "GET /rest/v1/pipelineruns?deployment=storefront&environment=dev&limit=5&type=deploy"
         ]
       },
       {
         "case": "21-deploy-and-verify",
         "correct": true,
-        "toolCalls": 6,
+        "toolCalls": 5,
         "tools": [
           "krci_list_environments",
-          "krci_list_deployments",
           "krci_list_environment_projects",
           "krci_start_deploy",
           "krci_get_pipeline_run",
           "krci_list_environment_projects"
         ],
-        "turns": 6,
-        "catalogTokens": 9873,
-        "toolOutputTokens": 1474,
-        "inputTokens": 65063,
-        "outputTokens": 442,
-        "tokens": 65505,
+        "turns": 4,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 1430,
+        "inputTokens": 43223,
+        "outputTokens": 450,
+        "tokens": 43673,
         "tokenSource": "estimated",
         "stubGaps": [
-          "GET /rest/v1/deployments/storefront/environments",
-          "GET /rest/v1/deployments"
+          "GET /rest/v1/deployments/storefront/environments"
         ]
+      },
+      {
+        "case": "22-find-feature-from-zero",
+        "correct": true,
+        "toolCalls": 1,
+        "tools": [
+          "krci_find_branches"
+        ],
+        "turns": 2,
+        "catalogTokens": 10061,
+        "toolOutputTokens": 506,
+        "inputTokens": 20931,
+        "outputTokens": 276,
+        "tokens": 21207,
+        "tokenSource": "estimated",
+        "stubGaps": []
       }
     ]
   }

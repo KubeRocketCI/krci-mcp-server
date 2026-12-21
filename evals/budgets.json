@@ -86,5 +86,9 @@
   "21-deploy-and-verify": {
     "claude-haiku-5-5": 89524,
     "claude-sonnet-5-5": 50197
+  },
+  "22-find-feature-from-zero": {
+    "claude-haiku-5-5": 36052,
+    "claude-sonnet-5-5": 36158
   }
 }

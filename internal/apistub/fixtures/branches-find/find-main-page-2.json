@@ -1,0 +1,41 @@
+{
+  "items": [
+    {
+      "name": "main",
+      "project": "my-app",
+      "default": true,
+      "release": false,
+      "version": null,
+      "buildPipeline": "gitlab-go-gin-app-build-default",
+      "reviewPipeline": "gitlab-go-gin-app-review",
+      "securityPipeline": null,
+      "lastSuccessfulBuild": null,
+      "status": "created",
+      "message": null,
+      "available": true,
+      "stale": false,
+      "portalUrl": "https://portal.example.com/c/main/projects/team-a/my-app?tab=branches",
+      "lastBuildRun": {
+        "name": "build-my-app-main-qwqqr",
+        "namespace": "team-a",
+        "project": "my-app",
+        "branch": "main",
+        "changeNumber": null,
+        "type": "build",
+        "deployment": null,
+        "environment": null,
+        "status": "Cancelled",
+        "message": "PipelineRun \"build-my-app-main-qwqqr\" was cancelled",
+        "startTime": "2026-12-20T11:05:29Z",
+        "completionTime": "2026-12-20T11:05:51Z",
+        "commitSha": "5b172540383040a3a573f46f26c92c616d16efda",
+        "gitTag": null,
+        "rerunOf": null,
+        "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-main-qwqqr",
+        "failureCause": null
+      }
+    }
+  ],
+  "nextCursor": "eyJ2IjoxLCJxIjoiUFRPVUN3QVl2SHdHVjM2Vm9qV1ZaMyIsImsiOlsibXktYXBwIl0sIm4iOiJteS1hcHAtbWFpbiJ9",
+  "archive": "ready"
+}
