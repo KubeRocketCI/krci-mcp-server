@@ -1,0 +1,18 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/branches",
+    "queries": [
+      "name=feature%2Ft17972",
+      "name=feature%2Ft17972&namespace=team-a",
+      "limit=20&name=feature%2Ft17972",
+      "limit=20&name=feature%2Ft17972&namespace=team-a",
+      "limit=50&name=feature%2Ft17972",
+      "limit=50&name=feature%2Ft17972&namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "find-feature-running.json"
+    ]
+  }
+]

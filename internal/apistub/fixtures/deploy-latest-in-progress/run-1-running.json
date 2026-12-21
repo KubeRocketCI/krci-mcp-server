@@ -1,0 +1,57 @@
+{
+  "name": "deploy-storefront-dev-c4b2",
+  "namespace": "team-a",
+  "project": null,
+  "branch": null,
+  "sourceBranch": null,
+  "changeNumber": null,
+  "changeUrl": null,
+  "author": null,
+  "type": "deploy",
+  "pipeline": "deploy",
+  "deployment": "storefront",
+  "environment": "dev",
+  "status": "Running",
+  "message": "Tasks Completed: 0 (Failed: 0, Cancelled 0), Incomplete: 4, Skipped: 0",
+  "startTime": "2026-12-21T11:45:40Z",
+  "completionTime": null,
+  "commitSha": null,
+  "gitTag": null,
+  "rerunOf": null,
+  "autoDeploy": false,
+  "versions": [
+    {
+      "project": "my-app",
+      "version": "main-20261221-095359",
+      "customValues": false
+    },
+    {
+      "project": "my-app-b",
+      "version": "main-20261221-095744",
+      "customValues": false
+    }
+  ],
+  "origin": "live",
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/deploy-storefront-dev-c4b2",
+  "results": [],
+  "tasks": [
+    {
+      "name": "pre-deploy",
+      "status": "Pending",
+      "message": "Pending",
+      "startTime": "2026-12-21T11:45:40Z",
+      "completionTime": null,
+      "retries": 0,
+      "steps": [
+        {
+          "name": "run",
+          "status": "Unknown",
+          "exitCode": null,
+          "startTime": null,
+          "completionTime": null
+        }
+      ]
+    }
+  ],
+  "failureCause": null
+}

@@ -20,5 +20,6 @@
   "18-build-wait-succeeded": 54,
   "19-wait-timeout-resume": 128,
   "20-deploy-in-progress": 24,
-  "21-deploy-and-verify": 51
+  "21-deploy-and-verify": 51,
+  "22-find-feature-from-zero": 17
 }

@@ -1,0 +1,81 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/branches",
+    "queries": [
+      "name=feature%2Ft17972",
+      "name=feature%2Ft17972&namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "find-feature-two-projects.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/branches",
+    "queries": [
+      "name=main",
+      "name=main&namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "find-main-three-projects.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/branches",
+    "queries": [
+      "limit=1&name=main"
+    ],
+    "status": 200,
+    "files": [
+      "find-main-page-1.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/branches",
+    "queries": [
+      "cursor=eyJ2IjoxLCJxIjoiUFRPVUN3QVl2SHdHVjM2Vm9qV1ZaMyIsImsiOlsiZ2l0b3BzIl0sIm4iOiJnaXRvcHMtbWFpbiJ9&limit=1&name=main"
+    ],
+    "status": 200,
+    "files": [
+      "find-main-page-2.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/branches",
+    "queries": [
+      "cursor=eyJ2IjoxLCJxIjoiUFRPVUN3QVl2SHdHVjM2Vm9qV1ZaMyIsImsiOlsibXktYXBwIl0sIm4iOiJteS1hcHAtbWFpbiJ9&limit=1&name=main"
+    ],
+    "status": 200,
+    "files": [
+      "find-main-page-3.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/branches",
+    "queries": [
+      "cursor=forged-cursor&limit=1&name=main"
+    ],
+    "status": 400,
+    "files": [
+      "error-400-forged-cursor.json"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/rest/v1/branches",
+    "queries": [
+      "name=main&namespace=no-such-ns"
+    ],
+    "status": 200,
+    "files": [
+      "find-namespace-no-such-ns-admin.json"
+    ]
+  }
+]

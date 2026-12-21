@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "name": "feature/t17972",
+      "project": "my-app",
+      "default": false,
+      "release": false,
+      "version": null,
+      "buildPipeline": "gitlab-go-gin-app-build-default",
+      "reviewPipeline": "gitlab-go-gin-app-review",
+      "securityPipeline": null,
+      "lastSuccessfulBuild": null,
+      "status": "created",
+      "message": null,
+      "available": true,
+      "stale": false,
+      "portalUrl": "https://portal.example.com/c/main/projects/team-a/my-app?tab=branches",
+      "lastBuildRun": {
+        "name": "build-my-app-feature-t17972-2e6e2-lctp7",
+        "namespace": "team-a",
+        "project": "my-app",
+        "branch": "feature/t17972",
+        "changeNumber": null,
+        "type": "build",
+        "deployment": null,
+        "environment": null,
+        "status": "Cancelled",
+        "message": "PipelineRun \"build-my-app-feature-t17972-2e6e2-lctp7\" was cancelled",
+        "startTime": "2026-12-20T15:44:18Z",
+        "completionTime": "2026-12-20T15:44:41Z",
+        "commitSha": "5b172540383040a3a573f46f26c92c616d16efda",
+        "gitTag": null,
+        "rerunOf": null,
+        "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/build-my-app-feature-t17972-2e6e2-lctp7",
+        "failureCause": null
+      }
+    },
+    {
+      "name": "feature/t17972",
+      "project": "my-lib",
+      "default": false,
+      "release": false,
+      "version": null,
+      "buildPipeline": "gitlab-go-gin-app-build-default",
+      "reviewPipeline": "gitlab-go-gin-app-review",
+      "securityPipeline": null,
+      "lastSuccessfulBuild": null,
+      "status": "created",
+      "message": null,
+      "available": true,
+      "stale": false,
+      "portalUrl": "https://portal.example.com/c/main/projects/team-a/my-lib?tab=branches",
+      "lastBuildRun": null
+    }
+  ],
+  "nextCursor": null,
+  "archive": "ready"
+}
