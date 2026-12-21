@@ -1,0 +1,75 @@
+{
+  "annotations": {
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false,
+    "title": "Start a Deploy run"
+  },
+  "description": "Starts a Deploy run of one Environment of a Deployment, with one Version for each Project. Give every Project of the Deployment once in `versions`. Take each Version from `latestVersion` or `stableVersion` of `krci_list_environment_projects`, or the Version the user names; there is no `latest` or `stable` keyword. An omitted `customValues` keeps the current value. With `dryRun` true the result is the manifest and no run exists; otherwise `pipelineRun` is the new run: follow it with `krci_get_pipeline_run`. To verify a deploy, wait for an end status of the Deploy run with `krci_get_pipeline_run` and `waitSeconds`; when it is `Succeeded`, read the deployed state once; when a Project is `Progressing` or `OutOfSync`, read again later. A deploy is good when the Deploy run is `Succeeded` and every Project is `Healthy` and `Synced` and its `deployedVersion` equals the requested Version. After a timeout or a 5xx error, the Deploy run can exist: before a second deploy, call `krci_list_pipeline_runs` with the Deployment, the Environment and the type Deploy. A second deploy while a Deploy run is in progress returns `deploy_in_progress` with the name of that run.",
+  "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+      "deployment": {
+        "description": "The Deployment name: lowercase letters, digits, dashes and dots, at most 253 characters.",
+        "maxLength": 253,
+        "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$",
+        "type": "string"
+      },
+      "dryRun": {
+        "description": "True: the result is the manifest, no Deploy run is created.",
+        "type": "boolean"
+      },
+      "environment": {
+        "description": "The Environment name in the Deployment, 1 to 253 characters.",
+        "maxLength": 253,
+        "minLength": 1,
+        "not": {
+          "enum": [
+            ".",
+            ".."
+          ]
+        },
+        "type": "string"
+      },
+      "namespace": {
+        "description": "The namespace of the Deployment.",
+        "type": "string"
+      },
+      "versions": {
+        "description": "One item for each Project of the Deployment, no more.",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "customValues": {
+              "description": "Default: the current value.",
+              "type": "boolean"
+            },
+            "project": {
+              "description": "The Project name.",
+              "type": "string"
+            },
+            "version": {
+              "description": "The Version to deploy.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "project",
+            "version"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "deployment",
+      "environment",
+      "versions"
+    ],
+    "type": "object"
+  },
+  "name": "krci_start_deploy",
+  "title": "Start a Deploy run"
+}

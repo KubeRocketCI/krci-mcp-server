@@ -16,7 +16,7 @@ var toolsets = []toolset{
 		listPipelineRuns, getPipelineRun, getPipelineRunLogs, startPipelineRun, rerunPipelineRun, stopPipelineRun,
 	}},
 	{name: "projects", tools: []serverTool{listProjects, getProject, listBranches, getBranch, createBranch, startBuild}},
-	{name: "deployments", tools: []serverTool{listDeployments, listEnvironments, listEnvironmentProjects}},
+	{name: "deployments", tools: []serverTool{listDeployments, listEnvironments, listEnvironmentProjects, startDeploy}},
 	{name: "sca", tools: []serverTool{getSCA, listSCAFindings, listSCAComponents}},
 	{name: "sonar", tools: []serverTool{getSonarProject, getSonarQualityGate, listSonarIssues}},
 }
@@ -95,6 +95,13 @@ var projectTypes = []any{
 const ciToolLine = "`krci_start_build` refuses a Project with the `ciTool` `gitlab`, " +
 	"with the error `gitlab_ci_not_supported`."
 
+const verifyRule = "To verify a deploy, wait for an end status of the Deploy run " +
+	"with `krci_get_pipeline_run` and `waitSeconds`; " +
+	"when it is `Succeeded`, read the deployed state once; " +
+	"when a Project is `Progressing` or `OutOfSync`, read again later. " +
+	"A deploy is good when the Deploy run is `Succeeded` and every Project is `Healthy` and `Synced` " +
+	"and its `deployedVersion` equals the requested Version."
+
 const (
 	projectField     = "project"
 	nameField        = "name"
@@ -171,9 +178,12 @@ var getPipelineRun = tool[getInput]{
 		Name:  "krci_get_pipeline_run",
 		Title: "Get a PipelineRun",
 		Description: "Reads one PipelineRun of KubeRocketCI by its PipelineRun reference, live or archived. " +
-			"`basic` (default) is for status and follow-up; `full` adds Tasks, Steps and results to diagnose. " +
+			"`basic` (default) is for status and follow-up; " +
+			"`full` adds Tasks, Steps, results, `autoDeploy` and `versions` to diagnose. " +
 			"`failureCause` is in both when the run failed: the failed Task and Step, and a log excerpt. " +
 			"`gitTag` names the Git tag. " +
+			"`autoDeploy` is true for an AutoDeploy run. " +
+			"`versions` are the Versions that a Deploy run requests, or null. " +
 			rerunOfLine + " " +
 			"The statuses `Pending`, `Running` and `Cancelling` mean in progress. " +
 			"`Succeeded`, `Failed`, `Timeout`, `Cancelled` and `Unknown` are end statuses. " +
@@ -392,11 +402,7 @@ var listEnvironmentProjects = tool[listEnvironmentProjectsInput]{
 			"the last Argo CD `operation`, `conditions`, `ingressUrls`, `argocdUrl` and `deployedAt`. " +
 			"`versionSource` is null when the source cannot be determined. " +
 			"`deployedVersion` is the Version that Argo CD is told to run; it does not prove that the workload runs it. " +
-			"To verify a deploy, wait for an end status of the Deploy run with `krci_get_pipeline_run` and `waitSeconds`; " +
-			"when it is `Succeeded`, read the deployed state once; " +
-			"when a Project is `Progressing` or `OutOfSync`, read again later. " +
-			"A deploy is good when the Deploy run is `Succeeded` and every Project is `Healthy` and `Synced` " +
-			"and its `deployedVersion` equals the requested Version. " +
+			verifyRule + " " +
 			"A Project with `deployed` false was never deployed: " +
 			"it has no Argo CD application, or the application names no Version, and its `deployedVersion` is null. " +
 			"`latestVersion` and `stableVersion` are the Versions to deploy: " +
@@ -414,6 +420,52 @@ var listEnvironmentProjects = tool[listEnvironmentProjectsInput]{
 
 		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
 			return api.EnvironmentProjects(ctx, in.Deployment, in.Environment, &params)
+		}
+	},
+}
+
+// deployBody converts to the generated body of the call: a field change in the contract copy fails the build.
+type deployBody struct {
+	DryRun    *bool           `json:"dryRun,omitempty" jsonschema:"True: the result is the manifest, no Deploy run is created."`
+	Namespace *string         `json:"namespace,omitempty" jsonschema:"The namespace of the Deployment."`
+	Versions  []deployVersion `json:"versions" jsonschema:"One item for each Project of the Deployment, no more."`
+}
+
+type deployVersion = struct {
+	CustomValues *bool  `json:"customValues,omitempty" jsonschema:"Default: the current value."`
+	Project      string `json:"project" jsonschema:"The Project name."`
+	Version      string `json:"version" jsonschema:"The Version to deploy."`
+}
+
+type startDeployInput struct {
+	Deployment  string `json:"deployment" jsonschema:"The Deployment name: lowercase letters, digits, dashes and dots, at most 253 characters."`
+	Environment string `json:"environment" jsonschema:"The Environment name in the Deployment, 1 to 253 characters."`
+	deployBody
+}
+
+var startDeploy = tool[startDeployInput]{
+	definition: mcp.Tool{
+		Name:  "krci_start_deploy",
+		Title: "Start a Deploy run",
+		Description: "Starts a Deploy run of one Environment of a Deployment, with one Version for each Project. " +
+			"Give every Project of the Deployment once in `versions`. " +
+			"Take each Version from `latestVersion` or `stableVersion` of `krci_list_environment_projects`, " +
+			"or the Version the user names; there is no `latest` or `stable` keyword. " +
+			"An omitted `customValues` keeps the current value. " +
+			"With `dryRun` true the result is the manifest and no run exists; " +
+			"otherwise `pipelineRun` is the new run: follow it with `krci_get_pipeline_run`. " +
+			verifyRule + " " +
+			"After a timeout or a 5xx error, the Deploy run can exist: " +
+			"before a second deploy, call `krci_list_pipeline_runs` with the Deployment, the Environment and the type Deploy. " +
+			"A second deploy while a Deploy run is in progress returns `deploy_in_progress` with the name of that run.",
+		Annotations: destructiveStartAnnotations,
+	},
+	rules: map[string]propertyRule{deploymentField: subdomainName, environmentField: environmentName},
+	request: func(in startDeployInput) krciapi.Request {
+		body := restapi.PipelineRunDeployJSONRequestBody(in.deployBody)
+
+		return func(ctx context.Context, api restapi.ClientInterface) (*http.Response, error) {
+			return api.PipelineRunDeploy(ctx, in.Deployment, in.Environment, body)
 		}
 	},
 }

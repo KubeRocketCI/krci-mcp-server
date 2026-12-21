@@ -215,6 +215,9 @@ func TestToolsListGivesEachToolWithItsAnnotations(t *testing.T) {
 		"krci_rerun_pipeline_run": {
 			"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true,
 		},
+		"krci_start_deploy": {
+			"readOnlyHint": false, "destructiveHint": true, "idempotentHint": false, "openWorldHint": true,
+		},
 		"krci_stop_pipeline_run": {
 			"readOnlyHint": false, "destructiveHint": true, "idempotentHint": true, "openWorldHint": true,
 		},
@@ -1044,11 +1047,15 @@ var validCalls = map[string]map[string]any{
 	"krci_list_deployments":          {},
 	"krci_list_environments":         {"deployment": "billing"},
 	"krci_list_environment_projects": {"deployment": "billing", "environment": "qa"},
-	"krci_list_branches":             {"project": "my-app"},
-	"krci_get_branch":                {"project": "my-app", "branch": "release/1.0"},
-	"krci_get_sca":                   {"project": "my-app", "branch": "main"},
-	"krci_list_sca_findings":         {"project": "my-app", "branch": "main"},
-	"krci_list_sca_components":       {"project": "my-app", "branch": "main"},
+	"krci_start_deploy": {
+		"deployment": "billing", "environment": "qa",
+		"versions": []any{map[string]any{"project": "my-app", "version": "1.4.0"}},
+	},
+	"krci_list_branches":       {"project": "my-app"},
+	"krci_get_branch":          {"project": "my-app", "branch": "release/1.0"},
+	"krci_get_sca":             {"project": "my-app", "branch": "main"},
+	"krci_list_sca_findings":   {"project": "my-app", "branch": "main"},
+	"krci_list_sca_components": {"project": "my-app", "branch": "main"},
 
 	"krci_get_sonar_project":      {"projectKey": "my-app", "branch": "main"},
 	"krci_get_sonar_quality_gate": {"projectKey": "my-app", "pullRequest": "9"},

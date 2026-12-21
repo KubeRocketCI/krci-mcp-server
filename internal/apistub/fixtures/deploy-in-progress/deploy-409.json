@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "CONFLICT",
+    "reason": "deploy_in_progress",
+    "message": "A Deploy run or a Clean run of this Environment is in progress: the PipelineRun deploy-storefront-dev-567d in the namespace team-a. Call again after this PipelineRun ends."
+  }
+}

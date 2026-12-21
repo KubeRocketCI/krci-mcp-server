@@ -92,13 +92,7 @@ func inputSchema[In any](rules map[string]propertyRule) *jsonschema.Schema {
 	}
 
 	for name, property := range schema.Properties {
-		// A pointer field is optional and takes no null: the contract has no null in a request.
-		types := slices.DeleteFunc(property.Types, func(t string) bool { return t == "null" })
-		if len(types) == 1 {
-			property.Type, property.Types = types[0], nil
-		} else {
-			property.Types = types
-		}
+		dropNull(property)
 
 		r := rules[name]
 		property.Enum = r.enum
@@ -121,6 +115,24 @@ func inputSchema[In any](rules map[string]propertyRule) *jsonschema.Schema {
 	}
 
 	return schema
+}
+
+// A pointer field is optional and takes no null: the contract has no null in a request.
+func dropNull(property *jsonschema.Schema) {
+	types := slices.DeleteFunc(property.Types, func(t string) bool { return t == "null" })
+	if len(types) == 1 {
+		property.Type, property.Types = types[0], nil
+	} else {
+		property.Types = types
+	}
+
+	if property.Items == nil {
+		return
+	}
+
+	for _, item := range property.Items.Properties {
+		dropNull(item)
+	}
 }
 
 func result(response json.RawMessage, err error) (*mcp.CallToolResult, any, error) {

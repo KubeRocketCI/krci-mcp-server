@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "BAD_REQUEST",
+    "reason": "project_version_missing",
+    "message": "The request has no Version for the Project my-app-b of the Deployment storefront. Give one item in `versions` for each Project of the Deployment."
+  }
+}

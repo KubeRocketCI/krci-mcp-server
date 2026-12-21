@@ -1,0 +1,39 @@
+{
+  "kind": "created",
+  "pipelineRun": {
+    "name": "deploy-storefront-dev-567d",
+    "namespace": "team-a",
+    "project": null,
+    "branch": null,
+    "sourceBranch": null,
+    "changeNumber": null,
+    "changeUrl": null,
+    "author": null,
+    "type": "deploy",
+    "pipeline": "deploy",
+    "deployment": "storefront",
+    "environment": "dev",
+    "status": "Pending",
+    "message": null,
+    "startTime": null,
+    "completionTime": null,
+    "commitSha": null,
+    "gitTag": null,
+    "rerunOf": null,
+    "autoDeploy": false,
+    "versions": [
+      {
+        "project": "my-app",
+        "version": "main-20261220-091202",
+        "customValues": false
+      },
+      {
+        "project": "my-app-b",
+        "version": "main-20261220-170905",
+        "customValues": false
+      }
+    ],
+    "origin": "live",
+    "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/deploy-storefront-dev-567d"
+  }
+}

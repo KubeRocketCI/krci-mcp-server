@@ -14,7 +14,7 @@ func TestEachToolsetHasItsTools(t *testing.T) {
 	t.Parallel()
 
 	want := map[string][]string{
-		"deployments": {"krci_list_deployments", "krci_list_environment_projects", "krci_list_environments"},
+		"deployments": {"krci_list_deployments", "krci_list_environment_projects", "krci_list_environments", "krci_start_deploy"},
 		"pipeline_runs": {
 			"krci_get_pipeline_run", "krci_get_pipeline_run_logs", "krci_list_pipeline_runs",
 			"krci_rerun_pipeline_run", "krci_start_pipeline_run", "krci_stop_pipeline_run",
