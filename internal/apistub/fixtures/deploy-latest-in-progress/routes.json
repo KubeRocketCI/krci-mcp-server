@@ -1,0 +1,35 @@
+[
+  {
+    "method": "GET",
+    "path": "/rest/v1/deployments/storefront/environments/dev/projects",
+    "queries": [
+      "",
+      "namespace=team-a"
+    ],
+    "status": 200,
+    "files": [
+      "projects-before.json"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/rest/v1/deployments/storefront/environments/dev/deploys",
+    "body": {
+      "dryRun": null,
+      "versions": [
+        {
+          "project": "my-app",
+          "version": "main-20261221-095359"
+        },
+        {
+          "project": "my-app-b",
+          "version": "main-20261221-095744"
+        }
+      ]
+    },
+    "status": 409,
+    "files": [
+      "deploy-409.json"
+    ]
+  }
+]
