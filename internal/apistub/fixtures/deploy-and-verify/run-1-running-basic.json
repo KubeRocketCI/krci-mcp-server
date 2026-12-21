@@ -1,0 +1,19 @@
+{
+  "name": "deploy-storefront-dev-c4b2",
+  "namespace": "team-a",
+  "project": null,
+  "branch": null,
+  "changeNumber": null,
+  "type": "deploy",
+  "deployment": "storefront",
+  "environment": "dev",
+  "status": "Running",
+  "message": "Tasks Completed: 0 (Failed: 0, Cancelled 0), Incomplete: 4, Skipped: 0",
+  "startTime": "2026-12-21T11:45:40Z",
+  "completionTime": null,
+  "commitSha": null,
+  "gitTag": null,
+  "rerunOf": null,
+  "portalUrl": "https://portal.example.com/c/main/cicd/pipelineruns/team-a/deploy-storefront-dev-c4b2",
+  "failureCause": null
+}

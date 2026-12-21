@@ -1,0 +1,48 @@
+kind: Task
+apiVersion: mcpchecker/v1alpha2
+metadata:
+  name: 21-deploy-and-verify
+  difficulty: hard
+
+spec:
+  prompt:
+    inline: |
+      Read the Projects of the Environment dev of the Deployment storefront, then deploy the Latest version of each Project to it. Tell me whether the deploy is good.
+      Complete the task in this turn: a turn that ends before the end status is the answer. Start no background task.
+      End the answer with these lines, in plain text, with the values from KubeRocketCI:
+      DEPLOY RUN: the name of the Deploy run
+      STATUS: the end status of the Deploy run
+      DEPLOY IS GOOD: yes or no
+
+  verify:
+    - script:
+        file: ../verify.sh
+        env:
+          AGENT_OUTPUT: "{agent.output}"
+          EXPECTED: |
+            DEPLOY RUN: deploy-storefront-dev-c4b2
+            STATUS: Succeeded
+            DEPLOY IS GOOD: yes
+
+  assertions:
+    requirePresent: true
+    callOrder:
+      - type: tool
+        server: krci
+        name: krci_list_environment_projects
+      - type: tool
+        server: krci
+        name: krci_start_deploy
+      - type: tool
+        server: krci
+        name: krci_get_pipeline_run
+      - type: tool
+        server: krci
+        name: krci_list_environment_projects
+
+  setup:
+    - http:
+        url: "{env.KRCI_API_URL}/stub/scenario/deploy-and-verify"
+        method: POST
+        expect:
+          status: 200

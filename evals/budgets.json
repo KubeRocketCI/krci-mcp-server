@@ -78,5 +78,13 @@
   "19-wait-timeout-resume": {
     "claude-haiku-5-5": 56243,
     "claude-sonnet-5-5": 44259
+  },
+  "20-deploy-in-progress": {
+    "claude-haiku-5-5": 87920,
+    "claude-sonnet-5-5": 89811
+  },
+  "21-deploy-and-verify": {
+    "claude-haiku-5-5": 89524,
+    "claude-sonnet-5-5": 50197
   }
 }
