@@ -2,6 +2,34 @@
 ## [Unreleased]
 
 
+<a name="v0.5.0"></a>
+## [v0.5.0] - 2026-12-21
+### Features
+
+- Add krci_find_branches
+- Add krci_start_deploy and show autoDeploy and versions
+- Wait for the end of a PipelineRun in krci_get_pipeline_run
+- Add the view input to krci_get_pipeline_run
+- Add krci_rerun_pipeline_run
+- Cut the tool catalog with server instructions
+- Add krci_list_environment_projects
+- Pass rerunOf on the PipelineRun read and list
+- Record token parts and a budget per case in the evaluation set
+
+### Testing
+
+- Shard the evaluation cases of each model
+- Add the evaluation cases for deploy and verify
+
+### Documentation
+
+- State compatibility by API contract version
+- Move the tool details out of the README
+- Add the terms Rerun and Source run to the glossary
+- Add the deploy terms to the glossary
+- Add the term Feature and the draft ADR 0002
+
+
 <a name="v0.4.0"></a>
 ## [v0.4.0] - 2026-12-17
 ### Features
@@ -31,6 +59,7 @@
 
 ### Routine
 
+- Add CHANGELOG.md for v0.4.0
 - pin portal contract at ada5281c
 - Run the evaluation set on krci_create_branch
 - Move the Portal contract to 3.1.0
@@ -141,7 +170,8 @@ A Portal of contract 3.0.0 or higher is required.
 - Add Live and Archived PipelineRun to the glossary
 
 
-[Unreleased]: https://github.com/KubeRocketCI/krci-mcp-server/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/KubeRocketCI/krci-mcp-server/compare/v0.5.0...HEAD
+[v0.5.0]: https://github.com/KubeRocketCI/krci-mcp-server/compare/v0.4.0...v0.5.0
 [v0.4.0]: https://github.com/KubeRocketCI/krci-mcp-server/compare/v0.3.0...v0.4.0
 [v0.3.0]: https://github.com/KubeRocketCI/krci-mcp-server/compare/v0.2.0...v0.3.0
 [v0.2.0]: https://github.com/KubeRocketCI/krci-mcp-server/compare/v0.1.0...v0.2.0
