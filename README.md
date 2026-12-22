@@ -90,7 +90,6 @@ KubeRocketCI API contract 4.10.0
 | v0.1.0 | 1.3.0 | `28f8c9a` | No contract version check; the routes of contract 1.3.0 | None yet |
 
 - Sources: the release tags, `CHANGELOG.md`, `PORTAL_API_VERSION` of the `Makefile` at each tag; `RELEASES.md` and `deploy-templates/Chart.yaml` of `edp-install`; the tags of `krci-portal`.
-- v0.5.0 is the next release: its row is the contract copy of `main`.
 - KubeRocketCI 3.17.0 ships krci-portal 0.11.0: contract 3.1.0. v0.3.0 works with it. v0.2.0, v0.4.0 and later give each tool call `api_version_mismatch` against it.
 - Rule from v0.2.0 on: the same major version and the same or a newer minor version. The patch version is not compared.
 
